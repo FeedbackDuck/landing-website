@@ -102,18 +102,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
 
-      <div class="fd-code-card">
-        <div class="fd-code-head">
-          <span>Upload secrets, verify, and deploy</span>
-          <span class="fd-code-meta">scripts/verify.sh</span>
-        </div>
-        <pre class="fd-code-pre"><code>{WORKER_SECRETS_DEPLOY_CMD}</code></pre>
-      </div>
-
       <p class="m-0 text-[16px] text-fd-ink-secondary">
-        Configure an R2 bucket lifecycle rule on <code class="text-[14px]">shots/</code> to expire stored screenshots after 180 days. Delete{" "}
-        <code class="text-[14px]">.github-app.pkcs8.pem</code> after saving it in your password manager, then verify your route with{" "}
-        <code class="text-[14px]">scripts/smoke.sh</code>.
+        Configure an R2 bucket lifecycle rule on <code class="text-[14px]">shots/</code> to expire stored screenshots after 180 days. Upload secrets and deploy after sections 02 and 03.
       </p>
     </div>
   </section>
@@ -202,6 +192,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </li>
         </ul>
       </div>
+
+      <div class="fd-code-card">
+        <div class="fd-code-head">
+          <span>Upload secrets, verify, and deploy</span>
+          <span class="fd-code-meta">scripts/verify.sh</span>
+        </div>
+        <pre class="fd-code-pre"><code>{WORKER_SECRETS_DEPLOY_CMD}</code></pre>
+      </div>
+
+      <p class="m-0 text-[16px] text-fd-ink-secondary">
+        Use the App ID that the helper printed in section 02. Save{" "}
+        <code class="text-[14px]">.github-app.pkcs8.pem</code> in your password manager, then delete it. Verify your route with{" "}
+        <code class="text-[14px]">scripts/smoke.sh</code>.
+      </p>
     </div>
   </section>
 
