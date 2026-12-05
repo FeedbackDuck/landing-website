@@ -1,7 +1,14 @@
 // Single source for every agent-readable file on the site:
 // /SKILL.md, /llms.txt, /llms-full.txt, /index.md, /docs.md, and the agent-skills index.
 // Build all text from the docs and home content constants. Do not copy command strings here.
-import { CONTRACT_SCHEMA_PATH, REPO_LINKS, SITE_ORIGIN } from "../infrastructure/site-links.ts";
+import {
+  CONTRACT_SCHEMA_PATH,
+  REPO_LINKS,
+  SDK_API_DOCS_URL,
+  SDK_TAG,
+  SDK_VERSION,
+  SITE_ORIGIN,
+} from "../infrastructure/site-links.ts";
 import {
   ANDROID_GRADLE_SNIPPET,
   ANDROID_INSTALL_CMD,
@@ -306,11 +313,12 @@ Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send
 
 ## Rules
 
-- **Do not pin versions from memory.** Find the latest SDK tag with \`${SDK_TAGS_CMD}\`. Use that tag in place of \`v1.0.0\` (and the version without "v" in place of \`1.0.0\`) in the snippets below.
+- **Do not pin versions from memory.** Find the latest SDK tag with \`${SDK_TAGS_CMD}\`. Use that tag in place of \`${SDK_TAG}\` (and the version without "v" in place of \`${SDK_VERSION}\`) in the snippets below.
 - **Never read or print secrets.** Do not open, print, or copy \`.env\`, \`.dev.vars\`, the \`.pem\` key file, or any token. Pipe the key file straight into \`wrangler secret put\`.
 - **Never commit secrets.** Do not commit \`.env\`, \`.dev.vars\`, or any \`.pem\` file.
 - **Keep the Worker fork private.** \`apps.json\` lists the user's repositories.
 - **The endpoint is required.** The SDK has no default endpoint. It must be an \`https\` URL with a host, no user info, and no whitespace. A bad endpoint disables the SDK and logs one error.
+- **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email and screenshot on the device and shows the public warning.
 - **Ask before each human step.** When a step says "STOP and ask the user", stop, tell the user exactly what to do, and wait for "done".
 
 ## Part A: Self-host the Worker
@@ -451,6 +459,8 @@ Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.presen
 
 ### SDK options
 
+The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. Read every string key in ${SDK_API_DOCS_URL}.
+
 ${CONFIG_TABLE}
 
 ## Verify
@@ -464,7 +474,7 @@ ${CONFIG_TABLE}
 
 Tell the user to do these steps. You cannot do them.
 
-- When \`screenshots\` is \`true\` (the default), add **Photos** (optional, user-initiated) to the App Store privacy form and to the Google Play Data safety form.
+- When \`fields.screenshot\` is not \`off\` (the default is \`optional\`), add **Photos** (optional, user-initiated) to the App Store privacy form and to the Google Play Data safety form.
 - State on the app privacy page that Feedback Duck stores attached screenshots in Cloudflare R2 for 180 days.
 
 ## Fallback links

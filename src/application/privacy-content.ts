@@ -33,7 +33,16 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     details: [
       "Before creating an issue, the Worker inspects the repository private flag through the GitHub API.",
       "If the repository is public, the Worker drops both the email field and any attached screenshot.",
-      "Clients can also set isPublicRepo to true in FeedbackDuckConfig so the form hides the email field and screenshot row on-device.",
+      "Clients can also set publicRepo in FeedbackDuckConfig so the form hides the email field and the screenshot row on-device.",
+    ],
+  },
+  {
+    id: "local-quack-sounds",
+    title: "Quack sounds stay on the device",
+    summary: "The two sounds send no data.",
+    details: [
+      "The SDK ships two CC0 quack sounds. Quack A plays when the user taps the bubble or shakes the phone. Quack B plays after a successful send.",
+      "iOS plays the file with System Sound Services and Android with SoundPool. Both play locally and send nothing to a server.",
     ],
   },
   {
@@ -41,7 +50,7 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     title: "Private-repo screenshots in Cloudflare R2",
     summary: "Attached images expire after 180 days.",
     details: [
-      "When screenshots is enabled, the SDK captures the screen only at the moment the user opens feedback, keeps it in memory until preview, and lets users paint black redaction boxes.",
+      "When fields.screenshot is not off, the SDK captures the screen only at the moment the user opens feedback, keeps it in memory until preview, and lets users paint black redaction boxes.",
       "On iOS and Android, the encoder strips JPEG APP1 to APP15 and COM metadata (including EXIF and GPS tags) and limits size to 460800 bytes and 2048 pixels per side.",
       "For private repositories, the Worker stores the JPEG under shots/<32-hex>.jpg in Cloudflare R2, serves GET/HEAD with nosniff, noindex, and sandbox CSP headers, and relies on a 180-day R2 lifecycle rule to delete expired images.",
     ],
