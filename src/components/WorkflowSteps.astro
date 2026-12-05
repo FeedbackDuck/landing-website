@@ -1,0 +1,211 @@
+---
+/**
+ * "How Feedback Duck works": one row per step with a full screenshot,
+ * numbered touch points, and a native <dialog> lightbox.
+ * Step data (images, alt texts, touch points) lives in application/home-content.ts.
+ */
+
+import { getImage, Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { WORKFLOW_STEPS } from "../application/home-content";
+import LucideIcon from "./LucideIcon.astro";
+
+const shotFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/step-*.png", {
+  eager: true,
+});
+
+function shotFor(path: string): ImageMetadata {
+  const key = path.replace(/^src\//, "../");
+  const file = shotFiles[key];
+  if (!file) {
+    throw new Error(`Missing step screenshot: ${path}`);
+  }
+  return file.default;
+}
+
+const steps = await Promise.all(
+  WORKFLOW_STEPS.map(async (step, index) => {
+    const src = shotFor(step.image);
+    const full = await getImage({ src, width: src.width, format: "webp", quality: 90 });
+    return { ...step, number: index + 1, src, fullSrc: full.src };
+  }),
+);
+---
+
+<div class="border-t-2 border-fd-rule">
+  {
+    steps.map((step) => (
+      <div
+        class:list={[
+          "grid grid-cols-1 items-center gap-7 border-b border-fd-hairline py-9 md:gap-10",
+          step.frame === "phone"
+            ? "md:grid-cols-[minmax(0,1fr)_260px]"
+            : "md:grid-cols-[minmax(0,1fr)_minmax(0,460px)]",
+        ]}
+      >
+        <div class="min-w-0">
+          <div class="mb-3 flex items-center gap-3">
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] border border-fd-accent-border bg-fd-accent text-fd-on-accent">
+              <LucideIcon name={step.icon} class="h-6 w-6" />
+            </span>
+            <span class="font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">{step.tag}</span>
+          </div>
+          <h3 class="m-0 mb-2 text-[24px] font-bold text-fd-ink">{step.title}</h3>
+          <p class="m-0 mb-4 text-[18px] text-fd-ink-secondary md:text-[19px]">{step.body}</p>
+          <ol class="m-0 mb-4 flex list-none flex-col gap-2 p-0" aria-label={`Touch points in step ${step.number}`}>
+            {step.markers.map((marker, markerIndex) => (
+              <li class="flex items-start gap-2.5 text-[16px] text-fd-ink-secondary">
+                <span class="fd-touch-num" aria-hidden="true">
+                  {markerIndex + 1}
+                </span>
+                <span>{marker.label}</span>
+              </li>
+            ))}
+          </ol>
+          <code class="inline-block rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-[13.5px] text-fd-ink">
+            {step.command}
+          </code>
+        </div>
+
+        <figure
+          class:list={["fd-step-shot m-0", step.frame === "phone" ? "fd-step-shot--phone" : "fd-step-shot--browser"]}
+        >
+          <div class="fd-step-frame">
+            <div class="fd-step-media">
+            <button
+              type="button"
+              class="fd-step-open"
+              data-lightbox-src={step.fullSrc}
+              data-lightbox-alt={step.imageAlt}
+              data-lightbox-title={`${step.tag} · ${step.title}`}
+              data-lightbox-frame={step.frame}
+              data-lightbox-markers={JSON.stringify(step.markers)}
+              aria-label={`Enlarge ${step.tag} screenshot: ${step.title}`}
+              aria-haspopup="dialog"
+            >
+              {step.frame === "phone" ? (
+                <Image
+                  src={step.src}
+                  alt={step.imageAlt}
+                  width={240}
+                  densities={[1, 2, 3]}
+                  quality={90}
+                  class="block h-auto w-full"
+                  loading="lazy"
+                />
+              ) : (
+                <Image
+                  src={step.src}
+                  alt={step.imageAlt}
+                  widths={[460, 920, 1380]}
+                  sizes="(min-width: 768px) 460px, calc(100vw - 36px)"
+                  quality={90}
+                  class="block h-auto w-full"
+                  loading="lazy"
+                />
+              )}
+              <span class="fd-zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 3h6v6" />
+                  <path d="M9 21H3v-6" />
+                  <path d="m21 3-7 7" />
+                  <path d="m3 21 7-7" />
+                </svg>
+                Tap to enlarge
+              </span>
+            </button>
+            {step.markers.map((marker, markerIndex) => (
+              <span
+                class="fd-touch"
+                style={`left: ${marker.x}%; top: ${marker.y}%;`}
+                role="img"
+                aria-label={`Touch point ${markerIndex + 1}: ${marker.label}`}
+              >
+                {markerIndex + 1}
+              </span>
+            ))}
+            </div>
+          </div>
+        </figure>
+      </div>
+    ))
+  }
+</div>
+
+<dialog class="fd-lightbox" aria-label="Enlarged screenshot" data-lightbox>
+  <div class="fd-lightbox-inner" data-lightbox-inner>
+    <div class="fd-lightbox-bar">
+      <p class="m-0 text-[15px] font-semibold" data-lightbox-title></p>
+      <button type="button" class="fd-lightbox-close" data-lightbox-close aria-label="Close enlarged screenshot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="fd-lightbox-stage" data-lightbox-stage>
+      <img alt="" data-lightbox-img decoding="async" />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type Marker = { x: number; y: number; label: string };
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+  const stage = dialog?.querySelector<HTMLElement>("[data-lightbox-stage]");
+  const image = dialog?.querySelector<HTMLImageElement>("[data-lightbox-img]");
+  const title = dialog?.querySelector<HTMLElement>("[data-lightbox-title]");
+  let opener: HTMLElement | null = null;
+
+  function clearMarkers(): void {
+    stage?.querySelectorAll(".fd-touch").forEach((node) => {
+      node.remove();
+    });
+  }
+
+  function open(button: HTMLButtonElement): void {
+    if (!dialog || !stage || !image || !title) {
+      return;
+    }
+    const { lightboxSrc, lightboxAlt, lightboxTitle, lightboxFrame, lightboxMarkers } = button.dataset;
+    opener = button;
+    image.src = lightboxSrc ?? "";
+    image.alt = lightboxAlt ?? "";
+    title.textContent = lightboxTitle ?? "";
+    stage.dataset.frame = lightboxFrame ?? "phone";
+    clearMarkers();
+    const markers = JSON.parse(lightboxMarkers ?? "[]") as Marker[];
+    markers.forEach((marker, index) => {
+      const dot = document.createElement("span");
+      dot.className = "fd-touch";
+      dot.style.left = `${marker.x}%`;
+      dot.style.top = `${marker.y}%`;
+      dot.setAttribute("role", "img");
+      dot.setAttribute("aria-label", `Touch point ${index + 1}: ${marker.label}`);
+      dot.textContent = String(index + 1);
+      stage.append(dot);
+    });
+    dialog.showModal();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lightbox-src]").forEach((button) => {
+    button.addEventListener("click", () => open(button));
+  });
+
+  dialog?.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
+
+  // Click on the backdrop or the empty area around the image closes the dialog.
+  dialog?.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    if (target === dialog || target.hasAttribute("data-lightbox-inner")) {
+      dialog.close();
+    }
+  });
+
+  dialog?.addEventListener("close", () => {
+    clearMarkers();
+    opener?.focus();
+    opener = null;
+  });
+</script>

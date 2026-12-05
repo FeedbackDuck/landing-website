@@ -290,3 +290,482 @@
 [data-gh-star] > span {
   display: inline-flex;
 }
+
+/* Hero flow: phone -> connector -> GitHub issue.
+ * One 7.5 s loop. A light segment traces the phone frame, runs along the
+ * connector, then traces the issue card. CSS only. */
+@property --fd-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.fd-flow {
+  --fd-loop: 7.5s;
+  --fd-phone-exit: 180deg;
+  --fd-issue-entry: 0deg;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .fd-flow {
+    --fd-phone-exit: 90deg;
+    --fd-issue-entry: 270deg;
+    grid-template-columns: 320px 150px minmax(0, 1fr);
+    justify-items: stretch;
+  }
+}
+
+.fd-flow-phone,
+.fd-flow-issue {
+  position: relative;
+  min-width: 0;
+}
+
+.fd-flow-phone {
+  width: min(320px, 82vw);
+  border-radius: 44px;
+}
+
+.fd-flow-bezel {
+  padding: 10px;
+  border-radius: 44px;
+  background-color: #1b2028;
+  border: 1px solid var(--fd-border);
+}
+
+.fd-flow-issue {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--fd-border);
+  background-color: var(--fd-surface);
+}
+
+.fd-flow-link {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-block: 10px;
+}
+
+.fd-flow-label {
+  white-space: nowrap;
+  border-radius: 3px;
+  border: 1px solid var(--fd-border);
+  background-color: var(--fd-surface);
+  padding: 4px 8px;
+  font-size: 11.5px;
+  color: var(--fd-ink);
+}
+
+.fd-flow-track {
+  position: relative;
+  display: block;
+  width: 3px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--fd-border);
+}
+
+.fd-flow-track::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -40px;
+  height: 40px;
+  opacity: 0;
+  background: linear-gradient(to bottom, transparent, var(--fd-bill), var(--fd-accent));
+  animation: fd-spark-y var(--fd-loop) linear infinite;
+}
+
+@media (min-width: 1024px) {
+  .fd-flow-link {
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 0;
+    padding-inline: 14px;
+  }
+
+  .fd-flow-track {
+    width: 100%;
+    height: 3px;
+  }
+
+  .fd-flow-track::after {
+    inset-block: 0;
+    inset-inline-start: -48px;
+    top: 0;
+    width: 48px;
+    height: auto;
+    background: linear-gradient(to right, transparent, var(--fd-bill), var(--fd-accent));
+    animation-name: fd-spark-x;
+  }
+}
+
+/* The traced ring: a conic segment masked to a 2px border. */
+.fd-trace {
+  position: absolute;
+  inset: -1px;
+  padding: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from calc(var(--fd-start) + var(--fd-a)),
+    transparent 0 64%,
+    color-mix(in srgb, var(--fd-bill) 70%, transparent) 86%,
+    var(--fd-accent) 99%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: fd-trace-phone var(--fd-loop) linear infinite;
+}
+
+.fd-trace--phone {
+  --fd-start: var(--fd-phone-exit);
+}
+
+.fd-trace--issue {
+  --fd-start: var(--fd-issue-entry);
+  animation-name: fd-trace-issue;
+}
+
+/* A blurred copy gives the segment a soft glow. Filter on the parent runs after the child mask. */
+.fd-trace-blur {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: blur(7px);
+  opacity: 1;
+}
+
+.fd-trace-blur .fd-trace {
+  padding: 5px;
+  inset: -3px;
+}
+
+@keyframes fd-trace-phone {
+  0% {
+    --fd-a: 0deg;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  34% {
+    --fd-a: 360deg;
+    opacity: 1;
+  }
+  39%,
+  100% {
+    --fd-a: 360deg;
+    opacity: 0;
+  }
+}
+
+@keyframes fd-spark-x {
+  0%,
+  33% {
+    inset-inline-start: -48px;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  50% {
+    inset-inline-start: 100%;
+    opacity: 1;
+  }
+  51%,
+  100% {
+    inset-inline-start: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes fd-spark-y {
+  0%,
+  33% {
+    top: -40px;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  50% {
+    top: 100%;
+    opacity: 1;
+  }
+  51%,
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes fd-trace-issue {
+  0%,
+  48% {
+    --fd-a: 0deg;
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  90% {
+    --fd-a: 360deg;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    --fd-a: 360deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-trace,
+  .fd-flow-track::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* How it works: step shots with numbered touch points */
+.fd-step-shot {
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.fd-step-shot--phone {
+  max-width: 260px;
+}
+
+.fd-step-shot--phone .fd-step-frame {
+  padding: 9px;
+  border-radius: 38px;
+  background-color: #1b2028;
+  border: 1px solid var(--fd-border);
+}
+
+.fd-step-shot--browser .fd-step-frame {
+  border-radius: 6px;
+  border: 1px solid var(--fd-border);
+  background-color: var(--fd-surface);
+}
+
+/* Touch points are positioned in percent of this image box. */
+.fd-step-media {
+  position: relative;
+}
+
+.fd-step-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 29px;
+}
+
+.fd-step-shot--browser .fd-step-open {
+  border-radius: 5px;
+}
+
+.fd-step-open:focus-visible {
+  outline: 2px solid var(--fd-focus);
+  outline-offset: 4px;
+}
+
+.fd-zoom-hint {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 3px;
+  background-color: rgb(27 32 40 / 0.86);
+  color: #f7f7f7;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.15s ease;
+}
+
+.fd-zoom-hint svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fd-step-open:hover .fd-zoom-hint {
+  background-color: rgb(27 32 40 / 1);
+}
+
+.fd-touch-num,
+.fd-touch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid #1b2028;
+  background-color: var(--fd-accent);
+  color: #1b2028;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-touch-num {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.fd-touch {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+}
+
+/* Calm ring pulse. Reduced motion keeps the dot static. */
+.fd-touch::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid var(--fd-accent);
+  opacity: 0;
+  animation: fd-touch-pulse 2.4s ease-out infinite;
+}
+
+@keyframes fd-touch-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-touch::after {
+    animation: none;
+  }
+}
+
+/* Lightbox */
+.fd-lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f7f7f7;
+  overscroll-behavior: contain;
+}
+
+.fd-lightbox::backdrop {
+  background-color: rgb(10 12 16 / 0.94);
+}
+
+.fd-lightbox[open] {
+  display: block;
+}
+
+html:has(.fd-lightbox[open]) {
+  overflow: hidden;
+}
+
+.fd-lightbox-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+.fd-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 960px);
+}
+
+.fd-lightbox-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background-color: rgb(255 255 255 / 0.08);
+  color: #f7f7f7;
+  cursor: pointer;
+}
+
+.fd-lightbox-close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fd-lightbox-close:hover {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+.fd-lightbox-close:focus-visible {
+  outline-color: var(--fd-accent);
+}
+
+.fd-lightbox-stage {
+  position: relative;
+  line-height: 0;
+  max-width: 100%;
+}
+
+.fd-lightbox-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 100px);
+  border-radius: 6px;
+  background-color: #ffffff;
+}
+
+.fd-lightbox-stage[data-frame="phone"] img {
+  border-radius: 24px;
+}

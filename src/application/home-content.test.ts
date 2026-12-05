@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { HERO_SHOTS, PRIVACY_TILES, SDK_SNIPPETS, WORKFLOW_STEPS } from "./home-content.ts";
 import { SITE_ANALYTICS_DISCLOSURE } from "./privacy-content.ts";
@@ -8,10 +9,34 @@ describe("home content", () => {
     assert.equal(WORKFLOW_STEPS.length, 4);
     WORKFLOW_STEPS.forEach((step, index) => {
       assert.equal(step.tag, `Step 0${index + 1}`);
-      assert.equal(step.image, `src/assets/shots/how-${index + 1}.png`);
-      assert.ok(step.imageAlt.length > 0);
+      assert.match(step.image, new RegExp(`^src/assets/shots/step-${index + 1}-[a-z-]+\\.png$`));
+      assert.ok(existsSync(step.image), `${step.image} exists`);
+      assert.ok(step.imageAlt.length > 20);
       assert.ok(step.command.length > 0);
     });
+  });
+
+  it("places labeled touch points inside each step image", () => {
+    for (const step of WORKFLOW_STEPS) {
+      assert.ok(step.markers.length > 0, `${step.tag} has at least one touch point`);
+      assert.ok(step.markers.length <= 3, `${step.tag} keeps touch points few`);
+      for (const marker of step.markers) {
+        assert.ok(marker.label.trim().length > 0, `${step.tag} marker has a label`);
+        for (const value of [marker.x, marker.y]) {
+          assert.ok(
+            Number.isFinite(value) && value >= 0 && value <= 100,
+            `${step.tag} marker in 0-100`,
+          );
+        }
+      }
+    }
+  });
+
+  it("frames the app steps as phones and the issue step as a browser capture", () => {
+    assert.deepEqual(
+      WORKFLOW_STEPS.map((step) => step.frame),
+      ["phone", "phone", "phone", "browser"],
+    );
   });
 
   it("uses the supported icon names for steps and privacy tiles", () => {

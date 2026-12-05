@@ -1,0 +1,49 @@
+---
+/**
+ * Hero visual: phone form, then a connector, then the GitHub issue.
+ * One calm CSS loop (see `.fd-flow` in global.css) traces the phone frame,
+ * runs along the connector, and traces the issue card. Reduced motion keeps static borders.
+ */
+import { Image } from "astro:assets";
+import { HERO_SHOTS } from "../application/home-content";
+import heroForm from "../assets/shots/hero-form.png";
+import heroIssue from "../assets/shots/hero-issue.png";
+---
+
+<section class="fd-flow" aria-label="In-app form to GitHub issue flow">
+  <figure class="fd-flow-phone m-0">
+    <div class="fd-flow-bezel">
+      <Image
+        src={heroForm}
+        alt={HERO_SHOTS.form.alt}
+        width={300}
+        densities={[1, 2, 3]}
+        quality={90}
+        class="block h-auto w-full rounded-[32px]"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <span class="fd-trace fd-trace--phone" aria-hidden="true"></span>
+    <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--phone"></span></span>
+  </figure>
+
+  <div class="fd-flow-link" aria-hidden="true">
+    <code class="fd-flow-label">POST /v1/feedback</code>
+    <span class="fd-flow-track"></span>
+  </div>
+
+  <figure class="fd-flow-issue m-0">
+    <Image
+      src={heroIssue}
+      alt={HERO_SHOTS.issue.alt}
+      widths={[600, 1200, 1800]}
+      sizes="(min-width: 1024px) 600px, calc(100vw - 36px)"
+      quality={90}
+      class="block h-auto w-full rounded-[7px]"
+      loading="eager"
+    />
+    <span class="fd-trace fd-trace--issue" aria-hidden="true"></span>
+    <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--issue"></span></span>
+  </figure>
+</section>

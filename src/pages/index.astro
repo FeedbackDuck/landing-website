@@ -1,31 +1,22 @@
 ---
-import { Image } from "astro:assets";
 import { Code } from "astro:components";
 import {
-  HERO_SHOTS,
   PRIVACY_TILES,
   SDK_SNIPPETS,
   SELF_HOST_CHECKLIST,
-  WORKFLOW_STEPS,
 } from "../application/home-content";
-import heroForm from "../assets/shots/hero-form.png";
-import heroIssue from "../assets/shots/hero-issue.png";
-// The slot files live in src/assets/shots so astro:assets optimizes them.
-import how1 from "../assets/shots/how-1.png";
-import how2 from "../assets/shots/how-2.png";
-import how3 from "../assets/shots/how-3.png";
-import how4 from "../assets/shots/how-4.png";
 import AgentInstall from "../components/AgentInstall.astro";
 import BrandMark from "../components/BrandMark.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
 import DeployBand from "../components/DeployBand.astro";
 import DeployButton from "../components/DeployButton.astro";
 import GitHubStarButton from "../components/GitHubStarButton.astro";
+import HeroFlow from "../components/HeroFlow.astro";
 import LucideIcon from "../components/LucideIcon.astro";
 import PrivacyFlow from "../components/PrivacyFlow.astro";
+import WorkflowSteps from "../components/WorkflowSteps.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const stepShots = [how1, how2, how3, how4] as const;
 const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
@@ -70,49 +61,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </div>
       </div>
 
-      <section
-        class="grid grid-cols-1 items-center justify-items-center gap-5 rounded-[6px] border border-fd-border bg-fd-inset p-4 lg:grid-cols-[270px_132px_minmax(0,1fr)] lg:justify-items-stretch lg:p-7"
-        aria-label="In-app form to GitHub issue flow"
-      >
-        <div class="w-full max-w-[270px] rounded-[32px] border border-fd-border bg-[#1b2028] p-[9px]">
-          <Image
-            src={heroForm}
-            alt={HERO_SHOTS.form.alt}
-            width={270}
-            height={587}
-            class="h-auto w-full rounded-[24px]"
-            loading="eager"
-          />
-        </div>
-
-        <div class="flex flex-col items-center gap-1.5 text-center">
-          <code class="whitespace-nowrap rounded-[3px] border border-fd-border bg-fd-surface px-2 py-1 text-[11.5px] text-fd-ink">
-            POST /v1/feedback
-          </code>
-          <svg
-            class="fd-bridge-arrow-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14"></path>
-            <path d="m13 6 6 6-6 6"></path>
-          </svg>
-        </div>
-
-        <Image
-          src={heroIssue}
-          alt={HERO_SHOTS.issue.alt}
-          width={1200}
-          height={688}
-          class="h-auto w-full rounded-[4px] border border-fd-border bg-fd-surface"
-          loading="eager"
-        />
-      </section>
+      <HeroFlow />
     </div>
   </section>
 
@@ -127,37 +76,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         Four steps from a shaken phone to a triaged issue.
       </p>
 
-      <div class="border-t-2 border-fd-rule">
-        {
-          WORKFLOW_STEPS.map((item, index) => (
-            <div class="grid grid-cols-1 items-start gap-6 border-b border-fd-hairline py-7 md:grid-cols-[minmax(0,1fr)_320px] md:gap-9">
-              <div class="min-w-0">
-                <div class="mb-3 flex items-center gap-3">
-                  <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] border border-fd-accent-border bg-fd-accent text-fd-on-accent">
-                    <LucideIcon name={item.icon} class="h-6 w-6" />
-                  </span>
-                  <span class="font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
-                    {item.tag}
-                  </span>
-                </div>
-                <h3 class="m-0 mb-2 text-[24px] font-bold text-fd-ink">{item.title}</h3>
-                <p class="m-0 mb-3 text-[18px] text-fd-ink-secondary md:text-[19px]">{item.body}</p>
-                <code class="inline-block rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-[13.5px] text-fd-ink">
-                  {item.command}
-                </code>
-              </div>
-              <Image
-                src={stepShots[index] ?? how1}
-                alt={item.imageAlt}
-                width={640}
-                height={427}
-                class="h-auto w-full rounded-[4px] border border-fd-border bg-fd-surface"
-                loading="lazy"
-              />
-            </div>
-          ))
-        }
-      </div>
+      <WorkflowSteps />
     </div>
   </section>
 

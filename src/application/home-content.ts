@@ -1,5 +1,12 @@
 import { SDK_TAG, SDK_VERSION } from "../infrastructure/site-links.ts";
 
+/** A numbered touch point on a step screenshot. x and y are percent of the image box (0 to 100). */
+export interface TouchPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly label: string;
+}
+
 export interface WorkflowStep {
   readonly tag: string;
   readonly title: string;
@@ -8,6 +15,9 @@ export interface WorkflowStep {
   readonly icon: "smartphone" | "square-pen" | "scan-eye" | "circle-dot";
   readonly image: string;
   readonly imageAlt: string;
+  /** "phone" shows a portrait device shot. "browser" shows a landscape web capture. */
+  readonly frame: "phone" | "browser";
+  readonly markers: readonly TouchPoint[];
 }
 
 export interface PrivacyTile {
@@ -49,8 +59,11 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Users open Send feedback from a device shake, the floating duck, or a Settings row. The SDK captures the screen on-device and keeps it in memory.",
     command: "FeedbackDuck.present()",
     icon: "smartphone",
-    image: "src/assets/shots/how-1.png",
-    imageAlt: "iPhone screen with the Feedback Duck floating button",
+    image: "src/assets/shots/step-1-duck-bubble.png",
+    imageAlt:
+      "iPhone Backups screen with the round Feedback Duck bubble floating at the right edge, between the second and third backup rows",
+    frame: "phone",
+    markers: [{ x: 83.5, y: 51.8, label: "Duck bubble: tap it to open Send feedback" }],
   },
   {
     tag: "Step 02",
@@ -58,8 +71,14 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Users pick a type, write the report, and paint black boxes over private areas. Each field is off, optional, or required.",
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
-    image: "src/assets/shots/how-2.png",
-    imageAlt: "Mark up screen with a hidden area and a red box on the screenshot",
+    image: "src/assets/shots/step-2-markup.png",
+    imageAlt:
+      "Mark up screen: a red box frames the paused progress bar, a black bar hides a private label, and the Pen, Box, Hide, and Undo tools sit below",
+    frame: "phone",
+    markers: [
+      { x: 29.5, y: 83.2, label: "Box tool: draw a box around the problem" },
+      { x: 78.5, y: 36.2, label: "Red box: the marked area goes with the report" },
+    ],
   },
   {
     tag: "Step 03",
@@ -67,8 +86,14 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "The preview shows every field before send. Public repositories show the warning banner and hide email and screenshot.",
     command: "POST /v1/feedback",
     icon: "scan-eye",
-    image: "src/assets/shots/how-3.png",
-    imageAlt: "Feedback preview with the public GitHub warning and the own-account link",
+    image: "src/assets/shots/step-3-preview.png",
+    imageAlt:
+      "Preview screen with the bug report, the device details, the public GitHub warning, and the Post with my GitHub account link above the Send button",
+    frame: "phone",
+    markers: [
+      { x: 3.8, y: 57.6, label: "Public banner: this report goes to a public repository" },
+      { x: 64.5, y: 67.5, label: "Post with my GitHub account: send it from your own account" },
+    ],
   },
   {
     tag: "Step 04",
@@ -76,8 +101,14 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshot.",
     command: '201 {"ok":true,"reportId":"..."}',
     icon: "circle-dot",
-    image: "src/assets/shots/how-4.png",
-    imageAlt: "GitHub issue created from the report",
+    image: "src/assets/shots/step-4-issue.png",
+    imageAlt:
+      "GitHub issue Upload stalls at 99% on large folders, opened by the feedbackduck bot with the report text, a device table, and the bug, from-app, and platform:ios labels",
+    frame: "browser",
+    markers: [
+      { x: 2.6, y: 28.3, label: "Issue body: the report text and a device table" },
+      { x: 69.2, y: 34.3, label: "Labels: bug, from-app, and platform:ios" },
+    ],
   },
 ] as const;
 
