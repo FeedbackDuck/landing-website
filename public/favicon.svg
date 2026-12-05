@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <!-- Coral-orange rounded capsule bill -->
-  <rect x="328" y="112" width="148" height="66" rx="33" fill="#E66024"/>
-  <!-- Warm duck yellow body forming a speech bubble + head -->
-  <path fill="#F5B722" d="M276 54A84 84 0 0 1 360 138V296A92 92 0 0 1 268 388H184L104 440Q92 447 95 434L114 385A90 90 0 0 1 56 300A90 90 0 0 1 146 210H192V138A84 84 0 0 1 276 54Z"/>
-  <!-- Deep ink eye -->
-  <circle cx="292" cy="126" r="26" fill="#1B2028"/>
-  <!-- Asymmetric swept wing arc inside bubble body -->
-  <path d="M134 268Q186 334 274 294" stroke="#1B2028" stroke-width="30" stroke-linecap="round"/>
+  <style>
+    .duck-mono { color: #1B2028; }
+    @media (prefers-color-scheme: dark) {
+      .duck-mono { color: #F5B722; }
+    }
+  </style>
+  <path
+    class="duck-mono"
+    fill="currentColor"
+    fill-rule="evenodd"
+    d="M276 54A84 84 0 0 1 356 112H443A33 33 0 0 1 443 178H360V296A92 92 0 0 1 268 388H184L104 440Q92 447 95 434L114 385A90 90 0 0 1 56 300A90 90 0 0 1 146 210H192V138A84 84 0 0 1 276 54ZM292 100A26 26 0 1 0 292 152A26 26 0 1 0 292 100ZM122 278A15 15 0 0 1 146 258Q192 316 268 280A15 15 0 0 1 280 308Q184 352 122 278Z"
+  />
 </svg>
