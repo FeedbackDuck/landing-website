@@ -169,6 +169,57 @@
   text-align: start;
 }
 
+/* Astro Shiki code block with dual light and dark themes.
+ * defaultColor={false} keeps colors in CSS variables, so the theme rules below win
+ * without !important. */
+.fd-shiki {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.fd-shiki pre.astro-code {
+  margin: 0;
+  padding: 18px;
+  min-height: 100%;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  text-align: start;
+  background-color: var(--shiki-light-bg);
+}
+
+.fd-shiki .astro-code,
+.fd-shiki .astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+
+/* Manual dark theme wins over the system preference. */
+:root[data-theme="dark"] .fd-shiki .astro-code,
+:root[data-theme="dark"] .fd-shiki .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fd-shiki .astro-code,
+  :root:not([data-theme="light"]) .fd-shiki .astro-code span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+    text-decoration: var(--shiki-dark-text-decoration);
+  }
+}
+
 /* Copy button inside a code card head */
 .fd-copy-btn {
   display: inline-flex;

@@ -1,4 +1,5 @@
 ---
+import { Code } from "astro:components";
 import {
   ANDROID_GRADLE_SNIPPET,
   ANDROID_INSTALL_CMD,
@@ -15,8 +16,11 @@ import {
 import { SDK_SNIPPETS } from "../application/home-content";
 import AgentInstall from "../components/AgentInstall.astro";
 import DeployBand from "../components/DeployBand.astro";
+import DeployButton from "../components/DeployButton.astro";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
 <BaseLayout
@@ -75,10 +79,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-3">
-        <a href={SITE_CONFIG.repos.deployUrl} data-track="deploy_cloudflare_click" class="fd-btn-duck text-[15px]">
-          Deploy to Cloudflare
-        </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <DeployButton />
         <a href={SITE_CONFIG.repos.worker} class="fd-btn-outline text-[15px]">
           Open FeedbackDuck/worker
         </a>
@@ -247,7 +249,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                 <span>{snippet.title}</span>
                 <span class="fd-code-meta">{snippet.meta}</span>
               </div>
-              <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
+              <div class="fd-shiki">
+                <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
+              </div>
             </div>
           ))
         }

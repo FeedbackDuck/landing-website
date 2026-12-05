@@ -27,6 +27,9 @@ importers:
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.7
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@22.20.7)
       typescript:
         specifier: ^5.9.2
         version: 5.9.3
@@ -4146,7 +4149,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
       '@types/node': 22.20.7
-    optional: true
 
   shiki@4.6.0:
     dependencies:

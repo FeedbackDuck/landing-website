@@ -3,11 +3,15 @@ export interface WorkflowStep {
   readonly title: string;
   readonly body: string;
   readonly command: string;
+  readonly icon: "smartphone" | "square-pen" | "scan-eye" | "circle-dot";
+  readonly image: string;
+  readonly imageAlt: string;
 }
 
 export interface PrivacyTile {
   readonly title: string;
   readonly body: string;
+  readonly icon: "cloud-off" | "shield-check" | "timer" | "lock";
 }
 
 export interface ChecklistStep {
@@ -20,8 +24,21 @@ export interface ChecklistStep {
 export interface SdkSnippet {
   readonly title: string;
   readonly meta: string;
+  readonly lang: "swift" | "kotlin";
   readonly code: string;
 }
+
+/** Hero screenshot slots. Replace the files in public/shots with real captures. */
+export const HERO_SHOTS = {
+  form: {
+    path: "/shots/hero-form.png",
+    alt: "Feedback Duck send feedback form on an iPhone",
+  },
+  issue: {
+    path: "/shots/hero-issue.png",
+    alt: "GitHub issue created from a Feedback Duck report",
+  },
+} as const;
 
 export const MOCK_REPORT = {
   issueAuthor: "your-github-app[bot] opened #42",
@@ -41,21 +58,39 @@ export const MOCK_REPORT = {
 export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 01",
-    title: "Capture and preview",
-    body: "Users open Send feedback from settings, the floating duck button, or device shake. On private repos they can redact regions in black and preview every field before sending.",
+    title: "Shake or tap",
+    body: "Users open Send feedback from a device shake, the floating duck, or a Settings row. The SDK captures the screen on-device and keeps it in memory.",
     command: "FeedbackDuck.present()",
+    icon: "smartphone",
+    image: "/shots/how-1.png",
+    imageAlt: "iPhone screen with the Feedback Duck floating button",
   },
   {
     tag: "Step 02",
-    title: "Validate at the edge",
-    body: "Your Cloudflare Worker checks JSON Schema 2020-12, verifies appId in apps.json, enforces per-install and per-app rate limits, and signs a GitHub App token.",
-    command: "POST /v1/feedback",
+    title: "Write and markup",
+    body: "Users pick a type, write the report, and paint black boxes over private areas. Email and screenshots are optional on private repositories.",
+    command: "FeedbackDuckConfig(appId: ...)",
+    icon: "square-pen",
+    image: "/shots/how-2.png",
+    imageAlt: "Feedback form with a redacted screenshot",
   },
   {
     tag: "Step 03",
-    title: "File the issue",
-    body: "The Worker creates a labeled GitHub issue in your repository and returns 201. Public repositories drop email and screenshot fields before creation.",
+    title: "Preview",
+    body: "The preview shows every field before send. Public repositories show the public warning and hide the email field.",
+    command: "POST /v1/feedback",
+    icon: "scan-eye",
+    image: "/shots/how-3.png",
+    imageAlt: "Feedback preview screen with the exact payload",
+  },
+  {
+    tag: "Step 04",
+    title: "GitHub issue",
+    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshots.",
     command: '201 {"ok":true,"reportId":"..."}',
+    icon: "circle-dot",
+    image: "/shots/how-4.png",
+    imageAlt: "GitHub issue created from the report",
   },
 ] as const;
 
@@ -63,6 +98,7 @@ export const SDK_SNIPPETS: readonly SdkSnippet[] = [
   {
     title: "iOS · Swift 6",
     meta: "SwiftPM v1.0.0",
+    lang: "swift",
     code: `// Package URL: https://github.com/FeedbackDuck/sdk (1.0.0)
 import FeedbackDuck
 
@@ -82,6 +118,7 @@ ContentView().feedbackDuck()`,
   {
     title: "Android · Jetpack Compose",
     meta: "Gradle includeBuild",
+    lang: "kotlin",
     code: `// settings.gradle.kts: includeBuild("feedback-duck-sdk/android")
 // dependency: implementation("com.eslamx.feedbackduck:sdk:1.0.0")
 val config = FeedbackDuckConfig(
@@ -99,18 +136,22 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
   {
     title: "Zero Worker logs",
     body: "Workers observability and Logpush stay disabled. The Worker stores no database and keeps no report text.",
+    icon: "cloud-off",
   },
   {
     title: "Public repo guard",
     body: "The Worker checks the repository private flag live and drops email and screenshot fields on public repos.",
+    icon: "shield-check",
   },
   {
     title: "180-day R2 expiry",
     body: "The SDK strips EXIF metadata on-device. Private-repo JPEGs live in R2 under random hex keys and expire after 180 days.",
+    icon: "timer",
   },
   {
     title: "Fail-closed config",
     body: "The SDK requires an HTTPS URL with a host and no whitespace. Bad endpoints log once and disable the SDK.",
+    icon: "lock",
   },
 ] as const;
 
