@@ -194,10 +194,10 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
     <footer class="border-t border-fd-hairline py-8 text-[15px] text-fd-ink-muted">
       <div class="fd-container flex flex-wrap items-center justify-between gap-4">
         <p class="m-0">
-          Feedback Duck · {t("footerLicense", locale)} · Made by <a
+          Feedback Duck · {t("footerLicense", locale)} · © {new Date().getFullYear()} <a
             href="https://eslamx.com"
             class="font-semibold text-fd-ink no-underline hover:underline"
-            >Eslam</a
+            >Eslam Hamouda</a
           >
         </p>
         <nav aria-label="Footer" class="flex flex-wrap items-center gap-5">
@@ -216,7 +216,6 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
             SDK
           </a>
           <a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Docs</a>
-          <a href={SITE_CONFIG.contractSchemaPath} class="text-fd-ink-muted no-underline hover:text-fd-ink">Schema v1</a>
           <a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Privacy</a>
         </nav>
       </div>
