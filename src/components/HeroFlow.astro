@@ -47,3 +47,13 @@ import heroIssue from "../assets/shots/hero-issue.png";
     <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--issue"></span></span>
   </figure>
 </section>
+
+<script>
+  // Pause the trace loop while the hero is off screen, so the page does not repaint it for nothing.
+  const flow = document.querySelector<HTMLElement>(".fd-flow");
+  if (flow && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      flow.classList.toggle("fd-flow--paused", !entry?.isIntersecting);
+    }).observe(flow);
+  }
+</script>

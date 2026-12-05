@@ -157,6 +157,27 @@ const steps = await Promise.all(
   const image = dialog?.querySelector<HTMLImageElement>("[data-lightbox-img]");
   const title = dialog?.querySelector<HTMLElement>("[data-lightbox-title]");
   let opener: HTMLElement | null = null;
+  let lockedScrollY = 0;
+
+  // iOS Safari ignores overflow hidden on html, so pin the body while the dialog is open.
+  function lockScroll(): void {
+    lockedScrollY = window.scrollY;
+    Object.assign(document.body.style, { position: "fixed", top: `-${lockedScrollY}px`, width: "100%" });
+  }
+
+  function unlockScroll(): void {
+    Object.assign(document.body.style, { position: "", top: "", width: "" });
+    window.scrollTo(0, lockedScrollY);
+  }
+
+  const prefetched = new Set<string>();
+  function prefetch(button: HTMLButtonElement): void {
+    const src = button.dataset.lightboxSrc;
+    if (src && !prefetched.has(src)) {
+      prefetched.add(src);
+      new Image().src = src;
+    }
+  }
 
   function clearMarkers(): void {
     stage?.querySelectorAll(".fd-touch").forEach((node) => {
@@ -173,6 +194,7 @@ const steps = await Promise.all(
     image.src = lightboxSrc ?? "";
     image.alt = lightboxAlt ?? "";
     title.textContent = lightboxTitle ?? "";
+    dialog.setAttribute("aria-label", lightboxTitle ? `Enlarged screenshot: ${lightboxTitle}` : "Enlarged screenshot");
     stage.dataset.frame = lightboxFrame ?? "phone";
     clearMarkers();
     const markers = JSON.parse(lightboxMarkers ?? "[]") as Marker[];
@@ -186,11 +208,14 @@ const steps = await Promise.all(
       dot.textContent = String(index + 1);
       stage.append(dot);
     });
+    lockScroll();
     dialog.showModal();
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-lightbox-src]").forEach((button) => {
     button.addEventListener("click", () => open(button));
+    button.addEventListener("pointerenter", () => prefetch(button), { once: true });
+    button.addEventListener("focus", () => prefetch(button), { once: true });
   });
 
   dialog?.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
@@ -205,7 +230,8 @@ const steps = await Promise.all(
 
   dialog?.addEventListener("close", () => {
     clearMarkers();
-    opener?.focus();
+    unlockScroll();
+    opener?.focus({ preventScroll: true });
     opener = null;
   });
 </script>

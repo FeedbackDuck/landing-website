@@ -769,3 +769,15 @@ html:has(.fd-lightbox[open]) {
 .fd-lightbox-stage[data-frame="phone"] img {
   border-radius: 24px;
 }
+
+/* Hero trace: stop repaints when off screen, and drop the blurred glow copy on small screens. */
+.fd-flow--paused,
+.fd-flow--paused * {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 600px) {
+  .fd-trace-blur {
+    display: none;
+  }
+}
