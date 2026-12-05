@@ -1,13 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import { Code } from "astro:components";
-import heroForm from "../../public/shots/hero-form.png";
-import heroIssue from "../../public/shots/hero-issue.png";
-// The slot files live in public/shots. Import them here so astro:assets optimizes the output.
-import how1 from "../../public/shots/how-1.png";
-import how2 from "../../public/shots/how-2.png";
-import how3 from "../../public/shots/how-3.png";
-import how4 from "../../public/shots/how-4.png";
 import {
   HERO_SHOTS,
   PRIVACY_TILES,
@@ -15,6 +8,13 @@ import {
   SELF_HOST_CHECKLIST,
   WORKFLOW_STEPS,
 } from "../application/home-content";
+import heroForm from "../assets/shots/hero-form.png";
+import heroIssue from "../assets/shots/hero-issue.png";
+// The slot files live in src/assets/shots so astro:assets optimizes them.
+import how1 from "../assets/shots/how-1.png";
+import how2 from "../assets/shots/how-2.png";
+import how3 from "../assets/shots/how-3.png";
+import how4 from "../assets/shots/how-4.png";
 import AgentInstall from "../components/AgentInstall.astro";
 import BrandMark from "../components/BrandMark.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";

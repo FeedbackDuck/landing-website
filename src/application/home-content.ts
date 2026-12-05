@@ -28,31 +28,16 @@ export interface SdkSnippet {
   readonly code: string;
 }
 
-/** Hero screenshot slots. Replace the files in public/shots with real captures. */
+/** Hero screenshot slots. Replace the files in src/assets/shots with real captures. */
 export const HERO_SHOTS = {
   form: {
-    path: "/shots/hero-form.png",
+    path: "src/assets/shots/hero-form.png",
     alt: "Feedback Duck send feedback form on an iPhone",
   },
   issue: {
-    path: "/shots/hero-issue.png",
+    path: "src/assets/shots/hero-issue.png",
     alt: "GitHub issue created from a Feedback Duck report",
   },
-} as const;
-
-export const MOCK_REPORT = {
-  issueAuthor: "your-github-app[bot] opened #42",
-  statusCode: "201 Created",
-  typeLabel: "bug",
-  extraLabels: ["from-app", "platform:ios"],
-  title: "Filter resets after screen rotation",
-  body: "When I rotate the phone on the search tab, the active filter clears.",
-  diagnostics: [
-    { label: "Phone system", value: "iOS 18.2" },
-    { label: "App build", value: "1.4.0 (241)" },
-    { label: "Language", value: "en-US" },
-    { label: "Screenshot", value: "Private R2 image (180-day expiry)" },
-  ],
 } as const;
 
 export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
@@ -62,7 +47,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Users open Send feedback from a device shake, the floating duck, or a Settings row. The SDK captures the screen on-device and keeps it in memory.",
     command: "FeedbackDuck.present()",
     icon: "smartphone",
-    image: "/shots/how-1.png",
+    image: "src/assets/shots/how-1.png",
     imageAlt: "iPhone screen with the Feedback Duck floating button",
   },
   {
@@ -71,7 +56,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Users pick a type, write the report, and paint black boxes over private areas. Email and screenshots are optional on private repositories.",
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
-    image: "/shots/how-2.png",
+    image: "src/assets/shots/how-2.png",
     imageAlt: "Feedback form with a redacted screenshot",
   },
   {
@@ -80,7 +65,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "The preview shows every field before send. Public repositories show the public warning and hide the email field.",
     command: "POST /v1/feedback",
     icon: "scan-eye",
-    image: "/shots/how-3.png",
+    image: "src/assets/shots/how-3.png",
     imageAlt: "Feedback preview screen with the exact payload",
   },
   {
@@ -89,7 +74,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshots.",
     command: '201 {"ok":true,"reportId":"..."}',
     icon: "circle-dot",
-    image: "/shots/how-4.png",
+    image: "src/assets/shots/how-4.png",
     imageAlt: "GitHub issue created from the report",
   },
 ] as const;

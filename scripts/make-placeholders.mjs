@@ -31,7 +31,7 @@ const shots = [
   { file: "how-4.png", width: 1200, height: 800, label: "GitHub issue", detail: "Step 04 slot" },
 ];
 
-const outDir = new URL("../public/shots/", import.meta.url);
+const outDir = new URL("../src/assets/shots/", import.meta.url);
 await mkdir(outDir, { recursive: true });
 
 for (const shot of shots) {
@@ -46,5 +46,5 @@ for (const shot of shots) {
   await sharp(Buffer.from(svg))
     .png({ compressionLevel: 9 })
     .toFile(new URL(shot.file, outDir).pathname);
-  process.stdout.write(`wrote public/shots/${shot.file}\n`);
+  process.stdout.write(`wrote src/assets/shots/${shot.file}\n`);
 }

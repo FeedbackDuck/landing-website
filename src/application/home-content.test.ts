@@ -8,7 +8,7 @@ describe("home content", () => {
     assert.equal(WORKFLOW_STEPS.length, 4);
     WORKFLOW_STEPS.forEach((step, index) => {
       assert.equal(step.tag, `Step 0${index + 1}`);
-      assert.equal(step.image, `/shots/how-${index + 1}.png`);
+      assert.equal(step.image, `src/assets/shots/how-${index + 1}.png`);
       assert.ok(step.imageAlt.length > 0);
       assert.ok(step.command.length > 0);
     });
@@ -24,8 +24,8 @@ describe("home content", () => {
   });
 
   it("keeps the hero slot paths for real screenshots", () => {
-    assert.equal(HERO_SHOTS.form.path, "/shots/hero-form.png");
-    assert.equal(HERO_SHOTS.issue.path, "/shots/hero-issue.png");
+    assert.equal(HERO_SHOTS.form.path, "src/assets/shots/hero-form.png");
+    assert.equal(HERO_SHOTS.issue.path, "src/assets/shots/hero-issue.png");
     assert.ok(HERO_SHOTS.form.alt.length > 0);
     assert.ok(HERO_SHOTS.issue.alt.length > 0);
   });

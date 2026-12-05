@@ -243,27 +243,6 @@
   background-color: var(--fd-subtle);
 }
 
-/* Phone preview switch */
-.fd-phone-switch {
-  width: 32px;
-  height: 18px;
-  border-radius: 9px;
-  background-color: var(--fd-phone-accent);
-  position: relative;
-  flex: none;
-}
-
-.fd-phone-switch::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  inset-inline-end: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background-color: var(--fd-phone-on-accent);
-}
-
 /* RTL-safe mobile arrow rotation */
 .fd-bridge-arrow-icon {
   width: 32px;

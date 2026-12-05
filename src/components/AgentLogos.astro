@@ -13,7 +13,8 @@ import { Image } from "astro:assets";
 import antigravityLogo from "../assets/agents/antigravity-logo.png";
 ---
 
-<ul class="m-0 flex list-none flex-wrap items-center gap-3 p-0" aria-label="Supported coding agents">
+<!-- biome-ignore lint/a11y/noRedundantRoles: Safari VoiceOver drops list semantics when list-style is none. -->
+<ul role="list" class="m-0 flex list-none flex-wrap items-center gap-3 p-0" aria-label="Supported coding agents">
   <li class="inline-flex items-center gap-2 rounded-[3px] border border-fd-border bg-fd-surface px-3 py-2">
     <svg viewBox="0 0 248 248" class="h-6 w-6 shrink-0" aria-hidden="true">
       <path
