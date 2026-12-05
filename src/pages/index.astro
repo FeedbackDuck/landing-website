@@ -28,7 +28,9 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 >
   <section class="border-b border-fd-hairline py-10 md:py-16" aria-labelledby="hero-heading">
     <div class="fd-container">
-      <div class="mx-auto mb-10 max-w-[780px] text-center md:mb-12">
+      <HeroFlow />
+
+      <div class="mx-auto mt-10 max-w-[780px] text-center md:mt-14">
         <div class="mb-5 inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
           <BrandMark class="h-5 w-5 shrink-0" />
           <span>Open Source · MIT</span>
@@ -41,27 +43,11 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
           In-app bug reports, delivered as GitHub issues.
         </h1>
 
-        <p class="m-0 mb-7 text-[19px] leading-[1.48] text-fd-ink-secondary md:text-[22px]">
+        <p class="m-0 text-[19px] leading-[1.48] text-fd-ink-secondary md:text-[22px]">
           Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and triage user reports in the repositories you already own.
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <DeployButton />
-          <a href="/docs#sdks" data-track="docs_sdks_click" class="fd-btn-outline">
-            iOS and Android SDKs
-          </a>
-          <a href="/docs" class="fd-btn-outline">
-            Self-host docs
-          </a>
-        </div>
-
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <GitHubStarButton large />
-          <span class="text-[15px] text-fd-ink-muted">Star the SDK. It stays MIT and self-hosted.</span>
-        </div>
       </div>
-
-      <HeroFlow />
     </div>
   </section>
 
