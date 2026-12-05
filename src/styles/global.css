@@ -281,3 +281,12 @@
     display: block;
   }
 }
+
+/* GitHub star widget: drop the inherited line box so the button centers on its row. */
+[data-gh-star] {
+  line-height: 0;
+}
+
+[data-gh-star] > span {
+  display: inline-flex;
+}

@@ -16,7 +16,7 @@ interface Props {
 const { large = false, class: className = "" } = Astro.props;
 ---
 
-<span data-gh-star class="inline-flex min-h-[20px] items-center"><a
+<span data-gh-star class="inline-flex items-center"><a
   class:list={["github-button", className]}
   href={SITE_CONFIG.repos.sdk}
   data-icon="octicon-star"
