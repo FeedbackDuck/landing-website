@@ -1,0 +1,29 @@
+---
+/**
+ * Official GitHub star button from github/buttons.
+ * Source: https://buttons.github.io and https://github.com/buttons/github-buttons
+ * The widget loads from buttons.github.io. The privacy page discloses it.
+ */
+import { SITE_CONFIG } from "../infrastructure/config";
+
+interface Props {
+  /** Use the large widget size. */
+  large?: boolean;
+  class?: string;
+}
+
+const { large = false, class: className = "" } = Astro.props;
+---
+
+<a
+  class:list={["github-button", className]}
+  href={SITE_CONFIG.repos.sdk}
+  data-color-scheme="no-preference: light; light: light; dark: dark;"
+  data-icon="octicon-star"
+  data-show-count="true"
+  data-size={large ? "large" : undefined}
+  data-track="github_star_click"
+  aria-label="Star FeedbackDuck/sdk on GitHub"
+>
+  Star
+</a>
