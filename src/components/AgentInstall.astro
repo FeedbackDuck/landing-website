@@ -64,7 +64,6 @@ const snippets = [
         <p class="m-0 mb-4 max-w-3xl text-[18px] text-fd-ink-secondary">
           Paste one line into your coding agent. It reads the Feedback Duck skill, shows you a plan, and waits for your "yes" before it changes files.
         </p>
-        <AgentLogos />
       </div>
       <div class="flex flex-wrap gap-3">
         <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
@@ -76,39 +75,42 @@ const snippets = [
       </div>
     </div>
 
-    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div class="flex max-w-[900px] flex-col gap-6">
       {
         snippets.map((snippet) => (
-          <div class="fd-code-card">
-            <div class="fd-code-head">
-              <span class="inline-flex flex-wrap items-center gap-2">
-                <span
-                  class:list={[
-                    "rounded-[3px] border px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]",
-                    snippet.recommended
-                      ? "border-fd-accent-border bg-fd-accent text-fd-on-accent"
-                      : "border-fd-border bg-fd-surface text-fd-ink-muted",
-                  ]}
-                >
-                  {snippet.badge}
+          <div class="flex flex-col gap-3">
+            <div class="fd-code-card">
+              <div class="fd-code-head">
+                <span class="inline-flex flex-wrap items-center gap-2">
+                  <span
+                    class:list={[
+                      "rounded-[3px] border px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]",
+                      snippet.recommended
+                        ? "border-fd-accent-border bg-fd-accent text-fd-on-accent"
+                        : "border-fd-border bg-fd-surface text-fd-ink-muted",
+                    ]}
+                  >
+                    {snippet.badge}
+                  </span>
+                  <span>{snippet.title}</span>
                 </span>
-                <span>{snippet.title}</span>
-              </span>
-              <span class="flex items-center gap-3">
-                <span class="fd-code-meta">{snippet.meta}</span>
-                <button
-                  type="button"
-                  class="fd-copy-btn"
-                  data-copy-target={snippet.id}
-                  data-track={snippet.track}
-                  data-label={snippet.label}
-                  aria-label={snippet.label}
-                >
-                  <span data-copy-text>Copy</span>
-                </button>
-              </span>
+                <span class="flex items-center gap-3">
+                  <span class="fd-code-meta">{snippet.meta}</span>
+                  <button
+                    type="button"
+                    class="fd-copy-btn"
+                    data-copy-target={snippet.id}
+                    data-track={snippet.track}
+                    data-label={snippet.label}
+                    aria-label={snippet.label}
+                  >
+                    <span data-copy-text>Copy</span>
+                  </button>
+                </span>
+              </div>
+              <pre class="fd-code-pre"><code id={snippet.id}>{snippet.code}</code></pre>
             </div>
-            <pre class="fd-code-pre"><code id={snippet.id}>{snippet.code}</code></pre>
+            {snippet.recommended && <AgentLogos />}
           </div>
         ))
       }
