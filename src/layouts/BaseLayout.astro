@@ -75,8 +75,6 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
         />
       )
     }
-    {/* Official GitHub star widget. The only third-party script besides Umami. */}
-    <script is:inline async defer src="https://buttons.github.io/buttons.js"></script>
     <slot name="head" />
   </head>
   <body class="font-sans flex min-h-screen flex-col bg-fd-canvas text-fd-ink">
@@ -234,6 +232,31 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
             ? "dark"
             : "light";
 
+      // Official GitHub star widget (buttons.github.io), the only third-party script besides Umami.
+      // The widget reads data-color-scheme once, so render a fresh anchor on each theme change.
+      const STAR_SCRIPT = "https://buttons.github.io/buttons.js";
+      const renderStars = () => {
+        const theme = current();
+        const holders = document.querySelectorAll<HTMLElement>("[data-gh-star]");
+        if (holders.length === 0) return;
+        holders.forEach((holder) => {
+          holder.dataset.template ??= holder.innerHTML;
+          holder.innerHTML = holder.dataset.template;
+          holder
+            .querySelector("a.github-button")
+            ?.setAttribute("data-color-scheme", `no-preference: ${theme}; light: ${theme}; dark: ${theme};`);
+        });
+        document.querySelector(`script[src="${STAR_SCRIPT}"]`)?.remove();
+        const script = document.createElement("script");
+        script.src = STAR_SCRIPT;
+        script.async = true;
+        document.head.append(script);
+      };
+      renderStars();
+      media.addEventListener("change", () => {
+        if (root.dataset.theme !== "light" && root.dataset.theme !== "dark") renderStars();
+      });
+
       document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
         button.setAttribute("aria-pressed", String(current() === "dark"));
         button.addEventListener("click", () => {
@@ -247,6 +270,7 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
           document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((item) => {
             item.setAttribute("aria-pressed", String(next === "dark"));
           });
+          renderStars();
         });
       });
 

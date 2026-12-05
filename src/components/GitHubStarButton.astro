@@ -3,6 +3,7 @@
  * Official GitHub star button from github/buttons.
  * Source: https://buttons.github.io and https://github.com/buttons/github-buttons
  * The widget loads from buttons.github.io. The privacy page discloses it.
+ * BaseLayout renders it with the site theme and re-renders it on each theme change.
  */
 import { SITE_CONFIG } from "../infrastructure/config";
 
@@ -15,14 +16,13 @@ interface Props {
 const { large = false, class: className = "" } = Astro.props;
 ---
 
-<a
+<span data-gh-star class="inline-flex min-h-[20px] items-center"><a
   class:list={["github-button", className]}
   href={SITE_CONFIG.repos.sdk}
-  data-color-scheme="no-preference: light; light: light; dark: dark;"
   data-icon="octicon-star"
   data-show-count="true"
   data-size={large ? "large" : undefined}
   aria-label="Star FeedbackDuck/sdk on GitHub"
 >
   Star
-</a>
+</a></span>
