@@ -118,3 +118,13 @@ describe("agent content", () => {
     assert.equal(entry?.digest, `sha256:${expected}`);
   });
 });
+
+describe("site identity", () => {
+  it("config.ts literals match site-links.ts", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const { SITE_DOMAIN } = await import("../infrastructure/site-links.ts");
+    const source = await readFile(new URL("../infrastructure/config.ts", import.meta.url), "utf8");
+    assert.ok(source.includes(`domain: "${SITE_DOMAIN}"`));
+    assert.ok(source.includes(`dataDomains: "${SITE_DOMAIN}"`));
+  });
+});
