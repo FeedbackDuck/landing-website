@@ -1,3 +1,7 @@
+# No Content-Security-Policy is set for this site.
+# Script origins in use: https://buttons.github.io (GitHub star widget) and
+# https://u.eslamx7.com (self-hosted Umami). Keep a future CSP allowlist in sync.
+
 /
   Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 

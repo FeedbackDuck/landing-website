@@ -2,6 +2,8 @@
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import BrandMark from "../components/BrandMark.astro";
+import GitHubIcon from "../components/GitHubIcon.astro";
+import GitHubStarButton from "../components/GitHubStarButton.astro";
 import ThemeIcon from "../components/ThemeIcon.astro";
 import { getTextDirection, type Locale, localizedHref } from "../domain/locale";
 import { isValidUmamiWebsiteId } from "../domain/umami";
@@ -73,6 +75,8 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
         />
       )
     }
+    {/* Official GitHub star widget. The only third-party script besides Umami. */}
+    <script is:inline async defer src="https://buttons.github.io/buttons.js"></script>
     <slot name="head" />
   </head>
   <body class="font-sans flex min-h-screen flex-col bg-fd-canvas text-fd-ink">
@@ -125,14 +129,6 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
           >
             {t("navPrivacy", locale)}
           </a>
-          <a
-            href={SITE_CONFIG.contractSchemaPath}
-            data-testid="nav.contract"
-            data-track="contract_click"
-            class="no-underline transition-colors hover:text-fd-ink"
-          >
-            {t("navContract", locale)}
-          </a>
         </nav>
 
         <div class="flex items-center gap-2.5">
@@ -149,11 +145,17 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
           </button>
           <a
             href={SITE_CONFIG.repos.worker}
+            data-testid="nav.github"
             data-track="github_worker_click"
-            class="inline-flex h-[38px] items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface px-3.5 text-[15px] font-semibold text-fd-ink no-underline hover:bg-fd-inset"
+            aria-label="FeedbackDuck/worker on GitHub"
+            title="FeedbackDuck/worker on GitHub"
+            class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface text-fd-ink no-underline hover:bg-fd-inset"
           >
-            {t("navGithub", locale)}
+            <GitHubIcon class="h-[19px] w-[19px]" />
           </a>
+          <div class="hidden md:block">
+            <GitHubStarButton />
+          </div>
         </div>
       </div>
 
@@ -183,13 +185,6 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
           >
             {t("navPrivacy", locale)}
           </a>
-          <a
-            href={SITE_CONFIG.contractSchemaPath}
-            data-track="contract_click"
-            class="py-1 no-underline hover:text-fd-ink"
-          >
-            {t("navContract", locale)}
-          </a>
         </div>
       </nav>
     </header>
@@ -200,10 +195,28 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
 
     <footer class="border-t border-fd-hairline py-8 text-[15px] text-fd-ink-muted">
       <div class="fd-container flex flex-wrap items-center justify-between gap-4">
-        <p class="m-0">Feedback Duck · {t("footerLicense", locale)}</p>
-        <nav aria-label="Footer" class="flex flex-wrap gap-5">
-          <a href={SITE_CONFIG.repos.worker} class="text-fd-ink-muted no-underline hover:text-fd-ink">Worker</a>
-          <a href={SITE_CONFIG.repos.sdk} class="text-fd-ink-muted no-underline hover:text-fd-ink">SDK</a>
+        <p class="m-0">
+          Feedback Duck · {t("footerLicense", locale)} · Made by <a
+            href="https://eslamx.com"
+            class="font-semibold text-fd-ink no-underline hover:underline"
+            >Eslam</a
+          >
+        </p>
+        <nav aria-label="Footer" class="flex flex-wrap items-center gap-5">
+          <a
+            href={SITE_CONFIG.repos.worker}
+            class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink"
+          >
+            <GitHubIcon class="h-4 w-4" />
+            Worker
+          </a>
+          <a
+            href={SITE_CONFIG.repos.sdk}
+            class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink"
+          >
+            <GitHubIcon class="h-4 w-4" />
+            SDK
+          </a>
           <a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Docs</a>
           <a href={SITE_CONFIG.contractSchemaPath} class="text-fd-ink-muted no-underline hover:text-fd-ink">Schema v1</a>
           <a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Privacy</a>
