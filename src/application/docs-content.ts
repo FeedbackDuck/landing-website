@@ -1,3 +1,5 @@
+import { SDK_TAG, SDK_VERSION } from "../infrastructure/site-links.ts";
+
 export interface ConfigOptionRow {
   readonly field: string;
   readonly type: string;
@@ -9,6 +11,11 @@ export interface ApiStatusRow {
   readonly status: string;
   readonly body: string;
   readonly meaning: string;
+}
+
+export interface MigrationRow {
+  readonly v1: string;
+  readonly v2: string;
 }
 
 export const GITHUB_APP_PERMISSIONS = [
@@ -54,14 +61,14 @@ bunx wrangler secret put GITHUB_APP_PRIVATE_KEY < .github-app.pkcs8.pem
 ./scripts/verify.sh && bunx wrangler deploy`;
 
 export const ANDROID_INSTALL_CMD = `git submodule add https://github.com/FeedbackDuck/sdk feedback-duck-sdk
-git -C feedback-duck-sdk checkout v1.0.0`;
+git -C feedback-duck-sdk checkout ${SDK_TAG}`;
 
 export const ANDROID_GRADLE_SNIPPET = `// settings.gradle.kts
 includeBuild("feedback-duck-sdk/android")
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.eslamx.feedbackduck:sdk:1.0.0")
+    implementation("com.eslamx.feedbackduck:sdk:${SDK_VERSION}")
 }`;
 
 export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
@@ -85,17 +92,37 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
       "Your Worker /v1/feedback endpoint. Must use https with a host, no user info, and no whitespace.",
   },
   {
-    field: "isPublicRepo",
-    type: "Bool",
-    defaultValue: "false",
-    notes: "Hides email input, strips email, and displays the public GitHub notice.",
+    field: "publicRepo",
+    type: "FeedbackDuckPublicRepo?",
+    defaultValue: "nil",
+    notes:
+      "An owner/name slug for a public repository. Hides email and screenshot, shows the public warning, and offers the GitHub link.",
   },
   {
-    field: "screenshots",
-    type: "Bool",
-    defaultValue: "true",
+    field: "fields",
+    type: "FeedbackDuckFields",
+    defaultValue: ".default",
     notes:
-      "Captures an optional screen image with on-device redaction. Ignored when isPublicRepo is true.",
+      "Sets title, email, and screenshot to off, optional, or required. markup turns the screenshot editor on or off.",
+  },
+  {
+    field: "types",
+    type: "[FeedbackDuckTypeOption] / List",
+    defaultValue: "Bug, Idea, Other",
+    notes: "Ordered picker list. Set kind, label, and icon. Wire values stay bug, idea, and other.",
+  },
+  {
+    field: "sounds",
+    type: "FeedbackDuckSounds",
+    defaultValue: "on, bundled",
+    notes:
+      "Sets enabled, open, and sent. Quack A plays on a bubble tap or a shake only. Quack B plays after a send. The silent switch and ringer mode apply.",
+  },
+  {
+    field: "strings",
+    type: "Map",
+    defaultValue: "empty",
+    notes: "Override map for any dotted key. Lookup: app map, app resource, then SDK default.",
   },
   {
     field: "bubble",
@@ -189,5 +216,33 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
     status: "502",
     body: '{"ok":false,"error":"upstream_failed"}',
     meaning: "GitHub API call failed. Clients keep the local draft and retry later.",
+  },
+] as const;
+
+/** Copied from the SDK CHANGELOG, 2.0.0 breaking changes. */
+export const SDK_MIGRATION_ROWS: readonly MigrationRow[] = [
+  {
+    v1: "Public-repo flag set to true (iOS)",
+    v2: 'publicRepo: FeedbackDuckPublicRepo(slug: "owner/name")',
+  },
+  {
+    v1: "Public-repo flag set to true (Android)",
+    v2: 'publicRepo = FeedbackDuckPublicRepo("owner/name")',
+  },
+  {
+    v1: "Screenshot flag set to false (iOS)",
+    v2: "fields: FeedbackDuckFields(screenshot: .off)",
+  },
+  {
+    v1: "Screenshot flag set to false (Android)",
+    v2: "fields = FeedbackDuckFields(screenshot = FeedbackDuckFieldMode.Off)",
+  },
+  {
+    v1: "Deprecated iOS initializer",
+    v2: "One initializer with grouped options",
+  },
+  {
+    v1: "branding",
+    v2: "branding (no change)",
   },
 ] as const;

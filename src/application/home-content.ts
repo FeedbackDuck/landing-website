@@ -1,3 +1,5 @@
+import { SDK_TAG, SDK_VERSION } from "../infrastructure/site-links.ts";
+
 export interface WorkflowStep {
   readonly tag: string;
   readonly title: string;
@@ -28,7 +30,7 @@ export interface SdkSnippet {
   readonly code: string;
 }
 
-/** Hero screenshots: real iOS Simulator and GitHub issue captures in src/assets/shots. */
+/** Hero shots: real iOS Simulator and GitHub issue captures in src/assets/shots. */
 export const HERO_SHOTS = {
   form: {
     path: "src/assets/shots/hero-form.png",
@@ -53,7 +55,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 02",
     title: "Write and markup",
-    body: "Users pick a type, write the report, and paint black boxes over private areas. Email and screenshots are optional on private repositories.",
+    body: "Users pick a type, write the report, and paint black boxes over private areas. Each field is off, optional, or required.",
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
     image: "src/assets/shots/how-2.png",
@@ -62,7 +64,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 03",
     title: "Preview",
-    body: "The preview shows every field before send. Public repositories show the public warning and hide the email field.",
+    body: "The preview shows every field before send. Public repositories show the warning banner and hide email and screenshot.",
     command: "POST /v1/feedback",
     icon: "scan-eye",
     image: "src/assets/shots/how-3.png",
@@ -71,7 +73,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 04",
     title: "GitHub issue",
-    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshots.",
+    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshot.",
     command: '201 {"ok":true,"reportId":"..."}',
     icon: "circle-dot",
     image: "src/assets/shots/how-4.png",
@@ -82,19 +84,28 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
 export const SDK_SNIPPETS: readonly SdkSnippet[] = [
   {
     title: "iOS · Swift 6",
-    meta: "SwiftPM v1.0.0",
+    meta: `SwiftPM ${SDK_TAG}`,
     lang: "swift",
-    code: `// Package URL: https://github.com/FeedbackDuck/sdk (1.0.0)
+    code: `// SwiftPM: https://github.com/FeedbackDuck/sdk (${SDK_TAG})
 import FeedbackDuck
-
-let endpoint = URL(
-  string: "https://feedback.example.com/v1/feedback"
-)!
 
 let config = FeedbackDuckConfig(
   appId: "my-app-ios",
   appName: "My App",
-  endpoint: endpoint
+  endpoint: URL(string: "https://feedback.example.com/v1/feedback")!,
+  publicRepo: FeedbackDuckPublicRepo(slug: "my-org/my-app"),
+  fields: FeedbackDuckFields(
+    title: .required,
+    email: .off,
+    screenshot: .off,
+    markup: false
+  ),
+  types: [
+    FeedbackDuckTypeOption(kind: .bug, label: "Problem", icon: "exclamationmark.triangle"),
+    FeedbackDuckTypeOption(kind: .idea, label: "Request"),
+  ],
+  sounds: FeedbackDuckSounds(enabled: true, open: .bundled, sent: .bundled),
+  strings: ["feedback.row.title": "Send a note to {app}"]
 )
 FeedbackDuck.configure(config)
 
@@ -102,14 +113,31 @@ ContentView().feedbackDuck()`,
   },
   {
     title: "Android · Jetpack Compose",
-    meta: "Gradle includeBuild",
+    meta: `Gradle includeBuild · ${SDK_TAG}`,
     lang: "kotlin",
     code: `// settings.gradle.kts: includeBuild("feedback-duck-sdk/android")
-// dependency: implementation("com.eslamx.feedbackduck:sdk:1.0.0")
+// dependency: implementation("com.eslamx.feedbackduck:sdk:${SDK_VERSION}")
 val config = FeedbackDuckConfig(
   appId = "my-app-android",
   appName = "My App",
   endpoint = "https://feedback.example.com/v1/feedback",
+  publicRepo = FeedbackDuckPublicRepo("my-org/my-app"),
+  fields = FeedbackDuckFields(
+    title = FeedbackDuckFieldMode.Required,
+    email = FeedbackDuckFieldMode.Off,
+    screenshot = FeedbackDuckFieldMode.Off,
+    markup = false,
+  ),
+  types = listOf(
+    FeedbackDuckTypeOption(FeedbackDuckTypeKind.Bug, label = "Problem", icon = Icons.Default.Warning),
+    FeedbackDuckTypeOption(FeedbackDuckTypeKind.Idea, label = "Request"),
+  ),
+  sounds = FeedbackDuckSounds(
+    enabled = true,
+    open = FeedbackDuckSoundSource.Bundled,
+    sent = FeedbackDuckSoundSource.Bundled,
+  ),
+  strings = mapOf("feedback.row.title" to "Send a note to {app}"),
 )
 FeedbackDuck.configure(context, config)
 
