@@ -81,7 +81,8 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
     field: "endpoint",
     type: "URL / String",
     defaultValue: "required",
-    notes: "Your Worker /v1/feedback endpoint. Must use https with a host and no whitespace.",
+    notes:
+      "Your Worker /v1/feedback endpoint. Must use https with a host, no user info, and no whitespace.",
   },
   {
     field: "isPublicRepo",
@@ -154,12 +155,14 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
   {
     status: "400",
     body: '{"ok":false,"error":"invalid:message"}',
-    meaning: "Bad JSON, schema violation, invalid screenshot, or unknown key.",
+    meaning:
+      "Schema violation (invalid:<field>), bad JSON (invalid_json), unknown key (unknown_key:<name>), or invalid screenshot.",
   },
   {
     status: "403",
     body: '{"ok":false,"error":"app_not_allowed"}',
-    meaning: "Unknown appId, disabled app, or blocked browser Origin header.",
+    meaning:
+      "Unknown or disabled appId (app_not_allowed), or a browser Origin not in the app's origins list (origin_not_allowed).",
   },
   {
     status: "404",
@@ -169,7 +172,8 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
   {
     status: "405",
     body: '{"ok":false,"error":"method_not_allowed"}',
-    meaning: "Method is not POST or OPTIONS on /v1/feedback.",
+    meaning:
+      "Method is not POST or OPTIONS on /v1/feedback, or not GET or HEAD on /v1/s/ (the Allow header lists the valid methods).",
   },
   {
     status: "413",

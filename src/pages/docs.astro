@@ -138,6 +138,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             Minimum GitHub App permissions
           </div>
           <table class="w-full border-collapse text-[15px]">
+            <caption class="sr-only">Minimum GitHub App permissions</caption>
             <tbody>
               {
                 GITHUB_APP_PERMISSIONS.map((perm) => (
@@ -338,6 +339,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             }
           </div>
           <table class="hidden w-full border-collapse text-start text-[14px] md:table">
+            <caption class="sr-only">HTTP status responses</caption>
             <tbody>
               {
                 API_STATUS_ROWS.map((row) => (

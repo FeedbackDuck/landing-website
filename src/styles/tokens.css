@@ -17,7 +17,7 @@
   --fd-accent: #f5b722;
   --fd-on-accent: #1b2028;
   --fd-accent-border: #1b2028;
-  --fd-bill: #e66024;
+  --fd-bill: #b8441a; /* darker coral: 5.4:1 on white for small text (WCAG AA) */
   --fd-focus: #1b2028;
 
   --fd-code-bg: #1b2028;
