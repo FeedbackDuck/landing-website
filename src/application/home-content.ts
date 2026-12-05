@@ -28,7 +28,7 @@ export interface SdkSnippet {
   readonly code: string;
 }
 
-/** Hero screenshot slots. Replace the files in src/assets/shots with real captures. */
+/** Hero screenshots: real iOS Simulator and GitHub issue captures in src/assets/shots. */
 export const HERO_SHOTS = {
   form: {
     path: "src/assets/shots/hero-form.png",
@@ -57,7 +57,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
     image: "src/assets/shots/how-2.png",
-    imageAlt: "Feedback form with a redacted screenshot",
+    imageAlt: "Mark up screen with a hidden area and a red box on the screenshot",
   },
   {
     tag: "Step 03",
@@ -66,7 +66,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     command: "POST /v1/feedback",
     icon: "scan-eye",
     image: "src/assets/shots/how-3.png",
-    imageAlt: "Feedback preview screen with the exact payload",
+    imageAlt: "Feedback preview with the public GitHub warning and the own-account link",
   },
   {
     tag: "Step 04",
