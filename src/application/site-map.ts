@@ -17,7 +17,6 @@ export interface SiteRoute {
   readonly id: SiteRouteId;
   readonly path: string;
   /** Agent-readable files: plain text, Markdown, or JSON for coding agents. */
-  readonly forAgents?: boolean;
 }
 
 export const SITE_ROUTES: readonly SiteRoute[] = [
@@ -25,12 +24,12 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
   { id: "docs", path: "/docs/" },
   { id: "privacy", path: "/privacy/" },
   { id: "contract", path: "/contract/feedback.v1.schema.json" },
-  { id: "skill", path: "/SKILL.md", forAgents: true },
-  { id: "llms", path: "/llms.txt", forAgents: true },
-  { id: "llmsFull", path: "/llms-full.txt", forAgents: true },
-  { id: "homeMarkdown", path: "/index.md", forAgents: true },
-  { id: "docsMarkdown", path: "/docs.md", forAgents: true },
-  { id: "agentSkillsIndex", path: "/.well-known/agent-skills/index.json", forAgents: true },
+  { id: "skill", path: "/SKILL.md" },
+  { id: "llms", path: "/llms.txt" },
+  { id: "llmsFull", path: "/llms-full.txt" },
+  { id: "homeMarkdown", path: "/index.md" },
+  { id: "docsMarkdown", path: "/docs.md" },
+  { id: "agentSkillsIndex", path: "/.well-known/agent-skills/index.json" },
 ] as const;
 
 export function routePath(routeId: SiteRouteId): string {

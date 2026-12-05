@@ -133,11 +133,7 @@ Attach a custom domain in \`wrangler.jsonc\` (\`workers_dev: false\`):
 
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
-Upload secrets, verify, and deploy:
-
-${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
-
-Configure an R2 bucket lifecycle rule on \`shots/\` to expire stored screenshots after 180 days. Delete \`.github-app.pkcs8.pem\` after you save it in your password manager. Then verify your route with \`scripts/smoke.sh\`.
+Configure an R2 bucket lifecycle rule on \`shots/\` to expire stored screenshots after 180 days. Upload secrets and deploy after steps 2 and 3.
 
 ## 2. Create your GitHub App
 
@@ -160,6 +156,12 @@ ${fence(APPS_JSON_SAMPLE, "json")}
 - **appId is a public key.** Use lowercase letters, digits, and hyphens up to 64 characters. Do not store secrets in appId.
 - **Native vs browser origins.** Native mobile apps send no Origin header. List allowed HTTPS origins only for web apps.
 - **Instant kill switch.** Set \`"enabled"\` to \`false\` and redeploy to reject reports with 403 \`app_not_allowed\`.
+
+Upload secrets, verify, and deploy. Use the App ID that the helper printed in step 2:
+
+${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
+
+Save \`.github-app.pkcs8.pem\` in your password manager, then delete it. Verify your route with \`scripts/smoke.sh\`.
 
 ## 4. Install and configure native SDKs
 
@@ -361,9 +363,9 @@ ${fence(R2_SETUP_CMD, "bash")}
 
 ### A7. Set secrets, verify, and deploy
 
-STOP and ask the user: save the contents of \`.github-app.pkcs8.pem\` in a password manager. Wait for "done".
+STOP and ask the user: save the key file \`.github-app.pkcs8.pem\` in a password manager. Do not read the file yourself. Wait for "done".
 
-Then run this. \`wrangler secret put GITHUB_APP_ID\` asks for the App ID that the helper printed. The App ID is not a secret, so you can pipe it: \`echo <app-id> | bunx wrangler secret put GITHUB_APP_ID\`.
+Then run this. Replace \`<app-id>\` with the App ID that the helper printed. The App ID is not a secret.
 
 ${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
 
@@ -381,7 +383,7 @@ Commit \`wrangler.jsonc\` and \`apps.json\` (with \`git add -f apps.json\`) to t
 
 ## Part B: iOS SDK
 
-Requirements: iOS 17 or later, Swift 6, Xcode 16 or later.
+Requirements: iOS 17 or later, Swift 6.
 
 ### B1. Install the package
 

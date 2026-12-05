@@ -49,7 +49,7 @@ export const WRANGLER_ROUTE_SNIPPET = `{
   ]
 }`;
 
-export const WORKER_SECRETS_DEPLOY_CMD = `bunx wrangler secret put GITHUB_APP_ID
+export const WORKER_SECRETS_DEPLOY_CMD = `echo <app-id> | bunx wrangler secret put GITHUB_APP_ID
 bunx wrangler secret put GITHUB_APP_PRIVATE_KEY < .github-app.pkcs8.pem
 ./scripts/verify.sh && bunx wrangler deploy`;
 
