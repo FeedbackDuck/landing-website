@@ -1,0 +1,78 @@
+/* Feedback Duck Light & Dark tokens (anchored to brand duck yellow #F5B722,
+ * bill coral #E66024, ink #1B2028, and ColorHunt palette f4f6fff3c623eb831710375c).
+ */
+:root {
+  color-scheme: light;
+
+  --fd-canvas: #ffffff;
+  --fd-surface: #ffffff;
+  --fd-inset: #f4f6ff;
+  --fd-subtle: #e7ebf5;
+  --fd-border: #d5dceb;
+  --fd-ink: #1b2028;
+  --fd-ink-secondary: #394457;
+  --fd-ink-muted: #5a6578;
+  --fd-accent: #1b2028;
+  --fd-on-accent: #ffffff;
+  --fd-duck: #f5b722;
+  --fd-bill: #e66024;
+  --fd-accent-block: #f5b722;
+  --fd-hairline: rgb(27 32 40 / 0.14);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --fd-canvas: #14171c;
+  --fd-surface: #1b2028;
+  --fd-inset: #1f2530;
+  --fd-subtle: #28303d;
+  --fd-border: #333d4d;
+  --fd-ink: #f4f6ff;
+  --fd-ink-secondary: #c5cde0;
+  --fd-ink-muted: #939eb3;
+  --fd-accent: #f5b722;
+  --fd-on-accent: #1b2028;
+  --fd-duck: #f5b722;
+  --fd-bill: #e66024;
+  --fd-accent-block: #e66024;
+  --fd-hairline: rgb(244 246 255 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --fd-canvas: #14171c;
+    --fd-surface: #1b2028;
+    --fd-inset: #1f2530;
+    --fd-subtle: #28303d;
+    --fd-border: #333d4d;
+    --fd-ink: #f4f6ff;
+    --fd-ink-secondary: #c5cde0;
+    --fd-ink-muted: #939eb3;
+    --fd-accent: #f5b722;
+    --fd-on-accent: #1b2028;
+    --fd-duck: #f5b722;
+    --fd-bill: #e66024;
+    --fd-accent-block: #e66024;
+    --fd-hairline: rgb(244 246 255 / 0.16);
+  }
+}
+
+@theme {
+  --color-fd-canvas: var(--fd-canvas);
+  --color-fd-surface: var(--fd-surface);
+  --color-fd-inset: var(--fd-inset);
+  --color-fd-subtle: var(--fd-subtle);
+  --color-fd-border: var(--fd-border);
+  --color-fd-ink: var(--fd-ink);
+  --color-fd-ink-secondary: var(--fd-ink-secondary);
+  --color-fd-ink-muted: var(--fd-ink-muted);
+  --color-fd-accent: var(--fd-accent);
+  --color-fd-on-accent: var(--fd-on-accent);
+  --color-fd-duck: var(--fd-duck);
+  --color-fd-bill: var(--fd-bill);
+  --color-fd-accent-block: var(--fd-accent-block);
+  --color-fd-hairline: var(--fd-hairline);
+}

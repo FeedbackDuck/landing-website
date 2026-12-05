@@ -1,0 +1,51 @@
+---
+import { t } from "../i18n/ui";
+import { SITE_CONFIG } from "../infrastructure/config";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title={t("siteName", "en")} description={t("heroSubtitle", "en")}>
+  <section class="space-y-6" data-section="bootstrap_overview">
+    <p class="text-xs font-semibold tracking-widest text-fd-ink-muted uppercase">
+      {t("heroBadge", "en")}
+    </p>
+    <h1 class="text-5xl font-bold tracking-tight text-fd-ink sm:text-6xl">
+      {t("heroTitle", "en")}
+    </h1>
+    <p class="max-w-2xl text-xl leading-relaxed text-fd-ink-secondary">
+      {t("heroSubtitle", "en")}
+    </p>
+    <p class="rounded-sm border border-fd-border bg-fd-inset px-4 py-3 text-base text-fd-ink-secondary">
+      {t("heroPendingNote", "en")}
+    </p>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a
+        href={SITE_CONFIG.repos.worker}
+        data-testid="cta.worker"
+        data-track="repo_click"
+        data-label="worker"
+        class="inline-flex items-center rounded-sm bg-fd-accent px-5 py-3 text-base font-semibold text-fd-on-accent"
+      >
+        {t("ctaWorkerRepo", "en")}
+      </a>
+      <a
+        href={SITE_CONFIG.repos.sdk}
+        data-testid="cta.sdk"
+        data-track="repo_click"
+        data-label="sdk"
+        class="inline-flex items-center rounded-sm border border-fd-border bg-fd-surface px-5 py-3 text-base font-semibold text-fd-ink"
+      >
+        {t("ctaSdkRepo", "en")}
+      </a>
+      <a
+        href={SITE_CONFIG.contractSchemaPath}
+        data-testid="cta.schema"
+        data-track="contract_click"
+        data-label="schema"
+        class="inline-flex items-center rounded-sm border border-fd-border bg-fd-surface px-5 py-3 text-base font-semibold text-fd-ink"
+      >
+        {t("ctaSchema", "en")}
+      </a>
+    </div>
+  </section>
+</BaseLayout>

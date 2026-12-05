@@ -1,0 +1,168 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import BrandMark from "../components/BrandMark.astro";
+import ThemeIcon from "../components/ThemeIcon.astro";
+import { getTextDirection, type Locale, localizedHref } from "../domain/locale";
+import { isValidUmamiWebsiteId } from "../domain/umami";
+import { t } from "../i18n/ui";
+import { SITE_CONFIG } from "../infrastructure/config";
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+}
+
+const { title, description, locale = "en" } = Astro.props;
+const dir = getTextDirection(locale);
+const hasUmami = isValidUmamiWebsiteId(SITE_CONFIG.umami.websiteId);
+const fullTitle = `${title} · ${SITE_CONFIG.productName}`;
+const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`).toString();
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.productName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`https://${SITE_CONFIG.domain}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`https://${SITE_CONFIG.domain}/og-image.png`} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <Font cssVariable="--font-bricolage" preload />
+    <Font cssVariable="--font-tajawal" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("feedback-duck-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {
+          /* storage blocked: keep the system preference */
+        }
+      })();
+    </script>
+    {
+      hasUmami && (
+        <script
+          defer
+          src={SITE_CONFIG.umami.scriptUrl}
+          data-website-id={SITE_CONFIG.umami.websiteId}
+          data-domains={SITE_CONFIG.umami.dataDomains}
+          data-performance="true"
+        />
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body class="font-sans flex min-h-screen flex-col bg-fd-canvas text-fd-ink">
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-fd-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-fd-on-accent"
+    >
+      {t("skipToContent", locale)}
+    </a>
+
+    <header class="border-b border-fd-hairline bg-fd-canvas">
+      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a
+          href={localizedHref(locale, "/")}
+          data-testid="nav.brand"
+          class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-fd-ink"
+        >
+          <BrandMark class="h-8 w-8 shrink-0" />
+          <span>{t("siteName", locale)}</span>
+        </a>
+
+        <div class="flex items-center gap-3">
+          <a
+            href={SITE_CONFIG.contractSchemaPath}
+            data-testid="nav.contract"
+            data-track="contract_click"
+            class="text-sm font-medium text-fd-ink-secondary hover:text-fd-ink"
+          >
+            {t("navContract", locale)}
+          </a>
+          <button
+            type="button"
+            data-theme-toggle
+            data-testid="nav.theme"
+            aria-label={t("themeToggle", locale)}
+            title={t("themeToggle", locale)}
+            class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-fd-hairline text-fd-ink-secondary hover:bg-fd-inset hover:text-fd-ink"
+          >
+            <ThemeIcon name="moon" class="theme-icon-light h-5 w-5" />
+            <ThemeIcon name="sun" class="theme-icon-dark h-5 w-5" />
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6">
+      <slot />
+    </main>
+
+    <footer class="border-t border-fd-hairline bg-fd-surface">
+      <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 text-sm text-fd-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>{t("footerTagline", locale)}</p>
+        <p>{t("footerLicense", locale)} · {SITE_CONFIG.domain}</p>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      const current = (): "light" | "dark" =>
+        root.dataset.theme === "dark" || root.dataset.theme === "light"
+          ? (root.dataset.theme as "light" | "dark")
+          : media.matches
+            ? "dark"
+            : "light";
+
+      document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(current() === "dark"));
+        button.addEventListener("click", () => {
+          const next = current() === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("feedback-duck-theme", next);
+          } catch {
+            /* storage blocked: keep choice for this view */
+          }
+          document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((item) => {
+            item.setAttribute("aria-pressed", String(next === "dark"));
+          });
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>("[data-track]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const umami = (
+            window as Window & {
+              umami?: { track: (name: string, data?: Record<string, string>) => void };
+            }
+          ).umami;
+          const eventName = el.dataset.track;
+          if (eventName) {
+            umami?.track(eventName, { label: el.dataset.label ?? el.textContent?.trim() ?? "" });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
