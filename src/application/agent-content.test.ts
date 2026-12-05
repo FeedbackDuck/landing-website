@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { SITE_ORIGIN } from "../infrastructure/site-links.ts";
+import { SDK_TAG, SDK_VERSION, SITE_ORIGIN } from "../infrastructure/site-links.ts";
 import {
   AGENT_INSTALL_LABELS,
   AGENT_PROMPT,
@@ -20,6 +20,8 @@ import {
   ANDROID_INSTALL_CMD,
   APPS_JSON_SAMPLE,
   GITHUB_APP_CMD,
+  SDK_CONFIG_FIELDS,
+  SDK_MIGRATION_ROWS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
@@ -129,6 +131,69 @@ describe("agent content", () => {
     assert.equal(entry?.url, `${SITE_ORIGIN}/SKILL.md`);
     const expected = createHash("sha256").update(SKILL_MD, "utf8").digest("hex");
     assert.equal(entry?.digest, `sha256:${expected}`);
+  });
+});
+
+describe("SDK v2 content", () => {
+  const V1_MARKERS = ["1.0.0", "isPublicRepo", "screenshots:"] as const;
+  const CONTENT_MODULES = [
+    "agent-content.ts",
+    "docs-content.ts",
+    "home-content.ts",
+    "privacy-content.ts",
+  ] as const;
+  const AGENT_FILES: Record<string, string> = {
+    SKILL_MD,
+    DOCS_MD,
+    HOME_MD,
+    LLMS_TXT,
+    LLMS_FULL_TXT,
+  };
+
+  it("uses the SDK 2.0.0 version constant", () => {
+    assert.equal(SDK_VERSION, "2.0.0");
+    assert.equal(SDK_TAG, "v2.0.0");
+  });
+
+  it("keeps no v1 SDK API string in the built agent files", () => {
+    for (const [name, text] of Object.entries(AGENT_FILES)) {
+      for (const marker of V1_MARKERS) {
+        assert.ok(!text.includes(marker), `${name} still contains ${marker}`);
+      }
+    }
+    for (const text of [SKILL_MD, DOCS_MD, HOME_MD]) {
+      assert.ok(text.includes(SDK_TAG), `agent file is missing ${SDK_TAG}`);
+    }
+  });
+
+  it("keeps no v1 SDK API string in the content modules", async () => {
+    const { readFile } = await import("node:fs/promises");
+    for (const file of CONTENT_MODULES) {
+      const source = await readFile(new URL(`./${file}`, import.meta.url), "utf8");
+      for (const marker of V1_MARKERS) {
+        assert.ok(!source.includes(marker), `${file} still contains ${marker}`);
+      }
+    }
+  });
+
+  it("shows the real v2 config in both SDK snippets", () => {
+    for (const snippet of SDK_SNIPPETS) {
+      for (const option of ["publicRepo", "fields", "types", "sounds", "strings"]) {
+        assert.ok(snippet.code.includes(option), `${snippet.title} is missing ${option}`);
+      }
+      assert.ok(snippet.code.includes("Problem"), `${snippet.title} must rename Bug to Problem`);
+      assert.ok(snippet.meta.includes(SDK_TAG), `${snippet.title} is missing ${SDK_TAG}`);
+    }
+  });
+
+  it("documents the grouped config fields and the migration table", () => {
+    const fields = SDK_CONFIG_FIELDS.map((row) => row.field);
+    for (const field of ["publicRepo", "fields", "types", "sounds", "strings"]) {
+      assert.ok(fields.includes(field), `config table is missing ${field}`);
+    }
+    assert.ok(!fields.includes("isPublicRepo"));
+    assert.ok(!fields.includes("screenshots"));
+    assert.ok(SDK_MIGRATION_ROWS.length > 0);
   });
 });
 
