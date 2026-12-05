@@ -12,12 +12,13 @@ interface Props {
   title: string;
   description: string;
   locale?: Locale;
+  activeRoute?: "home" | "docs" | "privacy";
 }
 
-const { title, description, locale = "en" } = Astro.props;
+const { title, description, locale = "en", activeRoute } = Astro.props;
 const dir = getTextDirection(locale);
 const hasUmami = isValidUmamiWebsiteId(SITE_CONFIG.umami.websiteId);
-const fullTitle = `${title} · ${SITE_CONFIG.productName}`;
+const fullTitle = title === SITE_CONFIG.productName ? title : `${title} · ${SITE_CONFIG.productName}`;
 const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`).toString();
 ---
 
@@ -78,49 +79,131 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
       {t("skipToContent", locale)}
     </a>
 
-    <header class="border-b border-fd-hairline bg-fd-canvas">
-      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header class="border-b-2 border-fd-rule bg-fd-canvas">
+      <div class="fd-container flex h-[70px] items-center justify-between gap-4">
         <a
           href={localizedHref(locale, "/")}
           data-testid="nav.brand"
-          class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-fd-ink"
+          class="inline-flex shrink-0 items-center gap-3 text-[21px] font-extrabold tracking-tight text-fd-ink no-underline"
         >
-          <BrandMark class="h-8 w-8 shrink-0" />
+          <BrandMark class="h-[34px] w-[34px] shrink-0" />
           <span>{t("siteName", locale)}</span>
         </a>
 
-        <div class="flex items-center gap-3">
+        <nav class="hidden items-center gap-6 text-[16px] font-medium text-fd-ink-secondary md:flex" aria-label="Primary">
+          <a
+            href={localizedHref(locale, "/")}
+            aria-current={activeRoute === "home" ? "page" : undefined}
+            class:list={[
+              "no-underline transition-colors hover:text-fd-ink",
+              activeRoute === "home" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
+            ]}
+          >
+            {t("navHome", locale)}
+          </a>
+          <a
+            href={localizedHref(locale, "/docs")}
+            aria-current={activeRoute === "docs" ? "page" : undefined}
+            class:list={[
+              "no-underline transition-colors hover:text-fd-ink",
+              activeRoute === "docs" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
+            ]}
+          >
+            {t("navDocs", locale)}
+          </a>
+          <a
+            href={localizedHref(locale, "/privacy")}
+            aria-current={activeRoute === "privacy" ? "page" : undefined}
+            class:list={[
+              "no-underline transition-colors hover:text-fd-ink",
+              activeRoute === "privacy" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
+            ]}
+          >
+            {t("navPrivacy", locale)}
+          </a>
           <a
             href={SITE_CONFIG.contractSchemaPath}
             data-testid="nav.contract"
             data-track="contract_click"
-            class="text-sm font-medium text-fd-ink-secondary hover:text-fd-ink"
+            class="no-underline transition-colors hover:text-fd-ink"
           >
             {t("navContract", locale)}
           </a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
           <button
             type="button"
             data-theme-toggle
             data-testid="nav.theme"
             aria-label={t("themeToggle", locale)}
             title={t("themeToggle", locale)}
-            class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-fd-hairline text-fd-ink-secondary hover:bg-fd-inset hover:text-fd-ink"
+            class="inline-flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface text-fd-ink hover:bg-fd-inset"
           >
             <ThemeIcon name="moon" class="theme-icon-light h-5 w-5" />
             <ThemeIcon name="sun" class="theme-icon-dark h-5 w-5" />
           </button>
+          <a
+            href={SITE_CONFIG.repos.worker}
+            data-track="github_worker_click"
+            class="inline-flex h-[38px] items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface px-3.5 text-[15px] font-semibold text-fd-ink no-underline hover:bg-fd-inset"
+          >
+            {t("navGithub", locale)}
+          </a>
         </div>
       </div>
+
+      <nav
+        class="border-t border-fd-hairline bg-fd-inset md:hidden"
+        aria-label="Mobile primary"
+      >
+        <div class="fd-container flex items-center justify-between gap-3 py-2 text-[14px] font-medium text-fd-ink-secondary">
+          <a
+            href={localizedHref(locale, "/")}
+            aria-current={activeRoute === "home" ? "page" : undefined}
+            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "home" ? "font-bold text-fd-ink" : ""]}
+          >
+            {t("navHome", locale)}
+          </a>
+          <a
+            href={localizedHref(locale, "/docs")}
+            aria-current={activeRoute === "docs" ? "page" : undefined}
+            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "docs" ? "font-bold text-fd-ink" : ""]}
+          >
+            {t("navDocs", locale)}
+          </a>
+          <a
+            href={localizedHref(locale, "/privacy")}
+            aria-current={activeRoute === "privacy" ? "page" : undefined}
+            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "privacy" ? "font-bold text-fd-ink" : ""]}
+          >
+            {t("navPrivacy", locale)}
+          </a>
+          <a
+            href={SITE_CONFIG.contractSchemaPath}
+            data-track="contract_click"
+            class="py-1 no-underline hover:text-fd-ink"
+          >
+            {t("navContract", locale)}
+          </a>
+        </div>
+      </nav>
     </header>
 
-    <main id="content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6">
+    <main id="content" class="flex-1">
       <slot />
     </main>
 
-    <footer class="border-t border-fd-hairline bg-fd-surface">
-      <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 text-sm text-fd-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>{t("footerTagline", locale)}</p>
-        <p>{t("footerLicense", locale)} · {SITE_CONFIG.domain}</p>
+    <footer class="border-t border-fd-hairline py-8 text-[15px] text-fd-ink-muted">
+      <div class="fd-container flex flex-wrap items-center justify-between gap-4">
+        <p class="m-0">Feedback Duck · {t("footerLicense", locale)}</p>
+        <nav aria-label="Footer" class="flex flex-wrap gap-5">
+          <a href={SITE_CONFIG.repos.worker} class="text-fd-ink-muted no-underline hover:text-fd-ink">Worker</a>
+          <a href={SITE_CONFIG.repos.sdk} class="text-fd-ink-muted no-underline hover:text-fd-ink">SDK</a>
+          <a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Docs</a>
+          <a href={SITE_CONFIG.contractSchemaPath} class="text-fd-ink-muted no-underline hover:text-fd-ink">Schema v1</a>
+          <a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Privacy</a>
+        </nav>
       </div>
     </footer>
 

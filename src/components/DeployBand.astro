@@ -1,0 +1,38 @@
+---
+import { SITE_CONFIG } from "../infrastructure/config";
+import BrandMark from "./BrandMark.astro";
+---
+
+<section class="py-[56px]" aria-labelledby="deploy-band-heading">
+  <div class="fd-container">
+    <div
+      class="fd-cta-band flex flex-col items-start justify-between gap-7 rounded-[4px] bg-fd-cta-bg p-7 text-fd-cta-ink md:flex-row md:items-center md:p-11"
+    >
+      <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+        <BrandMark class="h-14 w-14 shrink-0" />
+        <div>
+          <h2 id="deploy-band-heading" class="m-0 mb-1.5 text-[30px] font-extrabold leading-tight md:text-[34px]">
+            Deploy your own Worker
+          </h2>
+          <p class="m-0 text-[18px] text-fd-cta-muted md:text-[19px]">
+            Copy <code class="text-[#f5b722]">FeedbackDuck/worker</code> to Cloudflare, run{" "}
+            <code class="text-[#f5b722]">bun run setup:github-app</code>, and connect your apps.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={SITE_CONFIG.repos.deployUrl}
+          data-track="deploy_cloudflare_click"
+          class="fd-btn-duck whitespace-nowrap"
+        >
+          Deploy to Cloudflare
+        </a>
+        <a href="/docs" class="fd-btn-outline whitespace-nowrap">
+          Setup guide
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+interface ChecklistItem {
+  readonly step: string;
+  readonly title: string;
+  readonly body: string;
+  readonly command?: string;
+}
+
+interface Props {
+  items: readonly ChecklistItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<section class="border-b border-fd-hairline py-[68px]" id="checklist" aria-labelledby="checklist-heading">
+  <div class="fd-container">
+    <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="checklist-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+          Self-host setup in 4 steps
+        </h2>
+        <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
+          You own the Worker repository, the GitHub App, and every stored issue.
+        </p>
+      </div>
+      <a href="/docs" class="fd-btn-outline text-[15px]">Full setup docs</a>
+    </div>
+
+    <ol class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+      {
+        items.map((item) => (
+          <li class="flex items-start gap-4 rounded-[3px] border border-fd-border bg-fd-surface p-5">
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset font-mono text-[13px] font-bold text-fd-ink">
+              {item.step}
+            </span>
+            <div class="min-w-0">
+              <h3 class="m-0 mb-1.5 text-[19px] font-bold text-fd-ink">{item.title}</h3>
+              <p class="m-0 text-[16px] text-fd-ink-secondary">{item.body}</p>
+              {item.command && (
+                <code class="mt-2.5 inline-block max-w-full rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-[13px] text-fd-ink break-words">
+                  {item.command}
+                </code>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

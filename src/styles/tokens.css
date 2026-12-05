@@ -1,23 +1,40 @@
-/* Feedback Duck Light & Dark tokens (anchored to brand duck yellow #F5B722,
- * bill coral #E66024, ink #1B2028, and ColorHunt palette f4f6fff3c623eb831710375c).
+/* Feedback Duck Workbench tokens (Direction B + ColorHunt f7f7f7ffb22c854836000000
+ * anchored to brand duck yellow #F5B722, bill coral #E66024, and ink #1B2028).
  */
 :root {
   color-scheme: light;
 
   --fd-canvas: #ffffff;
   --fd-surface: #ffffff;
-  --fd-inset: #f4f6ff;
-  --fd-subtle: #e7ebf5;
-  --fd-border: #d5dceb;
+  --fd-inset: #f7f7f7;
+  --fd-subtle: #ededed;
+  --fd-border: #d4d7dd;
+  --fd-rule: #1b2028;
+  --fd-hairline: rgb(27 32 40 / 0.16);
   --fd-ink: #1b2028;
-  --fd-ink-secondary: #394457;
-  --fd-ink-muted: #5a6578;
-  --fd-accent: #1b2028;
-  --fd-on-accent: #ffffff;
-  --fd-duck: #f5b722;
+  --fd-ink-secondary: #3a3f47;
+  --fd-ink-muted: #5c626b;
+  --fd-accent: #f5b722;
+  --fd-on-accent: #1b2028;
+  --fd-accent-border: #1b2028;
   --fd-bill: #e66024;
-  --fd-accent-block: #f5b722;
-  --fd-hairline: rgb(27 32 40 / 0.14);
+  --fd-focus: #1b2028;
+
+  --fd-code-bg: #1b2028;
+  --fd-code-ink: #f7f7f7;
+  --fd-code-muted: #b4bac5;
+
+  --fd-phone-bg: #ffffff;
+  --fd-phone-inset: #f4f5f7;
+  --fd-phone-ink: #22272f;
+  --fd-phone-muted: #5f6877;
+  --fd-phone-line: #e1e4e8;
+  --fd-phone-accent: #495464;
+  --fd-phone-on-accent: #ffffff;
+
+  --fd-cta-bg: #1b2028;
+  --fd-cta-ink: #ffffff;
+  --fd-cta-muted: #c2c7d0;
 }
 
 :root[data-theme="dark"] {
@@ -25,18 +42,35 @@
 
   --fd-canvas: #14171c;
   --fd-surface: #1b2028;
-  --fd-inset: #1f2530;
-  --fd-subtle: #28303d;
-  --fd-border: #333d4d;
-  --fd-ink: #f4f6ff;
-  --fd-ink-secondary: #c5cde0;
-  --fd-ink-muted: #939eb3;
+  --fd-inset: #202630;
+  --fd-subtle: #2a313d;
+  --fd-border: #353d4b;
+  --fd-rule: #3a4252;
+  --fd-hairline: rgb(247 247 247 / 0.16);
+  --fd-ink: #f7f7f7;
+  --fd-ink-secondary: #ced3dc;
+  --fd-ink-muted: #98a0ad;
   --fd-accent: #f5b722;
   --fd-on-accent: #1b2028;
-  --fd-duck: #f5b722;
+  --fd-accent-border: #f5b722;
   --fd-bill: #e66024;
-  --fd-accent-block: #e66024;
-  --fd-hairline: rgb(244 246 255 / 0.16);
+  --fd-focus: #f5b722;
+
+  --fd-code-bg: #0d1014;
+  --fd-code-ink: #f7f7f7;
+  --fd-code-muted: #9ca3b0;
+
+  --fd-phone-bg: #14171c;
+  --fd-phone-inset: #1a1e25;
+  --fd-phone-ink: #f4f4f2;
+  --fd-phone-muted: #a9b0bc;
+  --fd-phone-line: #2e343e;
+  --fd-phone-accent: #e8e8e8;
+  --fd-phone-on-accent: #14171c;
+
+  --fd-cta-bg: #1b2028;
+  --fd-cta-ink: #f7f7f7;
+  --fd-cta-muted: #b4bcc8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,18 +79,35 @@
 
     --fd-canvas: #14171c;
     --fd-surface: #1b2028;
-    --fd-inset: #1f2530;
-    --fd-subtle: #28303d;
-    --fd-border: #333d4d;
-    --fd-ink: #f4f6ff;
-    --fd-ink-secondary: #c5cde0;
-    --fd-ink-muted: #939eb3;
+    --fd-inset: #202630;
+    --fd-subtle: #2a313d;
+    --fd-border: #353d4b;
+    --fd-rule: #3a4252;
+    --fd-hairline: rgb(247 247 247 / 0.16);
+    --fd-ink: #f7f7f7;
+    --fd-ink-secondary: #ced3dc;
+    --fd-ink-muted: #98a0ad;
     --fd-accent: #f5b722;
     --fd-on-accent: #1b2028;
-    --fd-duck: #f5b722;
+    --fd-accent-border: #f5b722;
     --fd-bill: #e66024;
-    --fd-accent-block: #e66024;
-    --fd-hairline: rgb(244 246 255 / 0.16);
+    --fd-focus: #f5b722;
+
+    --fd-code-bg: #0d1014;
+    --fd-code-ink: #f7f7f7;
+    --fd-code-muted: #9ca3b0;
+
+    --fd-phone-bg: #14171c;
+    --fd-phone-inset: #1a1e25;
+    --fd-phone-ink: #f4f4f2;
+    --fd-phone-muted: #a9b0bc;
+    --fd-phone-line: #2e343e;
+    --fd-phone-accent: #e8e8e8;
+    --fd-phone-on-accent: #14171c;
+
+    --fd-cta-bg: #1b2028;
+    --fd-cta-ink: #f7f7f7;
+    --fd-cta-muted: #b4bcc8;
   }
 }
 
@@ -66,13 +117,24 @@
   --color-fd-inset: var(--fd-inset);
   --color-fd-subtle: var(--fd-subtle);
   --color-fd-border: var(--fd-border);
+  --color-fd-rule: var(--fd-rule);
+  --color-fd-hairline: var(--fd-hairline);
   --color-fd-ink: var(--fd-ink);
   --color-fd-ink-secondary: var(--fd-ink-secondary);
   --color-fd-ink-muted: var(--fd-ink-muted);
   --color-fd-accent: var(--fd-accent);
   --color-fd-on-accent: var(--fd-on-accent);
-  --color-fd-duck: var(--fd-duck);
   --color-fd-bill: var(--fd-bill);
-  --color-fd-accent-block: var(--fd-accent-block);
-  --color-fd-hairline: var(--fd-hairline);
+  --color-fd-cta-bg: var(--fd-cta-bg);
+  --color-fd-cta-ink: var(--fd-cta-ink);
+  --color-fd-cta-muted: var(--fd-cta-muted);
+  --color-fd-code-bg: var(--fd-code-bg);
+  --color-fd-code-ink: var(--fd-code-ink);
+  --color-fd-phone-bg: var(--fd-phone-bg);
+  --color-fd-phone-inset: var(--fd-phone-inset);
+  --color-fd-phone-ink: var(--fd-phone-ink);
+  --color-fd-phone-muted: var(--fd-phone-muted);
+  --color-fd-phone-line: var(--fd-phone-line);
+  --color-fd-phone-accent: var(--fd-phone-accent);
+  --color-fd-phone-on-accent: var(--fd-phone-on-accent);
 }
