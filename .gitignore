@@ -23,3 +23,7 @@ pnpm-debug.log*
 .factory-tmp*/
 .factory-tmp*.log
 .wrangler/
+
+# Local agent state (kept on disk, not published)
+.claude/
+.factory/
