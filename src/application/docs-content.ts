@@ -13,11 +13,6 @@ export interface ApiStatusRow {
   readonly meaning: string;
 }
 
-export interface MigrationRow {
-  readonly v1: string;
-  readonly v2: string;
-}
-
 export const GITHUB_APP_PERMISSIONS = [
   { scope: "Issues", access: "Read and write" },
   { scope: "Metadata", access: "Read-only" },
@@ -216,33 +211,5 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
     status: "502",
     body: '{"ok":false,"error":"upstream_failed"}',
     meaning: "GitHub API call failed. Clients keep the local draft and retry later.",
-  },
-] as const;
-
-/** Copied from the SDK CHANGELOG, 2.0.0 breaking changes. */
-export const SDK_MIGRATION_ROWS: readonly MigrationRow[] = [
-  {
-    v1: "Public-repo flag set to true (iOS)",
-    v2: 'publicRepo: FeedbackDuckPublicRepo(slug: "owner/name")',
-  },
-  {
-    v1: "Public-repo flag set to true (Android)",
-    v2: 'publicRepo = FeedbackDuckPublicRepo("owner/name")',
-  },
-  {
-    v1: "Screenshot flag set to false (iOS)",
-    v2: "fields: FeedbackDuckFields(screenshot: .off)",
-  },
-  {
-    v1: "Screenshot flag set to false (Android)",
-    v2: "fields = FeedbackDuckFields(screenshot = FeedbackDuckFieldMode.Off)",
-  },
-  {
-    v1: "Deprecated iOS initializer",
-    v2: "One initializer with grouped options",
-  },
-  {
-    v1: "branding",
-    v2: "branding (no change)",
   },
 ] as const;

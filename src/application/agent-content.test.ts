@@ -21,12 +21,12 @@ import {
   APPS_JSON_SAMPLE,
   GITHUB_APP_CMD,
   SDK_CONFIG_FIELDS,
-  SDK_MIGRATION_ROWS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
 } from "./docs-content.ts";
 import { SDK_SNIPPETS } from "./home-content.ts";
+import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
 import { SITE_ROUTES } from "./site-map.ts";
 
 function parseFrontmatter(markdown: string): Record<string, string> {

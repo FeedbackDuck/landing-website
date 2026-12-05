@@ -9,12 +9,12 @@ import {
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   SDK_CONFIG_FIELDS,
-  SDK_MIGRATION_ROWS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
 } from "../application/docs-content";
 import { SDK_SNIPPETS } from "../application/home-content";
+import { SDK_MIGRATION_ROWS } from "../application/migration-content";
 import AgentInstall from "../components/AgentInstall.astro";
 import DeployBand from "../components/DeployBand.astro";
 import DeployButton from "../components/DeployButton.astro";
@@ -319,7 +319,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
           <strong class="mb-1 block text-fd-ink">This issue is public.</strong>
           <p class="m-0">
-            Set <code class="text-[14px]">publicRepo</code> with an <code class="text-[14px]">owner/name</code> slug. The form hides email and the screenshot, and the preview shows a public warning with a "Post with my GitHub account" link. The thanks step shows "View on GitHub" when the Worker returns a trusted <code class="text-[14px]">issueUrl</code>.
+            Set <code class="text-[14px]">publicRepo</code> with an <code class="text-[14px]">owner/name</code> slug. The form hides email and the screenshot. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an <code class="text-[14px]">issueUrl</code> with https and host <code class="text-[14px]">github.com</code>.
           </p>
         </div>
       </div>
@@ -327,15 +327,15 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       <div class="space-y-3" id="migrate">
         <h3 class="m-0 text-[22px] font-bold text-fd-ink">Migrating from v1</h3>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-          v2.0.0 is a breaking release. The wire contract does not change. Replace each flat flag with the grouped option.
+          {SDK_TAG} is a breaking release. The wire contract does not change. Replace each flat flag with the grouped option.
         </p>
         <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
           <table class="w-full border-collapse text-start text-[15px]">
             <caption class="sr-only">Migration from v1 to v2</caption>
             <thead>
               <tr class="border-b border-fd-border bg-fd-inset text-start text-[13px] font-semibold uppercase tracking-wide text-fd-ink-muted">
-                <th class="px-4 py-3 text-start">v1.1.0</th>
-                <th class="px-4 py-3 text-start">v2.0.0</th>
+                <th class="px-4 py-3 text-start">v1.x</th>
+                <th class="px-4 py-3 text-start">{SDK_TAG}</th>
               </tr>
             </thead>
             <tbody>
