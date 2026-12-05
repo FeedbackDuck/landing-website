@@ -1,51 +1,242 @@
 ---
-import { t } from "../i18n/ui";
+import {
+  MOCK_REPORT,
+  PRIVACY_TILES,
+  SDK_SNIPPETS,
+  SELF_HOST_CHECKLIST,
+  WORKFLOW_STEPS,
+} from "../application/home-content";
+import BrandMark from "../components/BrandMark.astro";
+import ChecklistSection from "../components/ChecklistSection.astro";
+import DeployBand from "../components/DeployBand.astro";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title={t("siteName", "en")} description={t("heroSubtitle", "en")}>
-  <section class="space-y-6" data-section="bootstrap_overview">
-    <p class="text-xs font-semibold tracking-widest text-fd-ink-muted uppercase">
-      {t("heroBadge", "en")}
-    </p>
-    <h1 class="text-5xl font-bold tracking-tight text-fd-ink sm:text-6xl">
-      {t("heroTitle", "en")}
-    </h1>
-    <p class="max-w-2xl text-xl leading-relaxed text-fd-ink-secondary">
-      {t("heroSubtitle", "en")}
-    </p>
-    <p class="rounded-sm border border-fd-border bg-fd-inset px-4 py-3 text-base text-fd-ink-secondary">
-      {t("heroPendingNote", "en")}
-    </p>
-    <div class="flex flex-wrap gap-3 pt-2">
-      <a
-        href={SITE_CONFIG.repos.worker}
-        data-testid="cta.worker"
-        data-track="repo_click"
-        data-label="worker"
-        class="inline-flex items-center rounded-sm bg-fd-accent px-5 py-3 text-base font-semibold text-fd-on-accent"
+<BaseLayout
+  title="Feedback Duck"
+  description="Open-source iOS and Android SDKs plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues."
+  activeRoute="home"
+>
+  <section class="border-b border-fd-hairline py-10 md:py-16" aria-labelledby="hero-heading">
+    <div class="fd-container">
+      <div class="mx-auto mb-12 max-w-[780px] text-center">
+        <div class="mb-5 inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
+          <BrandMark class="h-5 w-5 shrink-0" />
+          <span>Open Source · MIT</span>
+        </div>
+
+        <h1
+          id="hero-heading"
+          class="m-0 mb-5 text-[42px] font-extrabold leading-[1.02] tracking-[-0.03em] text-fd-ink md:text-[64px]"
+        >
+          In-app bug reports, delivered as GitHub issues.
+        </h1>
+
+        <p class="m-0 mb-7 text-[19px] leading-[1.48] text-fd-ink-secondary md:text-[22px]">
+          Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and triage user reports in the repositories you already own.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <a
+            href={SITE_CONFIG.repos.deployUrl}
+            data-track="deploy_cloudflare_click"
+            class="fd-btn-duck"
+          >
+            Deploy to Cloudflare
+          </a>
+          <a href="/docs#sdks" data-track="docs_sdks_click" class="fd-btn-outline">
+            iOS and Android SDKs
+          </a>
+          <a href="/docs" class="fd-btn-outline">
+            Self-host docs
+          </a>
+        </div>
+      </div>
+
+      <section
+        class="grid grid-cols-1 items-center justify-items-center gap-5 rounded-[6px] border border-fd-border bg-fd-inset p-4 lg:grid-cols-[270px_132px_minmax(0,1fr)] lg:justify-items-stretch lg:p-7"
+        aria-label="In-app form to GitHub issue flow"
       >
-        {t("ctaWorkerRepo", "en")}
-      </a>
-      <a
-        href={SITE_CONFIG.repos.sdk}
-        data-testid="cta.sdk"
-        data-track="repo_click"
-        data-label="sdk"
-        class="inline-flex items-center rounded-sm border border-fd-border bg-fd-surface px-5 py-3 text-base font-semibold text-fd-ink"
-      >
-        {t("ctaSdkRepo", "en")}
-      </a>
-      <a
-        href={SITE_CONFIG.contractSchemaPath}
-        data-testid="cta.schema"
-        data-track="contract_click"
-        data-label="schema"
-        class="inline-flex items-center rounded-sm border border-fd-border bg-fd-surface px-5 py-3 text-base font-semibold text-fd-ink"
-      >
-        {t("ctaSchema", "en")}
-      </a>
+        <div class="w-full max-w-[270px] rounded-[32px] border border-fd-border bg-[#1b2028] p-[9px]">
+          <div class="rounded-[24px] bg-fd-phone-bg px-[13px] py-[14px] text-[12.5px] text-fd-phone-ink">
+            <div class="mx-auto mb-2.5 h-3 w-16 rounded-[6px] bg-[#1b2028]" aria-hidden="true"></div>
+            <div class="mb-0.5 text-[19px] font-bold">Send feedback</div>
+            <div class="mb-2 text-[11px] text-fd-phone-muted">
+              Tell us what went wrong or what would help.
+            </div>
+            <div class="mb-2 grid grid-cols-3 gap-[3px] rounded-[8px] bg-fd-phone-inset p-[3px] text-center text-[11px] font-semibold">
+              <span class="rounded-[6px] border border-fd-phone-line bg-fd-phone-bg py-1 text-fd-phone-ink">Bug</span>
+              <span class="py-1 text-fd-phone-muted">Idea</span>
+              <span class="py-1 text-fd-phone-muted">Other</span>
+            </div>
+            <div class="mb-2 rounded-[8px] border border-fd-phone-line px-[9px] py-2 text-[11.5px]">
+              <strong>{MOCK_REPORT.title}</strong>
+            </div>
+            <div class="mb-2 rounded-[8px] border border-fd-phone-line px-[9px] py-2 text-[11.5px] leading-snug">
+              {MOCK_REPORT.body}
+            </div>
+            <div class="mb-2.5 flex items-center justify-between rounded-[8px] border border-fd-phone-line px-[9px] py-[7px] text-[11px]">
+              <span>Attach screenshot</span>
+              <span class="fd-phone-switch" aria-hidden="true"></span>
+            </div>
+            <div class="flex h-[34px] items-center justify-center rounded-[8px] bg-fd-phone-accent text-[12.5px] font-semibold text-fd-phone-on-accent">
+              Preview
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5 text-center">
+          <code class="whitespace-nowrap rounded-[3px] border border-fd-border bg-fd-surface px-2 py-1 text-[11.5px] text-fd-ink">
+            POST /v1/feedback
+          </code>
+          <svg
+            class="fd-bridge-arrow-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </div>
+
+        <article class="w-full min-w-0 rounded-[4px] border border-fd-border bg-fd-surface p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-fd-hairline pb-3">
+            <div class="flex items-center gap-2 text-[13px] font-semibold text-fd-ink">
+              <BrandMark class="h-[22px] w-[22px] shrink-0" />
+              <span>{MOCK_REPORT.issueAuthor}</span>
+            </div>
+            <code class="text-[12px] text-fd-ink-muted">{MOCK_REPORT.statusCode}</code>
+          </div>
+
+          <h2 class="m-0 mb-2 text-[20px] font-bold text-fd-ink">{MOCK_REPORT.title}</h2>
+
+          <div class="mb-3 flex flex-wrap gap-1.5">
+            <span class="rounded-[3px] border border-fd-bill bg-fd-bill px-2 py-0.5 text-[12px] font-semibold text-white">
+              {MOCK_REPORT.typeLabel}
+            </span>
+            {
+              MOCK_REPORT.extraLabels.map((label) => (
+                <span class="rounded-[3px] border border-fd-border bg-fd-inset px-2 py-0.5 text-[12px] font-semibold text-fd-ink">
+                  {label}
+                </span>
+              ))
+            }
+          </div>
+
+          <p class="m-0 mb-2.5 text-[15px] text-fd-ink-secondary">{MOCK_REPORT.body}</p>
+
+          <table class="w-full border-collapse text-[13px]">
+            <tbody>
+              {
+                MOCK_REPORT.diagnostics.map((row) => (
+                  <tr>
+                    <td class="w-[120px] border border-fd-hairline px-2 py-1.5 text-fd-ink-muted">{row.label}</td>
+                    <td class="border border-fd-hairline px-2 py-1.5 font-mono text-fd-ink">{row.value}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </article>
+      </section>
     </div>
   </section>
+
+  <section class="border-b border-fd-hairline py-[68px]" id="flow" aria-labelledby="flow-heading">
+    <div class="fd-container">
+      <h2 id="flow-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+        How Feedback Duck works
+      </h2>
+      <p class="m-0 mb-9 text-[19px] text-fd-ink-secondary md:text-[20px]">
+        Three components and no centrally hosted service.
+      </p>
+
+      <div class="border-t-2 border-fd-rule">
+        {
+          WORKFLOW_STEPS.map((item) => (
+            <div class="grid grid-cols-1 items-start gap-5 border-b border-fd-hairline py-6 md:grid-cols-[280px_1fr] md:gap-7">
+              <div>
+                <span class="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
+                  {item.tag}
+                </span>
+                <h3 class="m-0 text-[24px] font-bold text-fd-ink">{item.title}</h3>
+              </div>
+              <div class="min-w-0">
+                <p class="m-0 mb-2.5 text-[18px] text-fd-ink-secondary md:text-[19px]">{item.body}</p>
+                <code class="inline-block rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-[13.5px] text-fd-ink">
+                  {item.command}
+                </code>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-[68px]" id="sdks" aria-labelledby="sdks-heading">
+    <div class="fd-container">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="sdks-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+            Native SDKs for iOS and Android
+          </h2>
+          <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
+            Apple frameworks on iOS, plus AndroidX and Jetpack Compose on Android. Your own HTTPS Worker endpoint is required.
+          </p>
+        </div>
+        <a href="/docs#sdks" class="fd-btn-outline text-[15px]">SDK install docs</a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {
+          SDK_SNIPPETS.map((snippet) => (
+            <div class="fd-code-card">
+              <div class="fd-code-head">
+                <span>{snippet.title}</span>
+                <span class="fd-code-meta">{snippet.meta}</span>
+              </div>
+              <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-[68px]" id="privacy" aria-labelledby="privacy-heading">
+    <div class="fd-container">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="privacy-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+            Privacy stance
+          </h2>
+          <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
+            Built to keep user reports inside the repository you control.
+          </p>
+        </div>
+        <a href="/privacy" class="fd-btn-outline text-[15px]">Read privacy page</a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          PRIVACY_TILES.map((tile) => (
+            <article class="rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-ink bg-fd-surface p-5">
+              <h3 class="m-0 mb-2 text-[19px] font-bold text-fd-ink">{tile.title}</h3>
+              <p class="m-0 text-[16px] text-fd-ink-secondary">{tile.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ChecklistSection items={SELF_HOST_CHECKLIST} />
+  <DeployBand />
 </BaseLayout>

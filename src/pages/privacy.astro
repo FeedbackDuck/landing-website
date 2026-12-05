@@ -1,0 +1,75 @@
+---
+import { PRIVACY_RULES, SITE_ANALYTICS_DISCLOSURE } from "../application/privacy-content";
+import DeployBand from "../components/DeployBand.astro";
+import { SITE_CONFIG } from "../infrastructure/config";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Privacy"
+  description="How Feedback Duck self-hosted Workers, the owner's instance, R2 screenshot storage, and this site handle data."
+  activeRoute="privacy"
+>
+  <section class="border-b border-fd-hairline py-12 md:py-14">
+    <div class="fd-container">
+      <div class="mb-4 inline-block rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
+        Privacy & Data Handling
+      </div>
+      <h1 class="m-0 mb-4 max-w-3xl text-[38px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[52px]">
+        No central collector. Full repository ownership.
+      </h1>
+      <p class="m-0 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+        Feedback Duck runs on self-hosted Cloudflare Workers that forward reports directly to your GitHub repository. Read exact rules for Worker instances, R2 storage, mobile SDK manifests, and this site.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" aria-labelledby="worker-privacy-heading">
+    <div class="fd-container space-y-6">
+      <h2 id="worker-privacy-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">
+        Worker and SDK data handling
+      </h2>
+
+      <div class="space-y-4">
+        {
+          PRIVACY_RULES.map((rule) => (
+            <article id={rule.id} class="rounded-[4px] border border-fd-border bg-fd-surface p-6">
+              <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-fd-hairline pb-3">
+                <h3 class="m-0 text-[22px] font-bold text-fd-ink">{rule.title}</h3>
+                <span class="font-mono text-[13px] font-semibold text-fd-bill">{rule.summary}</span>
+              </div>
+              <ul class="m-0 space-y-2 ps-5 text-[16px] text-fd-ink-secondary">
+                {rule.details.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="site-analytics" aria-labelledby="site-privacy-heading">
+    <div class="fd-container">
+      <div class="rounded-[4px] border border-fd-border bg-fd-inset p-6 md:p-8">
+        <h2 id="site-privacy-heading" class="m-0 mb-3 text-[26px] font-bold text-fd-ink break-words">
+          Analytics on <span class="break-all">{SITE_CONFIG.domain}</span>
+        </h2>
+        <ul class="m-0 space-y-2 ps-5 text-[16px] text-fd-ink-secondary">
+          {SITE_ANALYTICS_DISCLOSURE.map((line) => <li>{line}</li>)}
+        </ul>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={SITE_CONFIG.contractSchemaPath} class="fd-btn-outline text-[15px]">
+            Inspect feedback.v1.schema.json
+          </a>
+          <a href={SITE_CONFIG.repos.worker} class="fd-btn-outline text-[15px]">
+            Audit Worker source
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <DeployBand />
+</BaseLayout>
