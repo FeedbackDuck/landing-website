@@ -15,3 +15,22 @@ Run these commands inside this repository:
 ## Contract
 
 The site serves the v1 request schema at `/contract/feedback.v1.schema.json`.
+
+## Files for AI agents
+
+The site serves these files for coding agents (Claude Code, Codex, Cursor):
+
+| Path | Content |
+| :--- | :--- |
+| `/SKILL.md` | Agent skill that adds Feedback Duck to an iOS or Android app. |
+| `/llms.txt` | Index of the agent files (llms.txt format). |
+| `/llms-full.txt` | Docs and `SKILL.md` in one file. |
+| `/index.md`, `/docs.md` | Markdown versions of the home and docs pages. |
+| `/.well-known/agent-skills/index.json` | Discovery index for `npx skills add feedbackduck.eslamx.com`. |
+
+Users paste one line into their agent: `Add Feedback Duck in-app feedback to this app. Fetch https://feedbackduck.eslamx.com/SKILL.md and follow it.`
+
+`src/application/agent-content.ts` is the single source for all these files and for the agent prompt.
+It builds the text from `docs-content.ts` and `home-content.ts`. Change a command there, and every page and agent file gets the change.
+The index digest is the SHA-256 of `SKILL.md`, so the build updates it automatically.
+`public/_headers` sets the content types, CORS, and `Link` headers. `public/robots.txt` allows AI agents and sets `ai-train=no`.
