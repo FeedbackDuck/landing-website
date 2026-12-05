@@ -300,6 +300,38 @@
   initial-value: 0deg;
 }
 
+/* Hero layout: copy, then visual. From lg they sit side by side. */
+.fd-hero {
+  display: grid;
+  gap: 40px;
+}
+
+.fd-hero-copy {
+  max-width: 780px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .fd-hero {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+  }
+
+  .fd-hero-copy {
+    margin-inline: 0;
+    text-align: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .fd-hero {
+    grid-template-columns: minmax(0, 404px) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
 .fd-flow {
   --fd-loop: 7.5s;
   --fd-phone-exit: 180deg;
@@ -308,15 +340,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: center;
-}
-
-@media (min-width: 1024px) {
-  .fd-flow {
-    --fd-phone-exit: 90deg;
-    --fd-issue-entry: 270deg;
-    grid-template-columns: 320px 150px minmax(0, 1fr);
-    justify-items: stretch;
-  }
+  min-width: 0;
 }
 
 .fd-flow-phone,
@@ -326,7 +350,7 @@
 }
 
 .fd-flow-phone {
-  width: min(320px, 82vw);
+  width: min(300px, 78vw);
   border-radius: 44px;
 }
 
@@ -367,7 +391,7 @@
   position: relative;
   display: block;
   width: 3px;
-  height: 64px;
+  height: 56px;
   overflow: hidden;
   border-radius: 2px;
   background-color: var(--fd-border);
@@ -384,27 +408,111 @@
   animation: fd-spark-y var(--fd-loop) linear infinite;
 }
 
+.fd-flow-elbow {
+  display: none;
+}
+
+/* lg: a layered stage on a 786 x 640 grid of design units. Every box is a percentage,
+ * so the whole stage scales with its column. The issue sits behind, top right.
+ * The phone sits in front, bottom left, over the issue's left margin, clear of the table.
+ * An elbow connector runs from the phone's right edge (y 66%) to the issue's bottom center. */
 @media (min-width: 1024px) {
-  .fd-flow-link {
-    flex-direction: column;
-    gap: 10px;
-    padding-block: 0;
-    padding-inline: 14px;
+  .fd-flow {
+    --fd-phone-exit: 106deg;
+    --fd-issue-entry: 180deg;
+    /* Bleed into the right page gutter on wide screens, so the issue stays large. */
+    --fd-bleed: clamp(0px, (100vw - 1120px) / 2 - 4px, 156px);
+    display: block;
+    position: relative;
+    margin-inline-end: calc(-1 * var(--fd-bleed));
+    aspect-ratio: 786 / 640;
   }
 
-  .fd-flow-track {
-    width: 100%;
+  .fd-flow-issue {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 73.8%;
+    z-index: 1;
+    box-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
+  }
+
+  .fd-flow-phone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 29.6%;
+    z-index: 2;
+  }
+
+  .fd-flow-bezel {
+    box-shadow:
+      0 0 0 6px var(--fd-canvas),
+      0 28px 56px -20px rgb(15 23 42 / 0.45);
+  }
+
+  .fd-flow-elbow {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .fd-flow-leg {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--fd-border);
+  }
+
+  .fd-flow-leg::after {
+    content: "";
+    position: absolute;
+    opacity: 0;
+  }
+
+  /* Horizontal leg: phone right edge to the elbow, at y 430. */
+  .fd-flow-leg--x {
+    left: 29.6%;
+    width: calc(33.5% + 1.5px);
+    top: calc(66% - 1.5px);
     height: 3px;
   }
 
-  .fd-flow-track::after {
+  .fd-flow-leg--x::after {
     inset-block: 0;
-    inset-inline-start: -48px;
-    top: 0;
+    left: -48px;
     width: 48px;
-    height: auto;
     background: linear-gradient(to right, transparent, var(--fd-bill), var(--fd-accent));
-    animation-name: fd-spark-x;
+    animation: fd-leg-x var(--fd-loop) linear infinite;
+  }
+
+  /* Vertical leg: the elbow up to the issue's bottom edge (y 335). */
+  .fd-flow-leg--y {
+    left: calc(63.1% - 1.5px);
+    width: 3px;
+    top: 52.3%;
+    height: calc(13.7% + 1.5px);
+  }
+
+  .fd-flow-leg--y::after {
+    inset-inline: 0;
+    top: 100%;
+    height: 32px;
+    background: linear-gradient(to top, transparent, var(--fd-bill), var(--fd-accent));
+    animation: fd-leg-y var(--fd-loop) linear infinite;
+  }
+
+  .fd-flow-link {
+    position: absolute;
+    left: calc(63.1% + 16px);
+    top: 59.2%;
+    transform: translateY(-50%);
+    padding: 0;
+  }
+
+  .fd-flow-track {
+    display: none;
   }
 }
 
@@ -516,6 +624,46 @@
   }
 }
 
+@keyframes fd-leg-x {
+  0%,
+  33% {
+    left: -48px;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  44% {
+    left: 100%;
+    opacity: 1;
+  }
+  45%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes fd-leg-y {
+  0%,
+  43% {
+    top: 100%;
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  50% {
+    top: -32px;
+    opacity: 1;
+  }
+  51%,
+  100% {
+    top: -32px;
+    opacity: 0;
+  }
+}
+
 @keyframes fd-trace-issue {
   0%,
   48% {
@@ -538,7 +686,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fd-trace,
-  .fd-flow-track::after {
+  .fd-flow-track::after,
+  .fd-flow-leg::after {
     animation: none;
     opacity: 0;
   }

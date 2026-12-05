@@ -26,11 +26,9 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
   activeRoute="home"
   markdownPath="/index.md"
 >
-  <section class="border-b border-fd-hairline py-10 md:py-16" aria-labelledby="hero-heading">
-    <div class="fd-container">
-      <HeroFlow />
-
-      <div class="mx-auto mt-10 max-w-[780px] text-center md:mt-14">
+  <section class="border-b border-fd-hairline py-10 md:py-14 lg:py-12" aria-labelledby="hero-heading">
+    <div class="fd-container fd-hero">
+      <div class="fd-hero-copy">
         <div class="mb-5 inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
           <BrandMark class="h-5 w-5 shrink-0" />
           <span>Open Source · MIT</span>
@@ -38,16 +36,17 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 
         <h1
           id="hero-heading"
-          class="m-0 mb-5 text-[42px] font-extrabold leading-[1.02] tracking-[-0.03em] text-fd-ink md:text-[64px]"
+          class="m-0 mb-5 text-balance text-[40px] font-extrabold leading-[1.03] tracking-[-0.03em] text-fd-ink md:text-[56px] lg:text-[42px] xl:text-[54px]"
         >
           In-app bug reports, delivered as GitHub issues.
         </h1>
 
-        <p class="m-0 text-[19px] leading-[1.48] text-fd-ink-secondary md:text-[22px]">
+        <p class="m-0 text-balance text-[18px] leading-[1.5] lg:text-pretty text-fd-ink-secondary md:text-[21px] lg:text-[18px] xl:text-[20px]">
           Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and triage user reports in the repositories you already own.
         </p>
-
       </div>
+
+      <HeroFlow />
     </div>
   </section>
 

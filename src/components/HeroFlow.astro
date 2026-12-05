@@ -1,6 +1,8 @@
 ---
 /**
  * Hero visual: phone form, then a connector, then the GitHub issue.
+ * Below lg the three parts stack. From lg the issue sits behind (top right) and the
+ * phone sits in front (bottom left), joined by an elbow connector.
  * One calm CSS loop (see `.fd-flow` in global.css) traces the phone frame,
  * runs along the connector, and traces the issue card. Reduced motion keeps static borders.
  */
@@ -28,6 +30,11 @@ import heroIssue from "../assets/shots/hero-issue.png";
     <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--phone"></span></span>
   </figure>
 
+  <div class="fd-flow-elbow" aria-hidden="true">
+    <span class="fd-flow-leg fd-flow-leg--x"></span>
+    <span class="fd-flow-leg fd-flow-leg--y"></span>
+  </div>
+
   <div class="fd-flow-link" aria-hidden="true">
     <code class="fd-flow-label">POST /v1/feedback</code>
     <span class="fd-flow-track"></span>
@@ -38,7 +45,7 @@ import heroIssue from "../assets/shots/hero-issue.png";
       src={heroIssue}
       alt={HERO_SHOTS.issue.alt}
       widths={[600, 1200, 1800]}
-      sizes="(min-width: 1024px) 600px, calc(100vw - 36px)"
+      sizes="(min-width: 1024px) 580px, calc(100vw - 36px)"
       quality={90}
       class="block h-auto w-full rounded-[7px]"
       loading="eager"
