@@ -169,6 +169,29 @@
   text-align: start;
 }
 
+/* Copy button inside a code card head */
+.fd-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 72px;
+  padding-block: 4px;
+  padding-inline: 12px;
+  background-color: var(--fd-surface);
+  color: var(--fd-ink);
+  border: 1px solid var(--fd-border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fd-copy-btn:hover {
+  background-color: var(--fd-subtle);
+}
+
 /* Phone preview switch */
 .fd-phone-switch {
   width: 32px;

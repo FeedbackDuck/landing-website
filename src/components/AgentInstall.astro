@@ -1,0 +1,156 @@
+---
+import { AGENT_PROMPT, SKILLS_ADD_CMD } from "../application/agent-content";
+import { routePath } from "../application/site-map";
+
+interface Props {
+  /** "full" for /docs, "compact" for the home page. */
+  variant?: "full" | "compact";
+  /** Prefix for element IDs. Keep it unique per page. */
+  idPrefix?: string;
+}
+
+const { variant = "full", idPrefix = "agent" } = Astro.props;
+const compact = variant === "compact";
+const headingId = `${idPrefix}-heading`;
+const snippets = [
+  {
+    id: `${idPrefix}-prompt`,
+    title: "Paste into your coding agent",
+    meta: "Claude Code · Codex · Cursor",
+    code: AGENT_PROMPT,
+    label: "Copy agent prompt",
+    track: "agent_prompt_copy",
+  },
+  {
+    id: `${idPrefix}-skills-add`,
+    title: "Or install the agent skill",
+    meta: "skills CLI",
+    code: SKILLS_ADD_CMD,
+    label: "Copy skills add command",
+    track: "skills_add_copy",
+  },
+] as const;
+---
+
+<section
+  class:list={["border-b border-fd-hairline", compact ? "py-[56px]" : "py-12"]}
+  id={compact ? "agent-install" : "agent"}
+  aria-labelledby={headingId}
+>
+  <div class="fd-container space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        {
+          !compact && (
+            <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
+              Quick start
+            </span>
+          )
+        }
+        <h2
+          id={headingId}
+          class:list={[
+            "m-0 mb-2 font-bold text-fd-ink",
+            compact ? "text-[28px] md:text-[32px]" : "text-[28px] md:text-[34px]",
+          ]}
+        >
+          Install with your AI agent
+        </h2>
+        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+          Paste one line into your coding agent. It reads the Feedback Duck skill, shows you a plan, and waits for your "yes" before it changes files.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
+          View as Markdown
+        </a>
+        <a href={routePath("skill")} data-track="skill_md_click" class="fd-btn-outline text-[15px]">
+          Read SKILL.md
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      {
+        snippets.map((snippet) => (
+          <div class="fd-code-card">
+            <div class="fd-code-head">
+              <span>{snippet.title}</span>
+              <span class="flex items-center gap-3">
+                <span class="fd-code-meta">{snippet.meta}</span>
+                <button
+                  type="button"
+                  class="fd-copy-btn"
+                  data-copy-target={snippet.id}
+                  data-track={snippet.track}
+                  data-label={snippet.label}
+                  aria-label={snippet.label}
+                >
+                  <span data-copy-text>Copy</span>
+                </button>
+              </span>
+            </div>
+            <pre class="fd-code-pre"><code id={snippet.id}>{snippet.code}</code></pre>
+          </div>
+        ))
+      }
+    </div>
+    <p class="sr-only" aria-live="polite" data-copy-status></p>
+  </div>
+</section>
+
+<script>
+  const RESET_MS = 2000;
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((button) => {
+    const label = button.querySelector<HTMLElement>("[data-copy-text]");
+    const status = button.closest("section")?.querySelector<HTMLElement>("[data-copy-status]");
+    const defaultLabel = button.getAttribute("aria-label") ?? "Copy";
+    let timer: number | undefined;
+
+    button.addEventListener("click", async () => {
+      const targetId = button.dataset.copyTarget;
+      const text = targetId ? document.getElementById(targetId)?.textContent : null;
+      if (!text) {
+        return;
+      }
+      const ok = await copyText(text.trim());
+      const message = ok ? "Copied" : "Copy failed";
+      if (label) {
+        label.textContent = message;
+      }
+      button.setAttribute("aria-label", message);
+      if (status) {
+        status.textContent = ok ? "Copied to clipboard" : "Copy failed. Select the text and copy it.";
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) {
+          label.textContent = "Copy";
+        }
+        button.setAttribute("aria-label", defaultLabel);
+        if (status) {
+          status.textContent = "";
+        }
+      }, RESET_MS);
+    });
+  });
+</script>

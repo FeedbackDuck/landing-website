@@ -13,6 +13,7 @@ import {
   WRANGLER_ROUTE_SNIPPET,
 } from "../application/docs-content";
 import { SDK_SNIPPETS } from "../application/home-content";
+import AgentInstall from "../components/AgentInstall.astro";
 import DeployBand from "../components/DeployBand.astro";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -22,6 +23,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   title="Documentation"
   description="Self-host Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install native SDKs, and read API contract v1."
   activeRoute="docs"
+  markdownPath="/docs.md"
 >
   <section class="border-b border-fd-hairline py-12 md:py-14">
     <div class="fd-container">
@@ -36,6 +38,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </p>
 
       <nav class="flex flex-wrap gap-2.5" aria-label="Documentation sections">
+        <a href="#agent" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
+          0. AI agent install
+        </a>
         <a href="#self-host" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
           1. Self-host Worker
         </a>
@@ -54,6 +59,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </nav>
     </div>
   </section>
+
+  <AgentInstall variant="full" idPrefix="docs-agent" />
 
   <section class="border-b border-fd-hairline py-12" id="self-host" aria-labelledby="self-host-heading">
     <div class="fd-container space-y-6">
