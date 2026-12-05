@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "feedback-duck-web",
+  "compatibility_date": "2026-12-05",
+  // PUBLIC_UMAMI_WEBSITE_ID is a build-time Vite variable, not a Wrangler
+  // runtime var, because this site deploys static assets only.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "feedbackduck.eslamx.com",
+      "custom_domain": true
+    }
+  ]
+}

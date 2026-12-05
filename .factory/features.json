@@ -1,0 +1,19 @@
+{
+  "appSlug": "landing-website",
+  "version": 1,
+  "verifyCommand": "./scripts/verify.sh",
+  "features": [
+    {
+      "id": "F-001",
+      "title": "Apply bootstrap-web-astro DDD/SOLID baseline & passing verify.sh",
+      "priority": 1,
+      "status": "todo",
+      "dependsOn": [],
+      "acceptanceCriteria": [
+        "DDD + SOLID structure, static analysis, Light/Dark tokens, and i18n/RTL configured per bootstrap-web-astro",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    }
+  ]
+}
