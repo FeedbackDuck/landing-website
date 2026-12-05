@@ -1,2 +1,15 @@
+# Feedback Duck website. Search and AI agents may read every page.
+# Content signals: https://contentsignals.org/
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# User-initiated AI agents that fetch pages for a person.
+User-agent: Claude-User
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /

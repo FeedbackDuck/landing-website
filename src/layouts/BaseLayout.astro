@@ -13,9 +13,11 @@ interface Props {
   description: string;
   locale?: Locale;
   activeRoute?: "home" | "docs" | "privacy";
+  /** Path of the Markdown version of this page, for agents. */
+  markdownPath?: string;
 }
 
-const { title, description, locale = "en", activeRoute } = Astro.props;
+const { title, description, locale = "en", activeRoute, markdownPath } = Astro.props;
 const dir = getTextDirection(locale);
 const hasUmami = isValidUmamiWebsiteId(SITE_CONFIG.umami.websiteId);
 const fullTitle = title === SITE_CONFIG.productName ? title : `${title} · ${SITE_CONFIG.productName}`;
@@ -34,6 +36,8 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalUrl} />
+    {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_CONFIG.productName} />
     <meta property="og:title" content={fullTitle} />
