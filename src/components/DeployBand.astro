@@ -1,6 +1,6 @@
 ---
-import { SITE_CONFIG } from "../infrastructure/config";
 import BrandMark from "./BrandMark.astro";
+import DeployButton from "./DeployButton.astro";
 ---
 
 <section class="py-[56px]" aria-labelledby="deploy-band-heading">
@@ -21,14 +21,8 @@ import BrandMark from "./BrandMark.astro";
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-3">
-        <a
-          href={SITE_CONFIG.repos.deployUrl}
-          data-track="deploy_cloudflare_click"
-          class="fd-btn-duck whitespace-nowrap"
-        >
-          Deploy to Cloudflare
-        </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <DeployButton />
         <a href="/docs" class="fd-btn-outline whitespace-nowrap">
           Setup guide
         </a>
