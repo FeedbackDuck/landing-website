@@ -55,6 +55,12 @@ export const AGENT_PROMPT = `Add Feedback Duck in-app feedback to this app. Fetc
 /** Installs the same skill into the agent's skills folder from the SDK repository. */
 export const SKILLS_ADD_CMD = "npx skills add FeedbackDuck/sdk";
 
+/** Labels for the two install paths. Keep one source for the page and the Markdown files. */
+export const AGENT_INSTALL_LABELS = {
+  recommended: "Recommended",
+  alternative: "Alternative",
+} as const;
+
 const SDK_TAGS_CMD = `git ls-remote --tags ${REPO_LINKS.sdk}`;
 const SMOKE_CMD = "ENDPOINT=https://<your-domain>/v1/feedback APP_ID=<app-id> ./scripts/smoke.sh";
 const PRIVATE_FORK_CMD = `git remote rename origin upstream
@@ -99,11 +105,13 @@ const STATUS_TABLE = table(
 
 const AGENT_SETUP_MD = `## Install with your AI agent
 
-Paste this line into Claude Code, Codex, Cursor, or another coding agent:
+Claude Code, OpenAI Codex, Cursor, and Google Antigravity can read the skill.
+
+**${AGENT_INSTALL_LABELS.recommended}:** paste this line into your coding agent:
 
 ${fence(AGENT_PROMPT, "text")}
 
-Or install the Feedback Duck skill into your agent:
+**${AGENT_INSTALL_LABELS.alternative}:** install the Feedback Duck skill into your agent:
 
 ${fence(SKILLS_ADD_CMD, "bash")}
 
@@ -228,7 +236,7 @@ ${WORKFLOW_STEPS.map((step) => `### ${step.tag}: ${step.title}\n\n${step.body}\n
 
 Apple frameworks on iOS, plus AndroidX and Jetpack Compose on Android. Your own HTTPS Worker endpoint is required.
 
-${SDK_SNIPPETS.map((snippet) => `### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.title.startsWith("iOS") ? "swift" : "kotlin")}`).join("\n\n")}
+${SDK_SNIPPETS.map((snippet) => `### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.lang)}`).join("\n\n")}
 
 ## Privacy stance
 

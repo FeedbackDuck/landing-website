@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { SITE_ORIGIN } from "../infrastructure/site-links.ts";
 import {
+  AGENT_INSTALL_LABELS,
   AGENT_PROMPT,
   AGENT_SKILLS_DISCOVERY_SCHEMA,
   buildAgentSkillsIndex,
@@ -12,6 +13,7 @@ import {
   LLMS_TXT,
   SKILL_MD,
   SKILL_NAME,
+  SKILLS_ADD_CMD,
 } from "./agent-content.ts";
 import {
   ANDROID_GRADLE_SNIPPET,
@@ -80,6 +82,17 @@ describe("agent content", () => {
       AGENT_PROMPT,
       "Add Feedback Duck in-app feedback to this app. Fetch https://feedbackduck.eslamx.com/SKILL.md and follow it.",
     );
+  });
+
+  it("labels the two install paths as Recommended and Alternative", () => {
+    assert.equal(AGENT_INSTALL_LABELS.recommended, "Recommended");
+    assert.equal(AGENT_INSTALL_LABELS.alternative, "Alternative");
+    for (const text of [DOCS_MD, HOME_MD]) {
+      assert.ok(text.includes(`**${AGENT_INSTALL_LABELS.recommended}:**`));
+      assert.ok(text.includes(`**${AGENT_INSTALL_LABELS.alternative}:**`));
+      assert.ok(text.includes(AGENT_PROMPT));
+      assert.ok(text.includes(SKILLS_ADD_CMD));
+    }
   });
 
   it("llms.txt follows the spec and links only to known routes", () => {

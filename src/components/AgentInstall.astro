@@ -1,6 +1,7 @@
 ---
-import { AGENT_PROMPT, SKILLS_ADD_CMD } from "../application/agent-content";
+import { AGENT_INSTALL_LABELS, AGENT_PROMPT, SKILLS_ADD_CMD } from "../application/agent-content";
 import { routePath } from "../application/site-map";
+import AgentLogos from "./AgentLogos.astro";
 
 interface Props {
   /** "full" for /docs, "compact" for the home page. */
@@ -16,7 +17,9 @@ const snippets = [
   {
     id: `${idPrefix}-prompt`,
     title: "Paste into your coding agent",
-    meta: "Claude Code · Codex · Cursor",
+    meta: "One line",
+    badge: AGENT_INSTALL_LABELS.recommended,
+    recommended: true,
     code: AGENT_PROMPT,
     label: "Copy agent prompt",
     track: "agent_prompt_copy",
@@ -25,6 +28,8 @@ const snippets = [
     id: `${idPrefix}-skills-add`,
     title: "Or install the agent skill",
     meta: "skills CLI",
+    badge: AGENT_INSTALL_LABELS.alternative,
+    recommended: false,
     code: SKILLS_ADD_CMD,
     label: "Copy skills add command",
     track: "skills_add_copy",
@@ -56,9 +61,10 @@ const snippets = [
         >
           Install with your AI agent
         </h2>
-        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+        <p class="m-0 mb-4 max-w-3xl text-[18px] text-fd-ink-secondary">
           Paste one line into your coding agent. It reads the Feedback Duck skill, shows you a plan, and waits for your "yes" before it changes files.
         </p>
+        <AgentLogos />
       </div>
       <div class="flex flex-wrap gap-3">
         <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
@@ -75,7 +81,19 @@ const snippets = [
         snippets.map((snippet) => (
           <div class="fd-code-card">
             <div class="fd-code-head">
-              <span>{snippet.title}</span>
+              <span class="inline-flex flex-wrap items-center gap-2">
+                <span
+                  class:list={[
+                    "rounded-[3px] border px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]",
+                    snippet.recommended
+                      ? "border-fd-accent-border bg-fd-accent text-fd-on-accent"
+                      : "border-fd-border bg-fd-surface text-fd-ink-muted",
+                  ]}
+                >
+                  {snippet.badge}
+                </span>
+                <span>{snippet.title}</span>
+              </span>
               <span class="flex items-center gap-3">
                 <span class="fd-code-meta">{snippet.meta}</span>
                 <button
