@@ -144,6 +144,13 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
     notes: "Controls only the 'Sent with Feedback Duck' footer line inside the form.",
   },
   {
+    field: "previewPlacement",
+    type: "FeedbackDuckPreviewPlacement",
+    defaultValue: ".inline",
+    notes:
+      "Puts the Preview button at the end of the form (inline) or in the top bar, opposite Close (topBar). Nothing stays above the keyboard.",
+  },
+  {
     field: "theme",
     type: "FeedbackDuckTheme",
     defaultValue: ".default",

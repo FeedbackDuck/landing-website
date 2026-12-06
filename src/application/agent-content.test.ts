@@ -150,9 +150,9 @@ describe("SDK v2 content", () => {
     LLMS_FULL_TXT,
   };
 
-  it("uses the SDK 2.0.0 version constant", () => {
-    assert.equal(SDK_VERSION, "2.0.0");
-    assert.equal(SDK_TAG, "v2.0.0");
+  it("uses the SDK 2.1.0 version constant", () => {
+    assert.equal(SDK_VERSION, "2.1.0");
+    assert.equal(SDK_TAG, "v2.1.0");
   });
 
   it("keeps no v1 SDK API string in the built agent files", () => {
@@ -188,7 +188,14 @@ describe("SDK v2 content", () => {
 
   it("documents the grouped config fields and the migration table", () => {
     const fields = SDK_CONFIG_FIELDS.map((row) => row.field);
-    for (const field of ["publicRepo", "fields", "types", "sounds", "strings"]) {
+    for (const field of [
+      "publicRepo",
+      "fields",
+      "types",
+      "sounds",
+      "strings",
+      "previewPlacement",
+    ]) {
       assert.ok(fields.includes(field), `config table is missing ${field}`);
     }
     assert.ok(!fields.includes("isPublicRepo"));
