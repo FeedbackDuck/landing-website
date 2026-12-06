@@ -6,7 +6,6 @@ import {
   SELF_HOST_CHECKLIST,
   VOICE_FEATURES,
 } from "../application/home-content";
-import { SDK_TAG } from "../infrastructure/site-links.ts";
 import AgentInstall from "../components/AgentInstall.astro";
 import BrandMark from "../components/BrandMark.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
@@ -17,6 +16,7 @@ import HeroFlow from "../components/HeroFlow.astro";
 import LucideIcon from "../components/LucideIcon.astro";
 import PrivacyFlow from "../components/PrivacyFlow.astro";
 import WorkflowSteps from "../components/WorkflowSteps.astro";
+import { SDK_TAG } from "../infrastructure/site-links.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const shikiThemes = { light: "github-light", dark: "github-dark" } as const;

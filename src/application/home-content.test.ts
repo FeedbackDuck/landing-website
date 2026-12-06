@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { HERO_SHOTS, PRIVACY_TILES, SDK_SNIPPETS, VOICE_FEATURES, WORKFLOW_STEPS } from "./home-content.ts";
+import {
+  HERO_SHOTS,
+  PRIVACY_TILES,
+  SDK_SNIPPETS,
+  VOICE_FEATURES,
+  WORKFLOW_STEPS,
+} from "./home-content.ts";
 import { SITE_ANALYTICS_DISCLOSURE } from "./privacy-content.ts";
 
 describe("home content", () => {
