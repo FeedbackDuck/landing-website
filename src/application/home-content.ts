@@ -83,7 +83,11 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     frame: "phone",
     markers: [
       { x: 87.2, y: 58.8, label: "Mic: talk and see live text in the message field" },
-      { x: 13.6, y: 70.3, label: "Screenshot: a red box marks the problem, a black bar hides a private label" },
+      {
+        x: 13.6,
+        y: 70.3,
+        label: "Screenshot: a red box marks the problem, a black bar hides a private label",
+      },
     ],
   },
   {
