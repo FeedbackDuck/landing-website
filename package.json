@@ -24,7 +24,7 @@
     "lint": "biome check .",
     "lint:ci": "biome ci .",
     "deploy:dry-run": "wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
