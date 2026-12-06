@@ -79,26 +79,26 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     icon: "square-pen",
     image: "src/assets/shots/step-2-markup.png",
     imageAlt:
-      "Mark up screen: a red box frames the paused progress bar, a black bar hides a private label, and the Pen, Box, Hide, and Undo tools sit below",
+      "Send feedback form with a bug title, the report text, the mic button in the message field, and an attached screenshot with a red box and a black hide bar",
     frame: "phone",
     markers: [
-      { x: 29.5, y: 83.2, label: "Box tool: draw a box around the problem" },
-      { x: 78.5, y: 36.2, label: "Red box: the marked area goes with the report" },
+      { x: 87.2, y: 58.8, label: "Mic: talk and see live text in the message field" },
+      { x: 13.6, y: 70.3, label: "Screenshot: a red box marks the problem, a black bar hides a private label" },
     ],
   },
   {
     tag: "Step 03",
     title: "Preview",
-    body: "The preview shows every field before send. Public repositories show the warning banner and hide email, screenshot, and voice.",
+    body: "The preview shows every field and the marked-up screenshot before send. Public repositories show a warning banner and hide email, screenshot, and voice.",
     command: "POST /v2/feedback",
     icon: "scan-eye",
     image: "src/assets/shots/step-3-preview.png",
     imageAlt:
-      "Preview screen with the bug report, the device details, the public GitHub warning, and the Post with my GitHub account link above the Send button",
+      "Preview screen with the bug report, the device details, and the marked-up screenshot above the Send button",
     frame: "phone",
     markers: [
-      { x: 3.8, y: 57.6, label: "Public banner: this report goes to a public repository" },
-      { x: 64.5, y: 67.5, label: "Post with my GitHub account: send it from your own account" },
+      { x: 8.3, y: 40.2, label: "Also sent: phone system, app version, and language" },
+      { x: 87.6, y: 81.6, label: "Screenshot: the marks burn in on the phone before send" },
     ],
   },
   {
