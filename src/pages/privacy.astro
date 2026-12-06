@@ -7,7 +7,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Privacy"
-  description="How Feedback Duck self-hosted Workers, the owner's instance, R2 screenshot storage, and this site handle data."
+  description="How Feedback Duck self-hosted Workers, the owner's instance, R2 media storage, on-device voice transcription, and this site handle data."
   activeRoute="privacy"
 >
   <section class="border-b border-fd-hairline py-12 md:py-14">
@@ -61,7 +61,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </ul>
         <div class="mt-5 flex flex-wrap gap-3">
           <a href={SITE_CONFIG.contractSchemaPath} class="fd-btn-outline text-[15px]">
-            Inspect feedback.v1.schema.json
+            Inspect feedback.v2.schema.json
           </a>
           <a href={SITE_CONFIG.repos.worker} class="fd-btn-outline text-[15px]">
             Audit Worker source

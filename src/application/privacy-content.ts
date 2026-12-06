@@ -22,18 +22,18 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     summary: "The Cloudflare Worker holds zero report text at rest.",
     details: [
       "wrangler.jsonc keeps workers_dev off, preview_urls off, observability.enabled set to false, and Logpush disabled.",
-      "The Worker parses the JSON payload in memory, validates it against v1 rules, and opens a GitHub issue via the GitHub App installation token.",
+      "The Worker parses the multipart request in memory and checks contract v2 rules. It then opens a GitHub issue with the installation token.",
       "GitHub stores the created issue inside your configured repository.",
     ],
   },
   {
     id: "public-repo-guard",
     title: "Public repository guard",
-    summary: "Email addresses and screenshots never reach public GitHub issues.",
+    summary: "Email addresses, screenshots, and voice notes never reach public GitHub issues.",
     details: [
       "Before creating an issue, the Worker inspects the repository private flag through the GitHub API.",
-      "If the repository is public, the Worker drops both the email field and any attached screenshot.",
-      "Clients can also set publicRepo in FeedbackDuckConfig so the form hides the email field and the screenshot row on-device.",
+      "If the repository is public, the Worker drops email, screenshot, and audio parts.",
+      "Clients can also set publicRepo in FeedbackDuckConfig so the form hides email, screenshot, and voice on-device.",
     ],
   },
   {
@@ -56,13 +56,24 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     ],
   },
   {
+    id: "r2-voice-notes",
+    title: "On-device transcription and voice notes",
+    summary: "Voice notes expire after 180 days.",
+    details: [
+      "When fields.voice is optional on a private repository, live transcription runs on the device (iOS 26+ and Android 13+). Transcription stays on the device.",
+      "The optional voice note records AAC audio (.m4a, max 2:00, max 524,288 bytes). The attach toggle starts off by default.",
+      "Voice notes are stored in Cloudflare R2 for 180 days, only for private repos, and only when the user turns on the attach toggle.",
+      "The Worker stores the audio under voice/<32-hex>.m4a and serves GET/HEAD /v2/a/<32-hex>.m4a with nosniff, noindex, sandbox CSP, and byte-range headers.",
+    ],
+  },
+  {
     id: "rate-limit-keys",
     title: "Rate-limit keys and local drafts",
     summary: "Random installId tokens are never written to issues.",
     details: [
       "The SDK generates a random 16-byte base64url installId per app install and keeps pending feedback drafts in a single local JSON file on-device.",
       "The Worker reads installId only to enforce Cloudflare rate limits (3 reports per 60 seconds per install, 20 reports per 60 seconds per app) and omits installId from GitHub issues.",
-      "On iOS, Sources/FeedbackDuck/Resources/PrivacyInfo.xcprivacy sets NSPrivacyTracking to false and declares UserDefaults (CA92.1) plus optional PhotosorVideos collection for screenshots.",
+      "On iOS, Sources/FeedbackDuck/Resources/PrivacyInfo.xcprivacy sets NSPrivacyTracking to false. It declares UserDefaults (CA92.1) plus optional PhotosorVideos and AudioData collection.",
     ],
   },
 ] as const;

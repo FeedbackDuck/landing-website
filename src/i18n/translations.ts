@@ -5,7 +5,7 @@ export const TRANSLATIONS = {
     navHome: "Home",
     navDocs: "Docs",
     navPrivacy: "Privacy",
-    navContract: "Schema v1",
+    navContract: "Schema v2",
     navGithub: "GitHub",
     themeToggle: "Switch light or dark theme",
     footerTagline: "Open-source in-app feedback for iOS and Android, routed to GitHub issues.",

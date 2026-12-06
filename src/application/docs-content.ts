@@ -7,10 +7,17 @@ export interface ConfigOptionRow {
   readonly notes: string;
 }
 
-export interface ApiStatusRow {
-  readonly status: string;
-  readonly body: string;
-  readonly meaning: string;
+export interface MultipartPartRow {
+  readonly part: string;
+  readonly required: string;
+  readonly contentType: string;
+  readonly limit: string;
+  readonly notes: string;
+}
+
+export interface VoiceInputItem {
+  readonly label: string;
+  readonly text: string;
 }
 
 export const GITHUB_APP_PERMISSIONS = [
@@ -42,9 +49,15 @@ export const APPS_JSON_SAMPLE = `{
   }
 }`;
 
+export interface ApiStatusRow {
+  readonly status: string;
+  readonly body: string;
+  readonly meaning: string;
+}
+
 export const WRANGLER_ROUTE_SNIPPET = `{
   "vars": {
-    "SCREENSHOT_BASE_URL": "https://feedback.example.com/v1/s/"
+    "MEDIA_BASE_URL": "https://feedback.example.com"
   },
   "routes": [
     { "pattern": "feedback.example.com", "custom_domain": true }
@@ -84,21 +97,21 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
     type: "URL / String",
     defaultValue: "required",
     notes:
-      "Your Worker /v1/feedback endpoint. Must use https with a host, no user info, and no whitespace.",
+      "Base Worker URL (for example https://feedback.example.com). SDK posts to /v2/feedback. Must use https with a host, no user info, and no whitespace.",
   },
   {
     field: "publicRepo",
     type: "FeedbackDuckPublicRepo?",
     defaultValue: "nil",
     notes:
-      "An owner/name slug for a public repository. Hides email and screenshot, shows the public warning, and offers the GitHub link.",
+      "An owner/name slug for a public repository. Hides email, screenshot, and voice, shows the public warning, and offers the GitHub link.",
   },
   {
     field: "fields",
     type: "FeedbackDuckFields",
     defaultValue: ".default",
     notes:
-      "Sets title, email, and screenshot to off, optional, or required. markup turns the screenshot editor on or off.",
+      "Sets title, email, and screenshot to off, optional, or required. Sets markup (bool) and voice (off default, or optional).",
   },
   {
     field: "types",
@@ -158,14 +171,62 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
   },
 ] as const;
 
+export const VOICE_INPUT_SUMMARY =
+  "Set fields.voice to optional (default is off) to enable voice input on private repositories. Public repositories force voice off.";
+
+export const VOICE_INPUT_ITEMS: readonly VoiceInputItem[] = [
+  {
+    label: "Live on-device text",
+    text: "iOS 26+ and Android 13+ stream live text into the message field. Transcription stays on the device. Older systems record audio only.",
+  },
+  {
+    label: "Optional voice note",
+    text: "Recording produces an AAC .m4a file (max 2:00, max 524,288 bytes). The attach toggle starts off by default. Voice notes send to private repositories only and stay in R2 for 180 days.",
+  },
+  {
+    label: "Host permission strings",
+    text: "Add NSMicrophoneUsageDescription and NSSpeechRecognitionUsageDescription to iOS Info.plist. Declare android.permission.RECORD_AUDIO in AndroidManifest.xml.",
+  },
+  {
+    label: "Store privacy labels",
+    text: 'Declare Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking) only when a voice note can be sent.',
+  },
+] as const;
+
+export const MULTIPART_PARTS: readonly MultipartPartRow[] = [
+  {
+    part: "report",
+    required: "yes",
+    contentType: "application/json",
+    limit: "16,384 bytes",
+    notes:
+      'JSON matching feedback.v2.schema.json ("v": 2, optional "dictated": true). Empty message is valid only with audio.',
+  },
+  {
+    part: "screenshot",
+    required: "no",
+    contentType: "image/jpeg",
+    limit: "460,800 bytes",
+    notes: "Raw JPEG, 1 to 2048 px per side. Stored under shots/ for private repositories only.",
+  },
+  {
+    part: "audio",
+    required: "no",
+    contentType: "audio/mp4",
+    limit: "524,288 bytes",
+    notes: "AAC .m4a voice note, 1 to 125 s. Stored under voice/ for private repositories only.",
+  },
+] as const;
+
 export const API_REQUEST_SAMPLE = `{
-  "v": 1,
+  "v": 2,
   "appId": "my-app-ios",
   "reportId": "3f0c9a5e-6b21-4c0d-9e77-2a4b8d1c5e90",
   "installId": "kM3nQ7pR2sT8vW1xY4zA6B",
   "type": "bug",
   "title": "Filter resets after screen rotation",
   "message": "When I rotate the phone on the search tab, the active filter clears.",
+  "dictated": false,
   "diagnostics": {
     "platform": "ios",
     "osVersion": "18.2",
@@ -185,7 +246,7 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
     status: "400",
     body: '{"ok":false,"error":"invalid:message"}',
     meaning:
-      "Schema violation (invalid:<field>), bad JSON (invalid_json), unknown key (unknown_key:<name>), or invalid screenshot.",
+      "Bad report JSON, schema violation, unknown or duplicate part, invalid:screenshot, or invalid:audio.",
   },
   {
     status: "403",
@@ -196,18 +257,23 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
   {
     status: "404",
     body: '{"ok":false,"error":"not_found"}',
-    meaning: "Request path is not /v1/feedback or a valid screenshot key.",
+    meaning: "Path is not /v2/feedback, /v2/s/<hex>.jpg, or /v2/a/<hex>.m4a.",
   },
   {
     status: "405",
     body: '{"ok":false,"error":"method_not_allowed"}',
     meaning:
-      "Method is not POST or OPTIONS on /v1/feedback, or not GET or HEAD on /v1/s/ (the Allow header lists the valid methods).",
+      "Method is not POST or OPTIONS on /v2/feedback, or not GET or HEAD on /v2/s/ or /v2/a/ (Allow lists valid methods).",
   },
   {
     status: "413",
     body: '{"ok":false,"error":"payload_too_large"}',
-    meaning: "Text JSON body exceeds 16384 bytes, or full request exceeds 720896 bytes.",
+    meaning: "Total request body exceeds 1,200,000 bytes, or the report part exceeds 16,384 bytes.",
+  },
+  {
+    status: "415",
+    body: '{"ok":false,"error":"unsupported_media_type"}',
+    meaning: "Content-Type is not multipart/form-data.",
   },
   {
     status: "429",

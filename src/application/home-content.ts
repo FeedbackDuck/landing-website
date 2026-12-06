@@ -83,8 +83,8 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 03",
     title: "Preview",
-    body: "The preview shows every field before send. Public repositories show the warning banner and hide email and screenshot.",
-    command: "POST /v1/feedback",
+    body: "The preview shows every field before send. Public repositories show the warning banner and hide email, screenshot, and voice.",
+    command: "POST /v2/feedback",
     icon: "scan-eye",
     image: "src/assets/shots/step-3-preview.png",
     imageAlt:
@@ -98,7 +98,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 04",
     title: "GitHub issue",
-    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email and screenshot.",
+    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email, screenshot, and audio.",
     command: '201 {"ok":true,"reportId":"..."}',
     icon: "circle-dot",
     image: "src/assets/shots/step-4-issue.png",
@@ -123,13 +123,14 @@ import FeedbackDuck
 let config = FeedbackDuckConfig(
   appId: "my-app-ios",
   appName: "My App",
-  endpoint: URL(string: "https://feedback.example.com/v1/feedback")!,
+  endpoint: URL(string: "https://feedback.example.com")!,
   publicRepo: FeedbackDuckPublicRepo(slug: "my-org/my-app"),
   fields: FeedbackDuckFields(
     title: .required,
     email: .off,
     screenshot: .off,
-    markup: false
+    markup: false,
+    voice: .off
   ),
   types: [
     FeedbackDuckTypeOption(kind: .bug, label: "Problem", icon: "exclamationmark.triangle"),
@@ -151,13 +152,14 @@ ContentView().feedbackDuck()`,
 val config = FeedbackDuckConfig(
   appId = "my-app-android",
   appName = "My App",
-  endpoint = "https://feedback.example.com/v1/feedback",
+  endpoint = "https://feedback.example.com",
   publicRepo = FeedbackDuckPublicRepo("my-org/my-app"),
   fields = FeedbackDuckFields(
     title = FeedbackDuckFieldMode.Required,
     email = FeedbackDuckFieldMode.Off,
     screenshot = FeedbackDuckFieldMode.Off,
     markup = false,
+    voice = FeedbackDuckVoiceMode.Off,
   ),
   types = listOf(
     FeedbackDuckTypeOption(FeedbackDuckTypeKind.Bug, label = "Problem", icon = Icons.Default.Warning),
@@ -184,12 +186,12 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
   },
   {
     title: "Public repo guard",
-    body: "The Worker checks the repository private flag live and drops email and screenshot fields on public repos.",
+    body: "The Worker checks the repository private flag live. It drops email, screenshot, and audio fields on public repos.",
     icon: "shield-check",
   },
   {
     title: "180-day R2 expiry",
-    body: "The SDK strips EXIF metadata on-device. Private-repo JPEGs live in R2 under random hex keys and expire after 180 days.",
+    body: "The SDK strips EXIF metadata on-device. Private-repo JPEGs and voice notes live in R2 under random hex keys and expire after 180 days.",
     icon: "timer",
   },
   {
@@ -221,7 +223,7 @@ export const SELF_HOST_CHECKLIST: readonly ChecklistStep[] = [
   {
     step: "4",
     title: "Set secrets and custom domain",
-    body: "Add GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY via wrangler secret put, then set routes and SCREENSHOT_BASE_URL.",
+    body: "Add GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY via wrangler secret put. Then set routes and MEDIA_BASE_URL.",
     command: "bunx wrangler deploy",
   },
 ] as const;

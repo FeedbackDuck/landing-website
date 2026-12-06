@@ -1,26 +1,28 @@
-// Migration rows quote the removed v1 API on purpose, so users can search for the old names.
-// This module is not part of the v1-marker scan in agent-content.test.ts.
-
 export interface MigrationRow {
-  readonly v1: string;
   readonly v2: string;
+  readonly v3: string;
 }
 
-/** Copied from the SDK CHANGELOG, 2.0.0 breaking changes. */
+/** Breaking changes from SDK/Worker v2.x to v3.0.0. */
 export const SDK_MIGRATION_ROWS: readonly MigrationRow[] = [
   {
-    v1: "FeedbackDuckConfig(..., isPublicRepo: true)",
-    v2: 'FeedbackDuckConfig(..., publicRepo: FeedbackDuckPublicRepo(slug: "owner/name"))',
+    v2: "Full feedback path in FeedbackDuckConfig.endpoint",
+    v3: "Base Worker URL only (https://feedback.example.com). SDK posts to /v2/feedback.",
   },
   {
-    v1: "FeedbackDuckConfig(..., isPublicRepo = true)",
-    v2: 'FeedbackDuckConfig(..., publicRepo = FeedbackDuckPublicRepo("owner/name"))',
+    v2: 'POST application/json ("v": 1) with base64 screenshot',
+    v3: 'POST multipart/form-data (report "v": 2, screenshot JPEG, audio M4A)',
   },
-  { v1: "screenshots: false", v2: "fields: FeedbackDuckFields(screenshot: .off)" },
   {
-    v1: "screenshots = false",
-    v2: "fields = FeedbackDuckFields(screenshot = FeedbackDuckFieldMode.Off)",
+    v2: "Old screenshot URL env var (with path suffix)",
+    v3: "MEDIA_BASE_URL (origin only, no path suffix)",
   },
-  { v1: "Deprecated iOS initializer", v2: "One initializer with grouped options" },
-  { v1: "branding", v2: "branding (no change)" },
+  {
+    v2: "/v1 feedback and media routes",
+    v3: "Removed. Use POST /v2/feedback, /v2/s/<hex>.jpg, and /v2/a/<hex>.m4a.",
+  },
+  {
+    v2: "No voice input. Message always required.",
+    v3: "fields.voice (off default, optional). Empty message valid with audio.",
+  },
 ] as const;

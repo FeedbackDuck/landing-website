@@ -17,7 +17,10 @@ import {
   APPS_JSON_SAMPLE,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
+  MULTIPART_PARTS,
   SDK_CONFIG_FIELDS,
+  VOICE_INPUT_ITEMS,
+  VOICE_INPUT_SUMMARY,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
@@ -28,6 +31,7 @@ import {
   SELF_HOST_CHECKLIST,
   WORKFLOW_STEPS,
 } from "./home-content.ts";
+import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
 import { routePath } from "./site-map.ts";
 
 export const SKILL_NAME = "feedback-duck";
@@ -69,11 +73,12 @@ export const AGENT_INSTALL_LABELS = {
 } as const;
 
 const SDK_TAGS_CMD = `git ls-remote --tags ${REPO_LINKS.sdk}`;
-const SMOKE_CMD = "ENDPOINT=https://<your-domain>/v1/feedback APP_ID=<app-id> ./scripts/smoke.sh";
+const SMOKE_CMD = "ENDPOINT=https://<your-domain>/v2/feedback APP_ID=<app-id> ./scripts/smoke.sh";
 const PRIVATE_FORK_CMD = `git remote rename origin upstream
 gh repo create <owner>/feedback-duck-worker --private --source=. --remote=origin`;
 const R2_SETUP_CMD = `bunx wrangler r2 bucket create feedback-duck-screenshots
-bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 180`;
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 180
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-voice voice/ --expire-days 180`;
 
 const iosSnippet = SDK_SNIPPETS[0];
 const androidSnippet = SDK_SNIPPETS[1];
@@ -110,6 +115,26 @@ const STATUS_TABLE = table(
   API_STATUS_ROWS.map((row) => [row.status, `\`${row.body}\``, row.meaning]),
 );
 
+const MULTIPART_TABLE = table(
+  ["Part", "Required", "Content type", "Limit", "Notes"],
+  MULTIPART_PARTS.map((row) => [
+    `\`${row.part}\``,
+    row.required,
+    `\`${row.contentType}\``,
+    row.limit,
+    row.notes,
+  ]),
+);
+
+const MIGRATION_TABLE = table(
+  ["v2.x", "v3.0.0"],
+  SDK_MIGRATION_ROWS.map((row) => [row.v2, row.v3]),
+);
+
+const VOICE_INPUT_LIST = VOICE_INPUT_ITEMS.map((item) => `- **${item.label}.** ${item.text}`).join(
+  "\n",
+);
+
 const AGENT_SETUP_MD = `## Install with your AI agent
 
 Claude Code, OpenAI Codex, Cursor, and Google Antigravity can read the skill.
@@ -126,7 +151,7 @@ The agent reads [SKILL.md](${AGENT_URLS.skill}). It shows you a plan and waits f
 
 export const DOCS_MD = `# Feedback Duck documentation
 
-> Self-host the Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the native iOS and Android SDKs, and read API contract v1.
+> Self-host the Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the native iOS and Android SDKs, and read API contract v2.
 
 Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories.
 
@@ -148,7 +173,7 @@ Attach a custom domain in \`wrangler.jsonc\` (\`workers_dev: false\`):
 
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
-Configure an R2 bucket lifecycle rule on \`shots/\` to expire stored screenshots after 180 days. Upload secrets and deploy after steps 2 and 3.
+Configure an R2 bucket lifecycle rule that covers \`shots/\` and \`voice/\` (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after steps 2 and 3.
 
 ## 2. Create your GitHub App
 
@@ -206,11 +231,23 @@ ${fence(androidSnippet?.code ?? "", "kotlin")}
 
 ${CONFIG_TABLE}
 
-## 5. API contract v1
+### Voice input
 
-Clients send JSON that matches JSON Schema 2020-12 to \`POST /v1/feedback\`. Unknown top-level or diagnostics keys fail validation with HTTP 400. Schema: ${AGENT_URLS.contract}
+${VOICE_INPUT_SUMMARY}
 
-Sample request body:
+${VOICE_INPUT_LIST}
+
+### Migrating from v2 to v3
+
+${MIGRATION_TABLE}
+
+## 5. API contract v2
+
+Clients send \`multipart/form-data\` (parts \`report\`, \`screenshot\`, and \`audio\`) to \`POST /v2/feedback\`. Total body cap is 1,200,000 bytes. Media routes are \`/v2/s/<hex>.jpg\` and \`/v2/a/<hex>.m4a\`. Schema: ${AGENT_URLS.contract}
+
+${MULTIPART_TABLE}
+
+Sample \`report\` part (JSON):
 
 ${fence(API_REQUEST_SAMPLE, "json")}
 
@@ -306,7 +343,7 @@ Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feed
 
 ### Worker endpoint
 
-Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send the endpoint URL (https://<your-domain>/v1/feedback) and the appId for this app."
+Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send the base Worker URL (https://<your-domain>) and the appId for this app."
 
 - **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Then skip Part A. Go to Part B or Part C.
 - **No:** do Part A first.
@@ -317,8 +354,8 @@ Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send
 - **Never read or print secrets.** Do not open, print, or copy \`.env\`, \`.dev.vars\`, the \`.pem\` key file, or any token. Pipe the key file straight into \`wrangler secret put\`.
 - **Never commit secrets.** Do not commit \`.env\`, \`.dev.vars\`, or any \`.pem\` file.
 - **Keep the Worker fork private.** \`apps.json\` lists the user's repositories.
-- **The endpoint is required.** The SDK has no default endpoint. It must be an \`https\` URL with a host, no user info, and no whitespace. A bad endpoint disables the SDK and logs one error.
-- **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email and screenshot on the device and shows the public warning.
+- **The endpoint is required.** Pass the base Worker URL (\`https://<your-domain>\`), not a full path. The SDK posts to \`<endpoint>/v2/feedback\`. It must be an \`https\` URL with a host, no user info, and no whitespace. A bad endpoint disables the SDK and logs one error.
+- **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email, screenshot, and voice on the device and shows the public warning.
 - **Ask before each human step.** When a step says "STOP and ask the user", stop, tell the user exactly what to do, and wait for "done".
 
 ## Part A: Self-host the Worker
@@ -365,7 +402,7 @@ ${fence(APPS_JSON_SAMPLE, "json")}
 
 ### A5. Set the custom domain
 
-Ask the user for the domain. Add the route and set \`SCREENSHOT_BASE_URL\` in \`wrangler.jsonc\`:
+Ask the user for the domain. Add the route and set \`MEDIA_BASE_URL\` (origin only) in \`wrangler.jsonc\`:
 
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
@@ -373,7 +410,7 @@ Keep \`workers_dev\` and \`preview_urls\` false.
 
 ### A6. Create the R2 bucket
 
-The Deploy to Cloudflare button creates the bucket. For a manual clone, create it and add the 180-day expiry rule. Check the flags with \`bunx wrangler r2 bucket lifecycle add --help\` first.
+The Deploy to Cloudflare button creates the bucket. For a manual clone, create it and add the 180-day expiry rule for \`shots/\` and \`voice/\` (or the whole bucket). Check the flags with \`bunx wrangler r2 bucket lifecycle add --help\` first.
 
 ${fence(R2_SETUP_CMD, "bash")}
 
@@ -429,7 +466,7 @@ Call \`FeedbackDuck.configure\` once at launch, for example in the \`App\` initi
 
 ${fence(iosSnippet?.code ?? "", "swift")}
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`.optional\` on a private repo, add \`NSMicrophoneUsageDescription\` and \`NSSpeechRecognitionUsageDescription\` to \`Info.plist\`.
 
 ## Part C: Android SDK
 
@@ -455,7 +492,7 @@ ${fence(androidSnippet?.code ?? "", "kotlin")}
 
 Call \`enableEdgeToEdge()\` in the host Activity \`onCreate\` before \`setContent\`. The floating bubble needs it to track the keyboard.
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`.
 
 ### SDK options
 
@@ -475,7 +512,8 @@ ${CONFIG_TABLE}
 Tell the user to do these steps. You cannot do them.
 
 - When \`fields.screenshot\` is not \`off\` (the default is \`optional\`), add **Photos** (optional, user-initiated) to the App Store privacy form and to the Google Play Data safety form.
-- State on the app privacy page that Feedback Duck stores attached screenshots in Cloudflare R2 for 180 days.
+- When \`fields.voice\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Audio Data** and Google Play **Voice or sound recordings** (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store privacy label.
+- State on the app privacy page that Feedback Duck stores attached screenshots and voice notes in Cloudflare R2 for 180 days (private repos only, when the user turns on the attach toggle).
 
 ## Fallback links
 
@@ -491,7 +529,7 @@ End with this summary. Fill every line.
 ${fence(
   `Feedback Duck: <done | blocked>
 Platform: <iOS | Android | both>
-Endpoint: https://<your-domain>/v1/feedback
+Endpoint: https://<your-domain>
 appId: <app-id>
 Target repository: <owner>/<repo>
 Changed files:
@@ -511,7 +549,7 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 
 ## Docs
 
-- [Documentation](${AGENT_URLS.docsMarkdown}): Self-host the Worker, create the GitHub App, configure apps.json, install the SDKs, and read contract v1 (Markdown).
+- [Documentation](${AGENT_URLS.docsMarkdown}): Self-host the Worker, create the GitHub App, configure apps.json, install the SDKs, and read contract v2 (Markdown).
 - [Home](${AGENT_URLS.homeMarkdown}): Product summary, how it works, SDK snippets, and privacy stance (Markdown).
 
 ## Agent setup
@@ -521,7 +559,7 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 
 ## Contract
 
-- [feedback.v1.schema.json](${AGENT_URLS.contract}): JSON Schema 2020-12 for \`POST /v1/feedback\`.
+- [feedback.v2.schema.json](${AGENT_URLS.contract}): JSON Schema 2020-12 for the \`report\` part of \`POST /v2/feedback\`.
 
 ## Source repos
 

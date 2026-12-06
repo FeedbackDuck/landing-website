@@ -134,7 +134,7 @@ describe("agent content", () => {
   });
 });
 
-describe("SDK v2 content", () => {
+describe("SDK v3 content", () => {
   const V1_MARKERS = ["1.0.0", "isPublicRepo", "screenshots:"] as const;
   const CONTENT_MODULES = [
     "agent-content.ts",
@@ -150,9 +150,9 @@ describe("SDK v2 content", () => {
     LLMS_FULL_TXT,
   };
 
-  it("uses the SDK 2.1.0 version constant", () => {
-    assert.equal(SDK_VERSION, "2.1.0");
-    assert.equal(SDK_TAG, "v2.1.0");
+  it("uses the SDK 3.0.0 version constant", () => {
+    assert.equal(SDK_VERSION, "3.0.0");
+    assert.equal(SDK_TAG, "v3.0.0");
   });
 
   it("keeps no v1 SDK API string in the built agent files", () => {
@@ -176,17 +176,50 @@ describe("SDK v2 content", () => {
     }
   });
 
-  it("shows the real v2 config in both SDK snippets", () => {
+  it("uses v3 base URL and multipart contract in docs and skill files", () => {
+    for (const token of [
+      "POST /v2/feedback",
+      "multipart/form-data",
+      "MEDIA_BASE_URL",
+      "feedback.v2.schema.json",
+      "fields.voice",
+      "voice/",
+      "1,200,000",
+      "invalid:audio",
+      "415",
+    ]) {
+      assert.ok(DOCS_MD.includes(token), `DOCS_MD is missing ${token}`);
+    }
+    for (const token of [
+      "MEDIA_BASE_URL",
+      "voice/",
+      "NSMicrophoneUsageDescription",
+      "RECORD_AUDIO",
+      "/v2/feedback",
+    ]) {
+      assert.ok(SKILL_MD.includes(token), `SKILL_MD is missing ${token}`);
+    }
+  });
+
+  it("shows the real v3 config and base URL in both SDK snippets", () => {
     for (const snippet of SDK_SNIPPETS) {
-      for (const option of ["publicRepo", "fields", "types", "sounds", "strings"]) {
+      for (const option of ["publicRepo", "fields", "types", "sounds", "strings", "voice"]) {
         assert.ok(snippet.code.includes(option), `${snippet.title} is missing ${option}`);
       }
+      assert.ok(
+        snippet.code.includes("https://feedback.example.com"),
+        `${snippet.title} must use the base Worker URL`,
+      );
+      assert.ok(
+        !snippet.code.includes("https://feedback.example.com/"),
+        `${snippet.title} endpoint must not include a path`,
+      );
       assert.ok(snippet.code.includes("Problem"), `${snippet.title} must rename Bug to Problem`);
       assert.ok(snippet.meta.includes(SDK_TAG), `${snippet.title} is missing ${SDK_TAG}`);
     }
   });
 
-  it("documents the grouped config fields and the migration table", () => {
+  it("documents the grouped config fields and the v2 to v3 migration table", () => {
     const fields = SDK_CONFIG_FIELDS.map((row) => row.field);
     for (const field of [
       "publicRepo",
@@ -201,6 +234,7 @@ describe("SDK v2 content", () => {
     assert.ok(!fields.includes("isPublicRepo"));
     assert.ok(!fields.includes("screenshots"));
     assert.ok(SDK_MIGRATION_ROWS.length > 0);
+    assert.ok(SDK_MIGRATION_ROWS.some((row) => row.v3.includes("MEDIA_BASE_URL")));
   });
 });
 

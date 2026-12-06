@@ -23,7 +23,7 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
   { id: "home", path: "/" },
   { id: "docs", path: "/docs/" },
   { id: "privacy", path: "/privacy/" },
-  { id: "contract", path: "/contract/feedback.v1.schema.json" },
+  { id: "contract", path: "/contract/feedback.v2.schema.json" },
   { id: "skill", path: "/SKILL.md" },
   { id: "llms", path: "/llms.txt" },
   { id: "llmsFull", path: "/llms-full.txt" },
