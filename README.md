@@ -14,7 +14,7 @@ Run these commands inside this repository:
 
 ## Contract
 
-The site serves the v1 request schema at `/contract/feedback.v1.schema.json`.
+The site serves the v2 request schema at `/contract/feedback.v2.schema.json`.
 
 ## Files for AI agents
 

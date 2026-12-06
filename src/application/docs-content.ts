@@ -64,6 +64,10 @@ export const WRANGLER_ROUTE_SNIPPET = `{
   ]
 }`;
 
+export const R2_LIFECYCLE_CMD = `bunx wrangler r2 bucket create feedback-duck-screenshots
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 180
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-voice voice/ --expire-days 180`;
+
 export const WORKER_SECRETS_DEPLOY_CMD = `echo <app-id> | bunx wrangler secret put GITHUB_APP_ID
 bunx wrangler secret put GITHUB_APP_PRIVATE_KEY < .github-app.pkcs8.pem
 ./scripts/verify.sh && bunx wrangler deploy`;
@@ -171,25 +175,68 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
   },
 ] as const;
 
+export interface VoiceStringKeyRow {
+  readonly key: string;
+  readonly english: string;
+}
+
 export const VOICE_INPUT_SUMMARY =
   "Set fields.voice to optional (default is off) to enable voice input on private repositories. Public repositories force voice off.";
+
+export const VOICE_CONFIG_SNIPPETS = [
+  {
+    title: "iOS · Enable voice input",
+    meta: "Swift + Info.plist",
+    code: `fields: FeedbackDuckFields(voice: .optional)
+// Info.plist:
+// NSMicrophoneUsageDescription
+// NSSpeechRecognitionUsageDescription`,
+  },
+  {
+    title: "Android · Enable voice input",
+    meta: "Kotlin + AndroidManifest.xml",
+    code: `fields = FeedbackDuckFields(voice = FeedbackDuckVoiceMode.Optional)
+// AndroidManifest.xml:
+// <uses-permission android:name="android.permission.RECORD_AUDIO" />`,
+  },
+] as const;
 
 export const VOICE_INPUT_ITEMS: readonly VoiceInputItem[] = [
   {
     label: "Live on-device text",
-    text: "iOS 26+ and Android 13+ stream live text into the message field. Transcription stays on the device. Older systems record audio only.",
+    text: "iOS 26+ uses SpeechAnalyzer and Android 13+ (API 33+) uses on-device SpeechRecognizer to stream live text into the message field. Transcription stays on the device. Older systems record audio only with no transcript.",
   },
   {
     label: "Optional voice note",
-    text: "Recording produces an AAC .m4a file (max 2:00, max 524,288 bytes). The attach toggle starts off by default. Voice notes send to private repositories only and stay in R2 for 180 days.",
+    text: "One recording makes an AAC .m4a file (max 2:00, max 524,288 bytes). The attach toggle starts off by default. Audio leaves the device only when the user turns on the toggle. Voice notes go to private repositories only and stay in R2 under voice/ for 180 days. With an attached voice note, the message may stay empty.",
   },
   {
     label: "Host permission strings",
-    text: "Add NSMicrophoneUsageDescription and NSSpeechRecognitionUsageDescription to iOS Info.plist. Declare android.permission.RECORD_AUDIO in AndroidManifest.xml.",
+    text: "Add NSMicrophoneUsageDescription and NSSpeechRecognitionUsageDescription to iOS Info.plist. Declare android.permission.RECORD_AUDIO in AndroidManifest.xml. The SDK asks on the first mic tap. On Android, missing RECORD_AUDIO hides the mic button.",
   },
   {
     label: "Store privacy labels",
-    text: 'Declare Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking) only when a voice note can be sent.',
+    text: 'Declare Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking) when a voice note can be sent. On-device transcription alone adds no store label.',
+  },
+] as const;
+
+export const VOICE_STRING_KEYS: readonly VoiceStringKeyRow[] = [
+  { key: "feedback.form.voice.mic", english: "Record voice note" },
+  { key: "feedback.form.voice.stop", english: "Stop recording" },
+  {
+    key: "feedback.form.voice.permission_denied",
+    english: "Microphone access is off. You can still type your note.",
+  },
+  { key: "feedback.form.voice.attach", english: "Attach my voice note" },
+  { key: "feedback.form.voice.title", english: "Voice note" },
+  { key: "feedback.form.voice.delete", english: "Delete" },
+  {
+    key: "feedback.preview.voice_note",
+    english: "The voice note is kept for 180 days.",
+  },
+  {
+    key: "feedback.form.error.audio_invalid",
+    english: "Remove the voice note and try again.",
   },
 ] as const;
 

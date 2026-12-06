@@ -187,6 +187,15 @@ describe("SDK v3 content", () => {
       "1,200,000",
       "invalid:audio",
       "415",
+      "SpeechAnalyzer",
+      "SpeechRecognizer",
+      "NSMicrophoneUsageDescription",
+      "NSSpeechRecognitionUsageDescription",
+      "RECORD_AUDIO",
+      "Audio Data",
+      "Voice or sound recordings",
+      "feedback.form.voice.attach",
+      "feedback.preview.voice_note",
     ]) {
       assert.ok(DOCS_MD.includes(token), `DOCS_MD is missing ${token}`);
     }
@@ -194,10 +203,28 @@ describe("SDK v3 content", () => {
       "MEDIA_BASE_URL",
       "voice/",
       "NSMicrophoneUsageDescription",
+      "NSSpeechRecognitionUsageDescription",
       "RECORD_AUDIO",
+      "Audio Data",
+      "Voice or sound recordings",
       "/v2/feedback",
     ]) {
       assert.ok(SKILL_MD.includes(token), `SKILL_MD is missing ${token}`);
+    }
+  });
+
+  it("keeps no stale v1 or v2 endpoint/env references in agent files", () => {
+    const STALE_TERMS = [
+      "/v1/feedback",
+      "/v1/s/",
+      "SCREENSHOT_BASE_URL",
+      "2.1.0",
+      "2.0.0",
+    ] as const;
+    for (const [name, text] of Object.entries(AGENT_FILES)) {
+      for (const term of STALE_TERMS) {
+        assert.ok(!text.includes(term), `${name} still contains stale term ${term}`);
+      }
     }
   });
 
@@ -235,6 +262,12 @@ describe("SDK v3 content", () => {
     assert.ok(!fields.includes("screenshots"));
     assert.ok(SDK_MIGRATION_ROWS.length > 0);
     assert.ok(SDK_MIGRATION_ROWS.some((row) => row.v3.includes("MEDIA_BASE_URL")));
+    assert.ok(SDK_MIGRATION_ROWS.some((row) => row.v3.includes("fields.voice")));
+    assert.ok(
+      SDK_MIGRATION_ROWS.some(
+        (row) => row.v3.includes("NSMicrophoneUsageDescription") && row.v3.includes("RECORD_AUDIO"),
+      ),
+    );
   });
 });
 

@@ -18,9 +18,12 @@ import {
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   MULTIPART_PARTS,
+  R2_LIFECYCLE_CMD,
   SDK_CONFIG_FIELDS,
+  VOICE_CONFIG_SNIPPETS,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
+  VOICE_STRING_KEYS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
@@ -76,9 +79,6 @@ const SDK_TAGS_CMD = `git ls-remote --tags ${REPO_LINKS.sdk}`;
 const SMOKE_CMD = "ENDPOINT=https://<your-domain>/v2/feedback APP_ID=<app-id> ./scripts/smoke.sh";
 const PRIVATE_FORK_CMD = `git remote rename origin upstream
 gh repo create <owner>/feedback-duck-worker --private --source=. --remote=origin`;
-const R2_SETUP_CMD = `bunx wrangler r2 bucket create feedback-duck-screenshots
-bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 180
-bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-voice voice/ --expire-days 180`;
 
 const iosSnippet = SDK_SNIPPETS[0];
 const androidSnippet = SDK_SNIPPETS[1];
@@ -135,6 +135,16 @@ const VOICE_INPUT_LIST = VOICE_INPUT_ITEMS.map((item) => `- **${item.label}.** $
   "\n",
 );
 
+const VOICE_CONFIG_MD = VOICE_CONFIG_SNIPPETS.map(
+  (snippet) =>
+    `#### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.title.startsWith("iOS") ? "swift" : "kotlin")}`,
+).join("\n\n");
+
+const VOICE_STRING_KEYS_TABLE = table(
+  ["Key", "English default"],
+  VOICE_STRING_KEYS.map((row) => [`\`${row.key}\``, row.english]),
+);
+
 const AGENT_SETUP_MD = `## Install with your AI agent
 
 Claude Code, OpenAI Codex, Cursor, and Google Antigravity can read the skill.
@@ -174,6 +184,8 @@ Attach a custom domain in \`wrangler.jsonc\` (\`workers_dev: false\`):
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
 Configure an R2 bucket lifecycle rule that covers \`shots/\` and \`voice/\` (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after steps 2 and 3.
+
+${fence(R2_LIFECYCLE_CMD, "bash")}
 
 ## 2. Create your GitHub App
 
@@ -235,7 +247,13 @@ ${CONFIG_TABLE}
 
 ${VOICE_INPUT_SUMMARY}
 
+${VOICE_CONFIG_MD}
+
 ${VOICE_INPUT_LIST}
+
+Voice string keys (Android replaces \`.\` with \`_\`):
+
+${VOICE_STRING_KEYS_TABLE}
 
 ### Migrating from v2 to v3
 
@@ -412,7 +430,7 @@ Keep \`workers_dev\` and \`preview_urls\` false.
 
 The Deploy to Cloudflare button creates the bucket. For a manual clone, create it and add the 180-day expiry rule for \`shots/\` and \`voice/\` (or the whole bucket). Check the flags with \`bunx wrangler r2 bucket lifecycle add --help\` first.
 
-${fence(R2_SETUP_CMD, "bash")}
+${fence(R2_LIFECYCLE_CMD, "bash")}
 
 ### A7. Set secrets, verify, and deploy
 

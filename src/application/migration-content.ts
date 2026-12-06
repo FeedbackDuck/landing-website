@@ -25,4 +25,8 @@ export const SDK_MIGRATION_ROWS: readonly MigrationRow[] = [
     v2: "No voice input. Message always required.",
     v3: "fields.voice (off default, optional). Empty message valid with audio.",
   },
+  {
+    v2: "No voice permissions required",
+    v3: "When fields.voice is optional: add NSMicrophoneUsageDescription and NSSpeechRecognitionUsageDescription (iOS) and RECORD_AUDIO (Android).",
+  },
 ] as const;

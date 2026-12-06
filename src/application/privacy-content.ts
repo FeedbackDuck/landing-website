@@ -60,9 +60,9 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     title: "On-device transcription and voice notes",
     summary: "Voice notes expire after 180 days.",
     details: [
-      "When fields.voice is optional on a private repository, live transcription runs on the device (iOS 26+ and Android 13+). Transcription stays on the device.",
+      "When fields.voice is optional on a private repository, live transcription runs on the device (iOS 26+ SpeechAnalyzer and Android 13+ on-device SpeechRecognizer). Transcription stays on the device. Older systems record audio only.",
       "The optional voice note records AAC audio (.m4a, max 2:00, max 524,288 bytes). The attach toggle starts off by default.",
-      "Voice notes are stored in Cloudflare R2 for 180 days, only for private repos, and only when the user turns on the attach toggle.",
+      "Audio leaves the device only when the user turns on the attach toggle on a private repository. The Worker stores the audio in Cloudflare R2 for 180 days.",
       "The Worker stores the audio under voice/<32-hex>.m4a and serves GET/HEAD /v2/a/<32-hex>.m4a with nosniff, noindex, sandbox CSP, and byte-range headers.",
     ],
   },

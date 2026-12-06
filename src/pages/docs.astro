@@ -9,9 +9,12 @@ import {
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   MULTIPART_PARTS,
+  R2_LIFECYCLE_CMD,
   SDK_CONFIG_FIELDS,
+  VOICE_CONFIG_SNIPPETS,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
+  VOICE_STRING_KEYS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
@@ -112,6 +115,14 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       <p class="m-0 text-[16px] text-fd-ink-secondary">
         Configure an R2 bucket lifecycle rule that covers <code class="text-[14px]">shots/</code> and <code class="text-[14px]">voice/</code> (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after sections 02 and 03.
       </p>
+
+      <div class="fd-code-card">
+        <div class="fd-code-head">
+          <span>Create R2 bucket and 180-day lifecycle rules</span>
+          <span class="fd-code-meta">shots/ + voice/</span>
+        </div>
+        <pre class="fd-code-pre"><code>{R2_LIFECYCLE_CMD}</code></pre>
+      </div>
     </div>
   </section>
 
@@ -332,6 +343,19 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
           <h3 class="m-0 text-[22px] font-bold text-fd-ink">Voice input</h3>
           <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{VOICE_INPUT_SUMMARY}</p>
         </div>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {
+            VOICE_CONFIG_SNIPPETS.map((snippet) => (
+              <div class="fd-code-card">
+                <div class="fd-code-head">
+                  <span>{snippet.title}</span>
+                  <span class="fd-code-meta">{snippet.meta}</span>
+                </div>
+                <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
+              </div>
+            ))
+          }
+        </div>
         <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-2">
           {
             VOICE_INPUT_ITEMS.map((item) => (
@@ -342,6 +366,27 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
             ))
           }
         </ul>
+        <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
+          <table class="w-full border-collapse text-start text-[15px]">
+            <caption class="sr-only">Voice string keys</caption>
+            <thead>
+              <tr class="border-b border-fd-border bg-fd-inset text-start text-[13px] font-semibold uppercase tracking-wide text-fd-ink-muted">
+                <th class="px-4 py-3 text-start">String key (Android uses _)</th>
+                <th class="px-4 py-3 text-start">English default</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                VOICE_STRING_KEYS.map((row) => (
+                  <tr class="border-b border-fd-hairline last:border-b-0">
+                    <td class="px-4 py-3 font-mono text-[13.5px] font-semibold text-fd-ink">{row.key}</td>
+                    <td class="px-4 py-3 text-fd-ink-secondary">{row.english}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="space-y-3" id="migrate">
