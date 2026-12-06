@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { HERO_SHOTS, PRIVACY_TILES, SDK_SNIPPETS, WORKFLOW_STEPS } from "./home-content.ts";
+import { HERO_SHOTS, PRIVACY_TILES, SDK_SNIPPETS, VOICE_FEATURES, WORKFLOW_STEPS } from "./home-content.ts";
 import { SITE_ANALYTICS_DISCLOSURE } from "./privacy-content.ts";
 
 describe("home content", () => {
@@ -45,6 +45,35 @@ describe("home content", () => {
     assert.equal(PRIVACY_TILES.length, 4);
     for (const tile of PRIVACY_TILES) {
       assert.ok(["cloud-off", "shield-check", "timer", "lock"].includes(tile.icon));
+    }
+  });
+
+  it("lists four voice features with supported icons", () => {
+    assert.equal(VOICE_FEATURES.length, 4);
+    const allowed = ["mic", "cloud-off", "file-audio", "sliders-horizontal"];
+    for (const feature of VOICE_FEATURES) {
+      assert.ok(allowed.includes(feature.icon), `${feature.icon} is a supported icon`);
+      assert.ok(feature.title.trim().length > 0);
+      assert.ok(feature.body.trim().length > 0);
+    }
+  });
+
+  it("keeps the voice claims exact", () => {
+    const text = VOICE_FEATURES.map((feature) => `${feature.title} ${feature.body}`).join(" ");
+    for (const claim of [
+      "iOS 26+",
+      "Android 13+",
+      "on-device",
+      "2:00",
+      ".m4a",
+      "180 days",
+      "fields.voice",
+      "off (the default)",
+      "Public repos",
+      "Voice note (1:42)",
+      "private repos",
+    ]) {
+      assert.ok(text.includes(claim), `voice copy states "${claim}"`);
     }
   });
 

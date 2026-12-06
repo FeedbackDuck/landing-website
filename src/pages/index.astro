@@ -4,7 +4,9 @@ import {
   PRIVACY_TILES,
   SDK_SNIPPETS,
   SELF_HOST_CHECKLIST,
+  VOICE_FEATURES,
 } from "../application/home-content";
+import { SDK_TAG } from "../infrastructure/site-links.ts";
 import AgentInstall from "../components/AgentInstall.astro";
 import BrandMark from "../components/BrandMark.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
@@ -22,16 +24,21 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 
 <BaseLayout
   title="Feedback Duck"
-  description="Open-source iOS and Android SDKs plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues."
+  description="Open-source iOS and Android SDKs with on-device voice input, plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues."
   activeRoute="home"
   markdownPath="/index.md"
 >
   <section class="border-b border-fd-hairline py-10 md:py-14 lg:py-12" aria-labelledby="hero-heading">
     <div class="fd-container fd-hero">
       <div class="fd-hero-copy">
-        <div class="mb-5 inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
-          <BrandMark class="h-5 w-5 shrink-0" />
-          <span>Open Source · MIT</span>
+        <div class="mb-5 flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
+            <BrandMark class="h-5 w-5 shrink-0" />
+            <span>Open Source · MIT</span>
+          </div>
+          <span class="inline-flex items-center rounded-[3px] border border-[var(--fd-accent-border)] bg-fd-accent px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-on-accent">
+            SDK {SDK_TAG} · Voice input
+          </span>
         </div>
 
         <h1
@@ -42,7 +49,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </h1>
 
         <p class="m-0 text-balance text-[18px] leading-[1.5] lg:text-pretty text-fd-ink-secondary md:text-[21px] lg:text-[18px] xl:text-[20px]">
-          Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and triage user reports in the repositories you already own.
+          Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and let users talk or type. Triage reports in the repositories you already own.
         </p>
       </div>
 
@@ -51,6 +58,41 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
   </section>
 
   <AgentInstall variant="compact" idPrefix="home-agent" />
+
+  <section class="border-b border-fd-hairline py-[68px]" id="voice" aria-labelledby="voice-heading">
+    <div class="fd-container">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="voice-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+            Talk instead of typing
+          </h2>
+          <p class="m-0 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+            SDK 3.0.0 adds voice input and optional voice notes. Both stay off until your app opts in.
+          </p>
+        </div>
+        <a href="/docs#voice-input" class="fd-btn-outline text-[15px]">Voice input docs</a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          VOICE_FEATURES.map((feature) => (
+            <article class="rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-ink bg-fd-surface p-5">
+              <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+                <LucideIcon name={feature.icon} class="h-5 w-5" />
+              </span>
+              <h3 class="m-0 mb-2 text-[19px] font-bold text-fd-ink">{feature.title}</h3>
+              <p class="m-0 text-[16px] text-fd-ink-secondary">{feature.body}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="m-0 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-[13px] text-fd-ink-muted">
+        <span class="rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-fd-ink">🎙 Voice note (1:42)</span>
+        <span>appears in the issue, as a link to the audio file. The Worker takes the duration, not the client.</span>
+      </p>
+    </div>
+  </section>
 
   <section class="border-b border-fd-hairline py-[68px]" id="flow" aria-labelledby="flow-heading">
     <div class="fd-container">

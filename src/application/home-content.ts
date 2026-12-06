@@ -26,6 +26,12 @@ export interface PrivacyTile {
   readonly icon: "cloud-off" | "shield-check" | "timer" | "lock";
 }
 
+export interface VoiceFeature {
+  readonly title: string;
+  readonly body: string;
+  readonly icon: "mic" | "cloud-off" | "file-audio" | "sliders-horizontal";
+}
+
 export interface ChecklistStep {
   readonly step: string;
   readonly title: string;
@@ -44,7 +50,7 @@ export interface SdkSnippet {
 export const HERO_SHOTS = {
   form: {
     path: "src/assets/shots/hero-form.png",
-    alt: "Feedback Duck send feedback form on an iPhone",
+    alt: "Feedback Duck send feedback form on an iPhone, with the mic button under the message field",
   },
   issue: {
     path: "src/assets/shots/hero-issue.png",
@@ -68,7 +74,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 02",
     title: "Write and markup",
-    body: "Users pick a type, write the report, and paint black boxes over private areas. Each field is off, optional, or required.",
+    body: "Users pick a type, write or dictate the report, and paint black boxes over private areas. Each field is off, optional, or required.",
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
     image: "src/assets/shots/step-2-markup.png",
@@ -198,6 +204,29 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
     title: "Fail-closed config",
     body: "The SDK requires an HTTPS URL with a host and no whitespace. Bad endpoints log once and disable the SDK.",
     icon: "lock",
+  },
+] as const;
+
+export const VOICE_FEATURES: readonly VoiceFeature[] = [
+  {
+    title: "Tap the mic, see live text",
+    body: "The user taps the mic and talks once. The message field fills as they speak, so they can fix a word before send.",
+    icon: "mic",
+  },
+  {
+    title: "Transcription on the device",
+    body: "iOS 26+ uses SpeechAnalyzer. Android 13+ uses the on-device SpeechRecognizer. No server and no cloud speech API.",
+    icon: "cloud-off",
+  },
+  {
+    title: "Optional voice note",
+    body: "One recording gives the transcript and an AAC .m4a note, up to 2:00. The attach toggle starts off and works on private repos only. R2 keeps the note for 180 days.",
+    icon: "file-audio",
+  },
+  {
+    title: "Opt in per app",
+    body: "Set fields.voice to off (the default) or optional. Public repos hide the mic. The issue adds a voice note link, Voice note (1:42).",
+    icon: "sliders-horizontal",
   },
 ] as const;
 
