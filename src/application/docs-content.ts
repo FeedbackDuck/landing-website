@@ -83,6 +83,124 @@ dependencies {
     implementation("com.eslamx.feedbackduck:sdk:${SDK_VERSION}")
 }`;
 
+export const FLUTTER_INSTALL_SNIPPET = `# pubspec.yaml
+dependencies:
+  feedback_duck:
+    git:
+      url: https://github.com/FeedbackDuck/sdk
+      path: flutter
+      ref: ${SDK_TAG}`;
+
+export const FLUTTER_CONFIG_SNIPPET = `import 'package:feedback_duck/feedback_duck.dart';
+
+await FeedbackDuck.configure(
+  const FeedbackDuckConfig(
+    appId: 'my-app-flutter',
+    appName: 'My App',
+    endpoint: 'https://feedback.example.com',
+  ),
+);
+
+await FeedbackDuck.present();`;
+
+export const REACT_NATIVE_INSTALL_CMD = `npx expo install https://github.com/FeedbackDuck/sdk/releases/download/${SDK_TAG}/feedback-duck-react-native-${SDK_VERSION}.tgz`;
+
+export const REACT_NATIVE_PLUGIN_SNIPPET = `{
+  "expo": {
+    "plugins": [
+      ["@feedback-duck/react-native", { "voice": false }]
+    ]
+  }
+}`;
+
+export const REACT_NATIVE_CONFIG_SNIPPET = `import { FeedbackDuck } from '@feedback-duck/react-native';
+
+FeedbackDuck.configure({
+  appId: 'my-app-expo',
+  appName: 'My App',
+  endpoint: 'https://feedback.example.com',
+});
+
+FeedbackDuck.present();`;
+
+export const FLUTTER_SNIPPETS = [
+  {
+    title: "Flutter · pubspec.yaml",
+    meta: "git dependency · flutter path",
+    lang: "yaml",
+    code: FLUTTER_INSTALL_SNIPPET,
+  },
+  {
+    title: "Flutter · Configure",
+    meta: "Dart 3.8 · Flutter 3.44+",
+    lang: "dart",
+    code: FLUTTER_CONFIG_SNIPPET,
+  },
+] as const;
+
+export const REACT_NATIVE_SNIPPETS = [
+  {
+    title: "React Native · expo install",
+    meta: "Expo SDK 58 · RN 0.88 · dev build",
+    lang: "bash",
+    code: REACT_NATIVE_INSTALL_CMD,
+  },
+  {
+    title: "React Native · app.json plugin",
+    meta: "config plugin",
+    lang: "json",
+    code: REACT_NATIVE_PLUGIN_SNIPPET,
+  },
+  {
+    title: "React Native · Configure",
+    meta: "TypeScript",
+    lang: "tsx",
+    code: REACT_NATIVE_CONFIG_SNIPPET,
+  },
+] as const;
+
+export const WRAPPER_SNIPPETS = [...FLUTTER_SNIPPETS, ...REACT_NATIVE_SNIPPETS];
+
+export const OVERLAY_SNIPPETS = [
+  {
+    title: "iOS · UIKit host",
+    meta: "FeedbackDuck.attachOverlay()",
+    code: `// Call once at launch, for example in the app delegate
+FeedbackDuck.attachOverlay()
+
+// Remove the overlay later:
+FeedbackDuck.detachOverlay()`,
+  },
+  {
+    title: "Android · Views host",
+    meta: "FeedbackDuck.attachOverlay(activity)",
+    code: `// Call in Activity.onCreate
+FeedbackDuck.attachOverlay(this)
+
+// Remove the overlay later:
+FeedbackDuck.detachOverlay(this)`,
+  },
+] as const;
+
+export const OVERLAY_SUMMARY =
+  "SDK 3.1.0 adds a host-less overlay. Use it when the host app has no SwiftUI root or Compose root, for example UIKit, Android Views, Flutter, and React Native.";
+
+export const OVERLAY_HOST_PATH_NOTE =
+  "Use one host path only. Add the SwiftUI modifier .feedbackDuck() or the Compose FeedbackDuckHost, or call attachOverlay. Do not add both. Together they draw two bubbles. The Flutter and React Native wrappers call attachOverlay, so do not add the root modifier in those apps.";
+
+export const WRAPPER_REQUIREMENTS = [
+  {
+    platform: "Flutter",
+    requirement:
+      "Flutter 3.44 or later, Dart 3.8 or later, iOS deployment target 17.0, Android minSdk 26.",
+  },
+  {
+    platform: "React Native / Expo",
+    requirement:
+      "Expo SDK 58 or later, React Native 0.88 or later, Node 22.13 or later, a development build. Expo Go does not work.",
+  },
+] as const;
+
 export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
   {
     field: "appId",

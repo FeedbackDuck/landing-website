@@ -2,6 +2,8 @@
 import { Code } from "astro:components";
 import {
   PRIVACY_TILES,
+  SDK_PLATFORM_SUMMARY,
+  SDK_RELEASE_NOTE,
   SDK_SNIPPETS,
   SELF_HOST_CHECKLIST,
   VOICE_FEATURES,
@@ -24,7 +26,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 
 <BaseLayout
   title="Feedback Duck"
-  description="Open-source iOS and Android SDKs with on-device voice input, plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues."
+  description="Open-source iOS, Android, Flutter, and React Native SDKs with on-device voice input, plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues."
   activeRoute="home"
   markdownPath="/index.md"
 >
@@ -49,7 +51,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </h1>
 
         <p class="m-0 text-balance text-[18px] leading-[1.5] lg:text-pretty text-fd-ink-secondary md:text-[21px] lg:text-[18px] xl:text-[20px]">
-          Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and let users talk or type. Triage reports in the repositories you already own.
+          Self-host one stateless Cloudflare Worker, embed the iOS, Android, Flutter, or React Native SDK, and let users talk or type. Triage reports in the repositories you already own.
         </p>
       </div>
 
@@ -68,6 +70,9 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
           </h2>
           <p class="m-0 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
             SDK 3.0.0 adds voice input and optional voice notes. Both stay off until your app opts in.
+          </p>
+          <p class="m-0 mt-2 max-w-3xl font-mono text-[14px] text-fd-ink-muted">
+            {SDK_RELEASE_NOTE}
           </p>
         </div>
         <a href="/docs#voice-input" class="fd-btn-outline text-[15px]">Voice input docs</a>
@@ -112,10 +117,10 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="sdks-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
-            Native SDKs for iOS and Android
+            SDKs for iOS, Android, Flutter, and React Native
           </h2>
           <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
-            Apple frameworks on iOS, plus AndroidX and Jetpack Compose on Android. Your own HTTPS Worker endpoint is required.
+            {SDK_PLATFORM_SUMMARY} Your own HTTPS Worker endpoint is required.
           </p>
         </div>
         <a href="/docs#sdks" class="fd-btn-outline text-[15px]">SDK install docs</a>

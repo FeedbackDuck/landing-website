@@ -19,11 +19,19 @@ import {
   ANDROID_GRADLE_SNIPPET,
   ANDROID_INSTALL_CMD,
   APPS_JSON_SAMPLE,
+  FLUTTER_CONFIG_SNIPPET,
+  FLUTTER_INSTALL_SNIPPET,
   GITHUB_APP_CMD,
+  OVERLAY_HOST_PATH_NOTE,
+  OVERLAY_SUMMARY,
+  REACT_NATIVE_CONFIG_SNIPPET,
+  REACT_NATIVE_INSTALL_CMD,
+  REACT_NATIVE_PLUGIN_SNIPPET,
   SDK_CONFIG_FIELDS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
+  WRAPPER_SNIPPETS,
 } from "./docs-content.ts";
 import { SDK_SNIPPETS } from "./home-content.ts";
 import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
@@ -50,7 +58,15 @@ const DOC_COMMANDS: Record<string, string> = {
   WORKER_SECRETS_DEPLOY_CMD,
   ANDROID_INSTALL_CMD,
   ANDROID_GRADLE_SNIPPET,
+  FLUTTER_INSTALL_SNIPPET,
+  FLUTTER_CONFIG_SNIPPET,
+  REACT_NATIVE_INSTALL_CMD,
+  REACT_NATIVE_PLUGIN_SNIPPET,
+  REACT_NATIVE_CONFIG_SNIPPET,
+  OVERLAY_SUMMARY,
+  OVERLAY_HOST_PATH_NOTE,
   ...Object.fromEntries(SDK_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
+  ...Object.fromEntries(WRAPPER_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
 };
 
 describe("agent content", () => {
@@ -150,9 +166,9 @@ describe("SDK v3 content", () => {
     LLMS_FULL_TXT,
   };
 
-  it("uses the SDK 3.0.0 version constant", () => {
-    assert.equal(SDK_VERSION, "3.0.0");
-    assert.equal(SDK_TAG, "v3.0.0");
+  it("uses the SDK 3.1.0 version constant", () => {
+    assert.equal(SDK_VERSION, "3.1.0");
+    assert.equal(SDK_TAG, "v3.1.0");
   });
 
   it("keeps no v1 SDK API string in the built agent files", () => {
@@ -243,6 +259,25 @@ describe("SDK v3 content", () => {
       );
       assert.ok(snippet.code.includes("Problem"), `${snippet.title} must rename Bug to Problem`);
       assert.ok(snippet.meta.includes(SDK_TAG), `${snippet.title} is missing ${SDK_TAG}`);
+    }
+  });
+
+  it("documents the 3.1.0 Flutter and React Native wrappers", () => {
+    assert.ok(REACT_NATIVE_INSTALL_CMD.includes(`feedback-duck-react-native-${SDK_VERSION}.tgz`));
+    assert.ok(REACT_NATIVE_INSTALL_CMD.includes(SDK_TAG));
+    assert.ok(FLUTTER_INSTALL_SNIPPET.includes("path: flutter"));
+    assert.ok(FLUTTER_INSTALL_SNIPPET.includes(`ref: ${SDK_TAG}`));
+    assert.ok(!REACT_NATIVE_INSTALL_CMD.includes("npmjs"));
+    for (const [name, text] of Object.entries({ DOCS_MD, SKILL_MD, HOME_MD })) {
+      assert.ok(text.includes("Flutter"), `${name} names Flutter`);
+      assert.ok(text.includes("React Native"), `${name} names React Native`);
+    }
+    for (const text of [DOCS_MD, SKILL_MD]) {
+      assert.ok(text.includes("attachOverlay"), "states the attachOverlay API");
+      assert.ok(text.includes("Use one host path only."), "states the one host path rule");
+    }
+    for (const marker of ["pubspec.yaml", "package.json", "app.json"]) {
+      assert.ok(SKILL_MD.includes(marker), `SKILL_MD detects ${marker}`);
     }
   });
 

@@ -12,6 +12,6 @@ export const REPO_LINKS = {
 export const CONTRACT_SCHEMA_PATH = "/contract/feedback.v2.schema.json";
 
 /** The one SDK release the site documents. Update here and nowhere else. */
-export const SDK_VERSION = "3.0.0";
+export const SDK_VERSION = "3.1.0";
 export const SDK_TAG = `v${SDK_VERSION}`;
 export const SDK_API_DOCS_URL = `${REPO_LINKS.sdk}/blob/${SDK_TAG}/docs/API.md`;

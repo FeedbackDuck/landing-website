@@ -15,10 +15,18 @@ import {
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
+  FLUTTER_CONFIG_SNIPPET,
+  FLUTTER_INSTALL_SNIPPET,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   MULTIPART_PARTS,
+  OVERLAY_HOST_PATH_NOTE,
+  OVERLAY_SNIPPETS,
+  OVERLAY_SUMMARY,
   R2_LIFECYCLE_CMD,
+  REACT_NATIVE_CONFIG_SNIPPET,
+  REACT_NATIVE_INSTALL_CMD,
+  REACT_NATIVE_PLUGIN_SNIPPET,
   SDK_CONFIG_FIELDS,
   VOICE_CONFIG_SNIPPETS,
   VOICE_INPUT_ITEMS,
@@ -27,9 +35,14 @@ import {
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
+  WRAPPER_REQUIREMENTS,
+  WRAPPER_SNIPPETS,
 } from "./docs-content.ts";
 import {
   PRIVACY_TILES,
+  SDK_PLATFORM_SUMMARY,
+  SDK_PLATFORMS,
+  SDK_RELEASE_NOTE,
   SDK_SNIPPETS,
   SELF_HOST_CHECKLIST,
   WORKFLOW_STEPS,
@@ -40,7 +53,8 @@ import { routePath } from "./site-map.ts";
 export const SKILL_NAME = "feedback-duck";
 
 export const SKILL_DESCRIPTION =
-  "Add Feedback Duck in-app feedback to an iOS (SwiftUI) or Android (Jetpack Compose) app. " +
+  "Add Feedback Duck in-app feedback to an iOS (SwiftUI), Android (Jetpack Compose), Flutter, " +
+  "or React Native / Expo app. " +
   "Each user report becomes a GitHub issue through a self-hosted Cloudflare Worker. " +
   "Use this skill when the user asks to add in-app feedback, bug reports, a feedback button, " +
   "shake to report, or Feedback Duck to a mobile app, or to self-host the Feedback Duck Worker.";
@@ -145,6 +159,23 @@ const VOICE_STRING_KEYS_TABLE = table(
   VOICE_STRING_KEYS.map((row) => [`\`${row.key}\``, row.english]),
 );
 
+const WRAPPER_REQUIREMENTS_TABLE = table(
+  ["Wrapper", "Requirements"],
+  WRAPPER_REQUIREMENTS.map((row) => [row.platform, row.requirement]),
+);
+
+const WRAPPER_SNIPPETS_MD = WRAPPER_SNIPPETS.map(
+  (snippet) => `#### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.lang)}`,
+).join("\n\n");
+
+const OVERLAY_SNIPPETS_MD = OVERLAY_SNIPPETS.map(
+  (snippet) =>
+    `#### ${snippet.title} (${snippet.meta})\n\n${fence(
+      snippet.code,
+      snippet.title.startsWith("iOS") ? "swift" : "kotlin",
+    )}`,
+).join("\n\n");
+
 const AGENT_SETUP_MD = `## Install with your AI agent
 
 Claude Code, OpenAI Codex, Cursor, and Google Antigravity can read the skill.
@@ -161,7 +192,7 @@ The agent reads [SKILL.md](${AGENT_URLS.skill}). It shows you a plan and waits f
 
 export const DOCS_MD = `# Feedback Duck documentation
 
-> Self-host the Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the native iOS and Android SDKs, and read API contract v2.
+> Self-host the Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the iOS, Android, Flutter, and React Native SDKs, and read API contract v2.
 
 Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories.
 
@@ -215,9 +246,9 @@ ${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
 
 Save \`.github-app.pkcs8.pem\` in your password manager, then delete it. Verify your route with \`scripts/smoke.sh\`.
 
-## 4. Install and configure native SDKs
+## 4. Install and configure the SDKs
 
-[FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports iOS 17 or later (Swift 6) and Android minSdk 26 or later (Jetpack Compose). You must pass your own HTTPS Worker URL.
+[FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports ${SDK_PLATFORMS}. The Flutter and React Native / Expo wrappers open the same native UI. You must pass your own HTTPS Worker URL.
 
 ### Android · Git submodule install
 
@@ -238,6 +269,22 @@ ${fence(iosSnippet?.code ?? "", "swift")}
 ${fence(androidSnippet?.code ?? "", "kotlin")}
 
 **Android host note:** Call \`enableEdgeToEdge()\` in your host Activity so the floating bubble tracks keyboard insets reliably. Open feedback manually from any screen with \`FeedbackDuck.present()\` on iOS or \`FeedbackDuck.present(context)\` on Android.
+
+### Flutter and React Native / Expo
+
+SDK 3.1.0 adds two wrappers. Both open the native form, bubble, screenshot editor, and voice recorder. Install from Git or from the GitHub release tarball. There is no pub.dev package and no npm registry package.
+
+${WRAPPER_REQUIREMENTS_TABLE}
+
+${WRAPPER_SNIPPETS_MD}
+
+### Host-less overlay for UIKit and Android Views
+
+${OVERLAY_SUMMARY}
+
+${OVERLAY_SNIPPETS_MD}
+
+${OVERLAY_HOST_PATH_NOTE}
 
 ### FeedbackDuckConfig options
 
@@ -276,9 +323,9 @@ ${STATUS_TABLE}
 
 export const HOME_MD = `# Feedback Duck
 
-> In-app bug reports, delivered as GitHub issues. Open-source iOS and Android SDKs plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues. MIT license.
+> In-app bug reports, delivered as GitHub issues. Open-source iOS, Android, Flutter, and React Native SDKs plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues. MIT license.
 
-Self-host one stateless Cloudflare Worker, embed the native iOS or Android SDK, and triage user reports in the repositories you already own.
+Self-host one stateless Cloudflare Worker, embed the iOS, Android, Flutter, or React Native SDK, and triage user reports in the repositories you already own.
 
 - Docs: ${AGENT_URLS.docs} (Markdown: ${AGENT_URLS.docsMarkdown})
 - Agent skill: ${AGENT_URLS.skill}
@@ -294,11 +341,19 @@ Three components and no centrally hosted service.
 
 ${WORKFLOW_STEPS.map((step) => `### ${step.tag}: ${step.title}\n\n${step.body}\n\n\`${step.command}\``).join("\n\n")}
 
-## Native SDKs for iOS and Android
+## SDKs for iOS, Android, Flutter, and React Native
 
-Apple frameworks on iOS, plus AndroidX and Jetpack Compose on Android. Your own HTTPS Worker endpoint is required.
+${SDK_PLATFORM_SUMMARY} Your own HTTPS Worker endpoint is required.
 
 ${SDK_SNIPPETS.map((snippet) => `### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.lang)}`).join("\n\n")}
+
+### Flutter and React Native / Expo
+
+${SDK_RELEASE_NOTE}
+
+${WRAPPER_REQUIREMENTS_TABLE}
+
+${WRAPPER_SNIPPETS_MD}
 
 ## Privacy stance
 
@@ -332,7 +387,7 @@ Feedback Duck has three parts:
 
 1. The Worker (${REPO_LINKS.worker}). It runs in the user's own Cloudflare account.
 2. A GitHub App. The Worker uses it to create issues.
-3. The native SDK (${REPO_LINKS.sdk}) for iOS (SwiftUI) or Android (Jetpack Compose).
+3. The SDK (${REPO_LINKS.sdk}) for iOS (SwiftUI), Android (Jetpack Compose), Flutter, and React Native / Expo.
 
 ## Before you start
 
@@ -348,12 +403,14 @@ Feedback Duck has three parts:
 - **iOS, XcodeGen:** \`project.yml\` next to a generated \`.xcodeproj\`. Edit \`project.yml\`, never the generated project.
 - **iOS, Xcode project:** \`.xcodeproj\` without \`project.yml\`.
 - **Android:** \`settings.gradle.kts\` and \`app/build.gradle.kts\` (Gradle Kotlin DSL). For Groovy DSL, convert the snippets to Groovy.
-- **Both:** handle each app as a separate part. Each app gets its own \`appId\`.
-- **Other platforms** (React Native, Flutter, web): STOP and tell the user that the SDK supports only native iOS and Android now. The Worker accepts any client that follows the contract.
+- **Flutter:** \`pubspec.yaml\` with a \`flutter:\` dependency, plus a \`lib/\` folder. The wrapper goes in \`pubspec.yaml\`, not in the iOS or Android project.
+- **React Native / Expo:** \`package.json\` with \`expo\` or \`react-native\`. An \`app.json\` or \`app.config.ts\` with an \`expo\` block means Expo. Install the config plugin there.
+- **Both or several apps:** handle each app as a separate part. Each app gets its own \`appId\`.
+- **Other platforms** (web, native desktop): STOP and tell the user that the SDK supports iOS, Android, Flutter, and React Native / Expo now. The Worker accepts any client that follows the contract.
 
 ### Existing integration
 
-Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feedbackDuck()\`, \`FeedbackDuckHost\`, \`com.eslamx.feedbackduck\`, and \`feedback-duck-sdk\`.
+Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feedbackDuck()\`, \`FeedbackDuckHost\`, \`com.eslamx.feedbackduck\`, \`feedback-duck-sdk\`, \`package:feedback_duck\`, \`feedback_duck:\`, and \`@feedback-duck/react-native\`.
 
 - Add only the missing parts.
 - Never replace or reconfigure a working setup.
@@ -363,7 +420,7 @@ Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feed
 
 Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send the base Worker URL (https://<your-domain>) and the appId for this app."
 
-- **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Then skip Part A. Go to Part B or Part C.
+- **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Then skip Part A and go to the part for this platform: B (iOS), C (Android), D (Flutter), or E (React Native / Expo).
 - **No:** do Part A first.
 
 ## Rules
@@ -375,6 +432,8 @@ Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send
 - **The endpoint is required.** Pass the base Worker URL (\`https://<your-domain>\`), not a full path. The SDK posts to \`<endpoint>/v2/feedback\`. It must be an \`https\` URL with a host, no user info, and no whitespace. A bad endpoint disables the SDK and logs one error.
 - **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email, screenshot, and voice on the device and shows the public warning.
 - **Ask before each human step.** When a step says "STOP and ask the user", stop, tell the user exactly what to do, and wait for "done".
+- **Use one host path.** Add the SwiftUI modifier \`.feedbackDuck()\`, the Compose \`FeedbackDuckHost\`, or \`attachOverlay\`, never both. Two paths draw two bubbles. The Flutter and React Native wrappers call \`attachOverlay\` themselves, so do not add the root modifier in those apps.
+- **Install the wrappers from the SDK repository.** Flutter uses a Git dependency with \`path: flutter\`. React Native / Expo uses the GitHub release tarball. There is no pub.dev package and no npm registry package.
 
 ## Part A: Self-host the Worker
 
@@ -512,17 +571,67 @@ Call \`enableEdgeToEdge()\` in the host Activity \`onCreate\` before \`setConten
 
 Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`.
 
+## Part D: Flutter wrapper
+
+Requirements: Flutter 3.44 or later, Dart 3.8 or later, iOS deployment target 17.0, and Android minSdk 26.
+
+### D1. Add the Git dependency
+
+Add the plugin to \`pubspec.yaml\` with the latest tag from the Rules section, then run \`flutter pub get\`:
+
+${fence(FLUTTER_INSTALL_SNIPPET, "yaml")}
+
+Set the iOS deployment target to \`17.0\` in \`ios/Runner.xcodeproj\`. Set \`minSdk = 26\` in \`android/app/build.gradle.kts\`.
+
+### D2. Configure and attach
+
+Call \`FeedbackDuck.configure\` once at app start. It attaches the bubble and the shake overlay. Do not add \`.feedbackDuck()\` or \`FeedbackDuckHost\`:
+
+${fence(FLUTTER_CONFIG_SNIPPET, "dart")}
+
+Open the form from any button with \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`optional\` on a private repo, add \`NSMicrophoneUsageDescription\`, \`NSSpeechRecognitionUsageDescription\`, and \`RECORD_AUDIO\` as Part B and Part C describe.
+
+## Part E: React Native / Expo wrapper
+
+Requirements: Expo SDK 58 or later, React Native 0.88 or later, Node 22.13 or later, iOS 17 or later, Android minSdk 26 or later, and a development build. Expo Go does not work.
+
+### E1. Install the tarball and the config plugin
+
+${fence(REACT_NATIVE_INSTALL_CMD, "bash")}
+
+Add the config plugin to \`app.json\`:
+
+${fence(REACT_NATIVE_PLUGIN_SNIPPET, "json")}
+
+Run \`npx expo prebuild --clean\`, then build a development client. A bare React Native app needs Expo Modules first: run \`npx install-expo-modules@latest\`, then install the tarball and run \`cd ios && pod install\`. Set the iOS deployment target to 17.0 and \`minSdkVersion\` to 26.
+
+### E2. Configure and attach
+
+Call \`FeedbackDuck.configure\` at app launch. It attaches the overlay. Do not add \`.feedbackDuck()\` or \`FeedbackDuckHost\`:
+
+${fence(REACT_NATIVE_CONFIG_SNIPPET, "tsx")}
+
+Read live state with \`useFeedbackDuckState()\`. Set \`"voice": true\` in the plugin options only when the app turns on voice notes.
+
 ### SDK options
 
 The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. Read every string key in ${SDK_API_DOCS_URL}.
 
 ${CONFIG_TABLE}
 
+### Host-less overlay
+
+${OVERLAY_SUMMARY}
+
+${OVERLAY_SNIPPETS_MD}
+
+${OVERLAY_HOST_PATH_NOTE}
+
 ## Verify
 
 1. Build the app. Use the project's own build or verify script if it has one.
 2. Run the Worker smoke test (step A8) against the endpoint.
-3. Run a debug build. Call \`FeedbackDuck.present()\` (iOS) or \`FeedbackDuck.present(context)\` (Android), or tap the floating bubble. Send a test report.
+3. Run a debug build. Call \`FeedbackDuck.present()\` on iOS, Flutter, and React Native, \`FeedbackDuck.present(context)\` on Android, or tap the floating bubble. Send a test report.
 4. Confirm that the GitHub issue appears. Use \`gh issue list --repo <owner>/<repo> --limit 3\`, or ask the user to check.
 
 ## Store compliance (human)
@@ -546,7 +655,7 @@ End with this summary. Fill every line.
 
 ${fence(
   `Feedback Duck: <done | blocked>
-Platform: <iOS | Android | both>
+Platform: <iOS | Android | Flutter | React Native | Expo | several>
 Endpoint: https://<your-domain>
 appId: <app-id>
 Target repository: <owner>/<repo>
@@ -561,9 +670,9 @@ Next step: <one action>`,
 
 export const LLMS_TXT = `# Feedback Duck
 
-> Open-source iOS and Android SDKs plus a stateless, self-hosted Cloudflare Worker. Each in-app user report becomes a GitHub issue. MIT license.
+> Open-source iOS, Android, Flutter, and React Native SDKs plus a stateless, self-hosted Cloudflare Worker. Each in-app user report becomes a GitHub issue. MIT license.
 
-Feedback Duck has no central service. The user deploys the Worker to their own Cloudflare account and creates their own GitHub App. The SDKs support iOS 17+ (Swift 6, SwiftUI) and Android minSdk 26+ (Jetpack Compose). Coding agents can follow the agent skill to add Feedback Duck to an app.
+Feedback Duck has no central service. The user deploys the Worker to their own Cloudflare account and creates their own GitHub App. The SDKs support ${SDK_PLATFORMS}. Coding agents can follow the agent skill to add Feedback Duck to an app.
 
 ## Docs
 
@@ -572,7 +681,7 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 
 ## Agent setup
 
-- [SKILL.md](${AGENT_URLS.skill}): Step-by-step agent skill that adds Feedback Duck to an iOS or Android app.
+- [SKILL.md](${AGENT_URLS.skill}): Step-by-step agent skill that adds Feedback Duck to an iOS, Android, Flutter, or React Native app.
 - [Agent skills index](${AGENT_URLS.agentSkillsIndex}): Discovery index for \`npx skills add ${SITE_ORIGIN.replace("https://", "")}\`.
 
 ## Contract
@@ -582,7 +691,7 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 ## Source repos
 
 - [FeedbackDuck/worker](${REPO_LINKS.worker}): Cloudflare Worker that validates reports and creates GitHub issues.
-- [FeedbackDuck/sdk](${REPO_LINKS.sdk}): Native iOS and Android SDKs and the shared contract.
+- [FeedbackDuck/sdk](${REPO_LINKS.sdk}): iOS, Android, Flutter, and React Native SDKs and the shared contract.
 
 ## Optional
 

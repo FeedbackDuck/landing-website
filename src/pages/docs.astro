@@ -6,10 +6,15 @@ import {
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
+  FLUTTER_SNIPPETS,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   MULTIPART_PARTS,
+  OVERLAY_HOST_PATH_NOTE,
+  OVERLAY_SNIPPETS,
+  OVERLAY_SUMMARY,
   R2_LIFECYCLE_CMD,
+  REACT_NATIVE_SNIPPETS,
   SDK_CONFIG_FIELDS,
   VOICE_CONFIG_SNIPPETS,
   VOICE_INPUT_ITEMS,
@@ -18,6 +23,7 @@ import {
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
+  WRAPPER_REQUIREMENTS,
 } from "../application/docs-content";
 import { SDK_SNIPPETS } from "../application/home-content";
 import { SDK_MIGRATION_ROWS } from "../application/migration-content";
@@ -33,7 +39,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 
 <BaseLayout
   title="Documentation"
-  description="Self-host Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install native SDKs, and read API contract v2."
+  description="Self-host Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the iOS, Android, Flutter, and React Native SDKs, and read API contract v2."
   activeRoute="docs"
   markdownPath="/docs.md"
 >
@@ -63,7 +69,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
           3. apps.json
         </a>
         <a href="#sdks" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          4. iOS & Android SDKs
+          4. SDK installs
         </a>
         <a href="#contract" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
           5. Contract v2
@@ -232,10 +238,10 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       <div>
         <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 04</span>
         <h2 id="sdks-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
-          Install and configure native SDKs
+          Install and configure the SDKs
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
-          <a href={SITE_CONFIG.repos.sdk} class="underline">FeedbackDuck/sdk</a> supports iOS 17 or later (Swift 6) and Android minSdk 26 or later (Jetpack Compose). You must pass your own HTTPS Worker URL.
+          <a href={SITE_CONFIG.repos.sdk} class="underline">FeedbackDuck/sdk</a> supports iOS 17 or later (Swift 6), Android minSdk 26 or later (Jetpack Compose), Flutter, and React Native / Expo. The Flutter and React Native wrappers open the same native UI. You must pass your own HTTPS Worker URL.
         </p>
       </div>
 
@@ -276,6 +282,93 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       <div class="rounded-[4px] border border-fd-border bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
         <strong class="text-fd-ink">Android host note:</strong> Call <code class="text-[14px]">enableEdgeToEdge()</code> in your host Activity so the floating bubble tracks keyboard insets reliably. Trigger feedback manually from any screen with{" "}
         <code class="text-[14px]">FeedbackDuck.present()</code> on iOS or <code class="text-[14px]">FeedbackDuck.present(context)</code> on Android.
+      </div>
+
+      <div class="space-y-4" id="wrappers">
+        <div class="space-y-2">
+          <h3 class="m-0 text-[22px] font-bold text-fd-ink">Flutter and React Native / Expo</h3>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+            SDK 3.1.0 adds two wrappers. Both open the native form, bubble, screenshot editor, and voice recorder. They add no second copy of the UI. Install from Git or from the GitHub release tarball. There is no pub.dev package and no npm registry package.
+          </p>
+        </div>
+
+        <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-2">
+          {
+            WRAPPER_REQUIREMENTS.map((row) => (
+              <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+                <strong class="block text-fd-ink">{row.platform}</strong>
+                <span class="mt-1 block">{row.requirement}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="space-y-3" id="flutter">
+          <h4 class="m-0 text-[19px] font-bold text-fd-ink">Flutter</h4>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+            Add the Git dependency to <code class="text-[14px]">pubspec.yaml</code>, then run <code class="text-[14px]">flutter pub get</code>. <code class="text-[14px]">FeedbackDuck.configure</code> attaches the bubble and the shake overlay. Call <code class="text-[14px]">FeedbackDuck.present()</code> from any button.
+          </p>
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {
+              FLUTTER_SNIPPETS.map((snippet) => (
+                <div class="fd-code-card">
+                  <div class="fd-code-head">
+                    <span>{snippet.title}</span>
+                    <span class="fd-code-meta">{snippet.meta}</span>
+                  </div>
+                  <div class="fd-shiki">
+                    <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="space-y-3" id="react-native">
+          <h4 class="m-0 text-[19px] font-bold text-fd-ink">React Native / Expo</h4>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+            Install the release tarball, add the config plugin to <code class="text-[14px]">app.json</code>, then run <code class="text-[14px]">npx expo prebuild --clean</code> and build a development client. Expo Go does not work. The plugin sets the iOS deployment target and the Android minSdk. Set <code class="text-[14px]">"voice": true</code> only when you turn on voice notes.
+          </p>
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {
+              REACT_NATIVE_SNIPPETS.map((snippet) => (
+                <div class="fd-code-card">
+                  <div class="fd-code-head">
+                    <span>{snippet.title}</span>
+                    <span class="fd-code-meta">{snippet.meta}</span>
+                  </div>
+                  <div class="fd-shiki">
+                    <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4" id="overlay">
+        <div class="space-y-2">
+          <h3 class="m-0 text-[22px] font-bold text-fd-ink">Host-less overlay for UIKit and Android Views</h3>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{OVERLAY_SUMMARY}</p>
+        </div>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {
+            OVERLAY_SNIPPETS.map((snippet) => (
+              <div class="fd-code-card">
+                <div class="fd-code-head">
+                  <span>{snippet.title}</span>
+                  <span class="fd-code-meta">{snippet.meta}</span>
+                </div>
+                <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
+              </div>
+            ))
+          }
+        </div>
+        <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
+          <p class="m-0">{OVERLAY_HOST_PATH_NOTE}</p>
+        </div>
       </div>
 
       <div>
@@ -393,6 +486,9 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         <h3 class="m-0 text-[22px] font-bold text-fd-ink">Migrating from v2 to v3</h3>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
           v3.0.0 is a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
+        </p>
+        <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+          {SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change.
         </p>
         <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
           <table class="w-full border-collapse text-start text-[15px]">
