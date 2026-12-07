@@ -132,29 +132,6 @@ function onClick(event: MouseEvent): void {
   }
 }
 
-// The GitHub star widget renders inside a cross-origin iframe, so no click event reaches us.
-// A click on the iframe blurs the window while the pointer is over the widget.
-function watchStarWidget(): void {
-  window.addEventListener("blur", () => {
-    window.setTimeout(() => {
-      const active = document.activeElement;
-      if (!(active instanceof HTMLIFrameElement)) {
-        return;
-      }
-      const holder = active.closest("[data-gh-star]");
-      if (holder?.matches(":hover")) {
-        trackElement(holder);
-      }
-    }, 0);
-  });
-  window.addEventListener("focus", () => {
-    const active = document.activeElement;
-    if (active instanceof HTMLIFrameElement && active.closest("[data-gh-star]")) {
-      active.blur();
-    }
-  });
-}
-
 function watchSections(): void {
   if (document.body.dataset.page !== "home" || !("IntersectionObserver" in window)) {
     return;
@@ -207,7 +184,6 @@ export function initAnalytics(): void {
   started = true;
   loadAttribution();
   document.addEventListener("click", onClick, true);
-  watchStarWidget();
   watchSections();
   reportLegacyRedirect();
   reportNotFound();

@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { large = false, class: className = "" } = Astro.props;
-// The widget is a cross-origin iframe. analytics-client.ts reads the holder attributes on click.
+// The widget replaces the anchor with its own markup. The holder keeps the attributes, so a click on the widget still bubbles to a data-track element.
 const track = githubAttrs(SITE_CONFIG.repos.sdk, "header_star");
 ---
 
