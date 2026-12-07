@@ -22,7 +22,7 @@ The site serves these files for coding agents (Claude Code, Codex, Cursor):
 
 | Path | Content |
 | :--- | :--- |
-| `/SKILL.md` | Agent skill that adds Feedback Duck to an iOS or Android app. |
+| `/SKILL.md` | Agent skill that adds Feedback Duck to an iOS, Android, Flutter, or React Native app. |
 | `/llms.txt` | Index of the agent files (llms.txt format). |
 | `/llms-full.txt` | Docs and `SKILL.md` in one file. |
 | `/index.md`, `/docs.md` | Markdown versions of the home and docs pages. |

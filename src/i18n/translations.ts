@@ -8,7 +8,8 @@ export const TRANSLATIONS = {
     navContract: "Schema v2",
     navGithub: "GitHub",
     themeToggle: "Switch light or dark theme",
-    footerTagline: "Open-source in-app feedback for iOS and Android, routed to GitHub issues.",
+    footerTagline:
+      "Open-source in-app feedback for iOS, Android, Flutter, and React Native, routed to GitHub issues.",
     footerLicense: "MIT License",
     privacyUmamiClause:
       "This site uses self-hosted Umami analytics at u.eslamx7.com without cookies.",

@@ -51,7 +51,7 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     summary: "Attached images expire after 180 days.",
     details: [
       "When fields.screenshot is not off, the SDK captures the screen only at the moment the user opens feedback, keeps it in memory until preview, and lets users paint black redaction boxes.",
-      "On iOS and Android, the encoder strips JPEG APP1 to APP15 and COM metadata (including EXIF and GPS tags) and limits size to 460800 bytes and 2048 pixels per side.",
+      "On every platform, the native encoder strips JPEG APP1 to APP15 and COM metadata (including EXIF and GPS tags) and limits size to 460800 bytes and 2048 pixels per side.",
       "For private repositories, the Worker stores the JPEG under shots/<32-hex>.jpg in Cloudflare R2, serves GET/HEAD with nosniff, noindex, and sandbox CSP headers, and relies on a 180-day R2 lifecycle rule to delete expired images.",
     ],
   },
