@@ -1,4 +1,6 @@
 ---
+import { trackAttrs } from "../infrastructure/analytics";
+
 interface ChecklistItem {
   readonly step: string;
   readonly title: string;
@@ -13,7 +15,12 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<section class="border-b border-fd-hairline py-[68px]" id="checklist" aria-labelledby="checklist-heading">
+<section
+  class="border-b border-fd-hairline py-[68px]"
+  id="checklist"
+  data-section-view="checklist"
+  aria-labelledby="checklist-heading"
+>
   <div class="fd-container">
     <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -24,7 +31,11 @@ const { items } = Astro.props;
           You own the Worker repository, the GitHub App, and every stored issue.
         </p>
       </div>
-      <a href="/docs#self-host" class="fd-btn-outline text-[15px]">Full setup docs</a>
+      <a
+        href="/docs#self-host"
+        {...trackAttrs("docs_cta_click", { section: "checklist", target: "self-host" })}
+        class="fd-btn-outline text-[15px]">Full setup docs</a
+      >
     </div>
 
     <ol class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">

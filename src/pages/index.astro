@@ -17,7 +17,16 @@ import HeroFlow from "../components/HeroFlow.astro";
 import LucideIcon from "../components/LucideIcon.astro";
 import PrivacyFlow from "../components/PrivacyFlow.astro";
 import WorkflowSteps from "../components/WorkflowSteps.astro";
+import { platformFromPath, sdkPlatformAttrs, slugify, trackAttrs } from "../infrastructure/analytics";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+// One click, one event. A feature link to a platform page is an SDK platform click that also
+// carries the feature and group. Every other feature link is a feature_docs_click.
+const featureAttrs = (feature: { title: string; href: string }, group: string) => {
+  const data = { feature: slugify(feature.title), group };
+  const platform = platformFromPath(feature.href);
+  return platform ? sdkPlatformAttrs(platform, "features", data) : trackAttrs("feature_docs_click", data);
+};
 ---
 
 <BaseLayout
@@ -43,7 +52,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             {
               PLATFORM_LINKS.map((platform) => (
                 <li>
-                  <a href={platform.href} class="fd-platform" aria-label={platform.label}>
+                  <a href={platform.href} {...sdkPlatformAttrs(platform.id, "hero")} class="fd-platform" aria-label={platform.label}>
                     <BrandLogo name={platform.brand} class="h-7 w-7" />
                     <span>{platform.name}</span>
                   </a>
@@ -59,7 +68,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </section>
 
-  <section class="border-b border-fd-hairline py-[68px]" id="features" aria-labelledby="features-heading">
+  <section class="border-b border-fd-hairline py-[68px]" id="features" data-section-view="features" aria-labelledby="features-heading">
     <div class="fd-container">
       <h2 id="features-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
         Everything a bug report needs
@@ -88,11 +97,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                       </span>
                       <div class="min-w-0">
                         <h4 class="m-0 mb-1 text-[17px] font-bold leading-snug text-fd-ink sm:text-[18px]">
-                          <a href={feature.href} class="text-inherit no-underline hover:underline sm:pointer-events-none sm:hover:no-underline">{feature.title}</a>
+                          <a href={feature.href} {...featureAttrs(feature, group.id)} class="text-inherit no-underline hover:underline sm:pointer-events-none sm:hover:no-underline">{feature.title}</a>
                         </h4>
                         <p class="m-0 text-[15px] leading-[1.45] text-fd-ink-secondary sm:mb-2 sm:text-[16px]">{feature.body}</p>
                         <a
                           href={feature.href}
+                          {...featureAttrs(feature, group.id)}
                           class="hidden items-center gap-1.5 text-[15px] font-semibold text-fd-ink underline sm:inline-flex decoration-fd-border decoration-2 underline-offset-4 hover:decoration-fd-bill"
                         >
                           {feature.linkLabel}
@@ -109,12 +119,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
 
       <div class="mt-9">
-        <a href={HOME_DOCS.overview} class="fd-btn-outline text-[15px]">Read the docs</a>
+        <a
+          href={HOME_DOCS.overview}
+          {...trackAttrs("docs_cta_click", { section: "features", target: "overview" })}
+          class="fd-btn-outline text-[15px]">Read the docs</a
+        >
       </div>
     </div>
   </section>
 
-  <section class="border-b border-fd-hairline py-[68px]" id="flow" aria-labelledby="flow-heading">
+  <section class="border-b border-fd-hairline py-[68px]" id="flow" data-section-view="flow" aria-labelledby="flow-heading">
     <div class="fd-container">
       <h2 id="flow-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
         How Feedback Duck works
@@ -129,7 +143,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <span class="mr-1 text-[16px] font-semibold text-fd-ink-secondary">Set up your platform:</span>
         {
           PLATFORM_LINKS.map((platform) => (
-            <a href={platform.href} class="fd-btn-outline text-[15px]" aria-label={platform.label}>
+            <a href={platform.href} {...sdkPlatformAttrs(platform.id, "flow")} class="fd-btn-outline text-[15px]" aria-label={platform.label}>
               <BrandLogo name={platform.brand} class="h-5 w-5" />
               {platform.name}
             </a>
@@ -139,7 +153,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </section>
 
-  <section class="border-b border-fd-hairline py-[68px]" id="voice" aria-labelledby="voice-heading">
+  <section class="border-b border-fd-hairline py-[68px]" id="voice" data-section-view="voice" aria-labelledby="voice-heading">
     <div class="fd-container">
       <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div class="min-w-0">
@@ -169,7 +183,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </p>
 
           <div class="mt-7">
-            <a href={HOME_DOCS.voice} class="fd-btn-outline text-[15px]">Voice input docs</a>
+            <a
+              href={HOME_DOCS.voice}
+              {...trackAttrs("docs_cta_click", { section: "voice", target: "voice-input" })}
+              class="fd-btn-outline text-[15px]">Voice input docs</a
+            >
           </div>
         </div>
 
@@ -192,7 +210,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </section>
 
-  <section class="border-b border-fd-hairline py-[68px]" id="privacy" aria-labelledby="privacy-heading">
+  <section class="border-b border-fd-hairline py-[68px]" id="privacy" data-section-view="privacy" aria-labelledby="privacy-heading">
     <div class="fd-container">
       <div class="mb-9">
         <h2 id="privacy-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
@@ -221,7 +239,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
 
       <div class="mt-9">
-        <a href={HOME_DOCS.privacy} class="fd-btn-outline text-[15px]">Read the privacy page</a>
+        <a
+          href={HOME_DOCS.privacy}
+          {...trackAttrs("docs_cta_click", { section: "privacy", target: "privacy" })}
+          class="fd-btn-outline text-[15px]">Read the privacy page</a
+        >
       </div>
     </div>
   </section>

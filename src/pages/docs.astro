@@ -27,6 +27,7 @@ import DeployBand from "../components/DeployBand.astro";
 import DeployButton from "../components/DeployButton.astro";
 import CodeBlock from "../components/docs/CodeBlock.astro";
 import PlatformMark from "../components/docs/PlatformMark.astro";
+import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -89,6 +90,7 @@ const navLinks = [
             <li>
               <a
                 href={routePath(doc.routeId)}
+                {...sdkPlatformAttrs(doc.id, "docs_chooser")}
                 class="flex h-full flex-col gap-3 rounded-[4px] border border-fd-border bg-fd-surface p-5 text-fd-ink no-underline hover:bg-fd-subtle"
               >
                 <PlatformMark platform={doc.id} size={36} class="text-fd-ink" />
@@ -115,10 +117,10 @@ const navLinks = [
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
+          <a href={routePath("docsMarkdown")} {...trackAttrs("docs_markdown_click", { location: "docs_agent" })} class="fd-btn-outline text-[15px]">
             View as Markdown
           </a>
-          <a href={routePath("skill")} data-track="skill_md_click" class="fd-btn-outline text-[15px]">
+          <a href={routePath("skill")} {...trackAttrs("skill_md_click", { location: "docs_agent" })} class="fd-btn-outline text-[15px]">
             Read SKILL.md
           </a>
         </div>
@@ -153,14 +155,14 @@ const navLinks = [
           Self-host the Cloudflare Worker
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
-          Use Deploy to Cloudflare or clone <a href={SITE_CONFIG.repos.worker} class="underline">FeedbackDuck/worker</a> directly. The Worker uses a{" "}
+          Use Deploy to Cloudflare or clone <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "docs")} class="underline">FeedbackDuck/worker</a> directly. The Worker uses a{" "}
           <code class="text-[15px]">SHOTS</code> R2 bucket and Cloudflare rate limits. Keep <code class="text-[15px]">workers_dev</code> off and attach your own custom domain.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <DeployButton />
-        <a href={SITE_CONFIG.repos.worker} class="fd-btn-outline text-[15px]">
+        <DeployButton location="docs_self_host" />
+        <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "docs")} class="fd-btn-outline text-[15px]">
           Open FeedbackDuck/worker
         </a>
       </div>
@@ -333,7 +335,7 @@ const navLinks = [
         <h3 class="m-0 text-[22px] font-bold text-fd-ink">Customize</h3>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
           The config uses grouped options: <code class="text-[14px]">fields</code>, <code class="text-[14px]">types</code>, <code class="text-[14px]">sounds</code>, <code class="text-[14px]">strings</code>, and <code class="text-[14px]">publicRepo</code>. There are no flat flags. <code class="text-[14px]">title</code>, <code class="text-[14px]">email</code>, and <code class="text-[14px]">screenshot</code> accept <code class="text-[14px]">off</code>, <code class="text-[14px]">optional</code>, or <code class="text-[14px]">required</code>. <code class="text-[14px]">voice</code> accepts <code class="text-[14px]">off</code> (default) or <code class="text-[14px]">optional</code>. The message is required unless a voice note is attached.{" "}
-          <a href={SDK_API_DOCS_URL} class="underline">Read every string key in docs/API.md</a>.
+          <a href={SDK_API_DOCS_URL} {...githubAttrs(SDK_API_DOCS_URL, "docs")} class="underline">Read every string key in docs/API.md</a>.
         </p>
       </div>
 
@@ -357,7 +359,11 @@ const navLinks = [
               PLATFORM_DOCS.map((doc, index) => (
                 <>
                   {index > 0 && ", "}
-                  <a href={`${routePath(doc.routeId)}#voice-input`} class="underline">
+                  <a
+                    href={`${routePath(doc.routeId)}#voice-input`}
+                    {...sdkPlatformAttrs(doc.id, "docs_inline")}
+                    class="underline"
+                  >
                     {doc.name}
                   </a>
                 </>
@@ -407,7 +413,11 @@ const navLinks = [
             PLATFORM_DOCS.map((doc, index) => (
               <>
                 {index > 0 && ", "}
-                <a href={`${routePath(doc.routeId)}#triggers`} class="underline">
+                <a
+                  href={`${routePath(doc.routeId)}#triggers`}
+                  {...sdkPlatformAttrs(doc.id, "docs_inline")}
+                  class="underline"
+                >
                   {doc.name}
                 </a>
               </>
@@ -434,7 +444,7 @@ const navLinks = [
         </div>
         <a
           href={SITE_CONFIG.contractSchemaPath}
-          data-track="contract_click"
+          {...trackAttrs("contract_click", { location: "docs" })}
           class="fd-btn-duck text-[15px]"
         >
           Open feedback.v2.schema.json
@@ -553,10 +563,16 @@ const navLinks = [
   <script is:inline define:vars={{ legacyHashes: LEGACY_DOC_HASHES }}>
     // Old links used #sdks, #android-sdk, #flutter, #react-native, and #wrappers on this page.
     // Those sections now live on one page per platform.
+    // The target gets the old hash as ?from=. The SDK page reports it to Umami, then removes it.
     function redirectLegacyHash() {
       const target = legacyHashes[window.location.hash];
       if (target) {
-        window.location.replace(target);
+        const url = new URL(target, window.location.origin);
+        new URLSearchParams(window.location.search).forEach((value, key) => {
+          url.searchParams.set(key, value);
+        });
+        url.searchParams.set("from", window.location.hash);
+        window.location.replace(url.pathname + url.search);
       }
     }
     redirectLegacyHash();

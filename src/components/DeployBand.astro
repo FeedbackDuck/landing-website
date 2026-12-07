@@ -1,9 +1,10 @@
 ---
+import { trackAttrs } from "../infrastructure/analytics";
 import BrandMark from "./BrandMark.astro";
 import DeployButton from "./DeployButton.astro";
 ---
 
-<section class="py-[56px]" aria-labelledby="deploy-band-heading">
+<section class="py-[56px]" data-section-view="deploy" aria-labelledby="deploy-band-heading">
   <div class="fd-container">
     <div
       class="fd-cta-band flex flex-col items-start justify-between gap-7 rounded-[4px] bg-fd-cta-bg p-7 text-fd-cta-ink md:flex-row md:items-center md:p-11"
@@ -22,8 +23,12 @@ import DeployButton from "./DeployButton.astro";
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <DeployButton />
-        <a href="/docs#self-host" class="fd-btn-outline whitespace-nowrap">
+        <DeployButton location="deploy_band" />
+        <a
+          href="/docs#self-host"
+          {...trackAttrs("docs_cta_click", { section: "deploy", target: "self-host" })}
+          class="fd-btn-outline whitespace-nowrap"
+        >
           Setup guide
         </a>
       </div>

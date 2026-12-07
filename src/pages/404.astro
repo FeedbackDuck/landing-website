@@ -1,6 +1,7 @@
 ---
 import { localizedHref } from "../domain/locale";
 import { t } from "../i18n/ui";
+import { trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
@@ -20,13 +21,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </h1>
         <p class="m-0 mb-7 text-[18px] text-fd-ink-secondary">{t("notFoundBody")}</p>
         <div class="flex flex-wrap justify-center gap-3">
-          <a href={localizedHref("en", "/")} class="fd-btn-duck text-[16px]">
+          <a
+            href={localizedHref("en", "/")}
+            {...trackAttrs("nav_click", { target: "home", location: "not_found" })}
+            class="fd-btn-duck text-[16px]"
+          >
             {t("notFoundCta")}
           </a>
-          <a href={localizedHref("en", "/docs")} class="fd-btn-outline text-[16px]">
+          <a
+            href={localizedHref("en", "/docs")}
+            {...trackAttrs("nav_click", { target: "docs", location: "not_found" })}
+            class="fd-btn-outline text-[16px]"
+          >
             Open docs
           </a>
-          <a href={SITE_CONFIG.contractSchemaPath} class="fd-btn-outline text-[16px]">
+          <a
+            href={SITE_CONFIG.contractSchemaPath}
+            {...trackAttrs("contract_click", { location: "not_found" })}
+            class="fd-btn-outline text-[16px]"
+          >
             Contract v2
           </a>
         </div>

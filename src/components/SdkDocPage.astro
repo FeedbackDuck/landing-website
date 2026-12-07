@@ -14,6 +14,7 @@ import step1 from "../assets/shots/step-1-duck-bubble.png";
 import step2 from "../assets/shots/step-2-markup.png";
 import step3 from "../assets/shots/step-3-preview.png";
 import step4 from "../assets/shots/step-4-issue.png";
+import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CodeBlock from "./docs/CodeBlock.astro";
@@ -67,7 +68,7 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
     <div class="fd-container">
       <nav aria-label="Breadcrumb" class="mb-4 text-[15px] text-fd-ink-secondary">
         <ol class="m-0 flex list-none gap-1.5 p-0">
-          <li><a href={routePath("docs")} class="underline">Docs</a><span aria-hidden="true"> /</span></li>
+          <li><a href={routePath("docs")} {...trackAttrs("nav_click", { target: "docs", location: "breadcrumb" })} class="underline">Docs</a><span aria-hidden="true"> /</span></li>
           <li aria-current="page">{doc.name}</li>
         </ol>
       </nav>
@@ -158,7 +159,11 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
           {id === "voice-input" && (
             <p class="m-0 text-[15.5px] text-fd-ink-secondary">
               Read the shared voice rules and the string keys in{" "}
-              <a href={`${routePath("docs")}#voice-input`} class="underline">
+              <a
+                href={`${routePath("docs")}#voice-input`}
+                {...trackAttrs("docs_cta_click", { section: "voice_input", target: "voice-input" })}
+                class="underline"
+              >
                 voice input on the overview page
               </a>
               .
@@ -241,7 +246,11 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
         {
           SDK_NEXT_STEPS.map((step) => (
             <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
-              <a href={step.href} class="font-bold text-fd-ink underline">
+              <a
+                href={step.href}
+                {...trackAttrs("docs_cta_click", { section: "next_steps", target: step.href.split("#")[1] })}
+                class="font-bold text-fd-ink underline"
+              >
                 {step.label}
               </a>
               <span class="mt-1 block text-[15px] text-fd-ink-secondary">{step.text}</span>
@@ -250,13 +259,21 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
         }
       </ol>
       <p class="m-0 text-[15.5px] text-fd-ink-secondary">
-        All config options are in the <a href={`${routePath("docs")}#config`} class="underline">config table</a>. Every
-        string key is in <a href={SDK_API_DOCS_URL} class="underline">docs/API.md</a>. Other platforms:{" "}
+        All config options are in the <a
+          href={`${routePath("docs")}#config`}
+          {...trackAttrs("docs_cta_click", { section: "next_steps", target: "config" })}
+          class="underline">config table</a
+        >. Every
+        string key is in <a href={SDK_API_DOCS_URL} {...githubAttrs(SDK_API_DOCS_URL, "docs")} class="underline">docs/API.md</a>. Other platforms:{" "}
         {
           others.map((entry, index) => (
             <>
               {index > 0 && ", "}
-              <a href={routePath(entry.routeId)} class="underline">
+              <a
+                href={routePath(entry.routeId)}
+                {...sdkPlatformAttrs(entry.id, "sdk_page_nav")}
+                class="underline"
+              >
                 {entry.name}
               </a>
             </>

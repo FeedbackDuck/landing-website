@@ -1,6 +1,7 @@
 ---
 import { PRIVACY_RULES, SITE_ANALYTICS_DISCLOSURE, TRADEMARK_NOTE } from "../application/privacy-content";
 import DeployBand from "../components/DeployBand.astro";
+import { githubAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
@@ -56,10 +57,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           {SITE_ANALYTICS_DISCLOSURE.map((line) => <li>{line}</li>)}
         </ul>
         <div class="mt-5 flex flex-wrap gap-3">
-          <a href={SITE_CONFIG.contractSchemaPath} class="fd-btn-outline text-[15px]">
+          <a
+            href={SITE_CONFIG.contractSchemaPath}
+            {...trackAttrs("contract_click", { location: "privacy" })}
+            class="fd-btn-outline text-[15px]"
+          >
             Inspect feedback.v2.schema.json
           </a>
-          <a href={SITE_CONFIG.repos.worker} class="fd-btn-outline text-[15px]">
+          <a
+            href={SITE_CONFIG.repos.worker}
+            {...githubAttrs(SITE_CONFIG.repos.worker, "privacy")}
+            class="fd-btn-outline text-[15px]"
+          >
             Audit Worker source
           </a>
         </div>

@@ -8,6 +8,7 @@
 import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { WORKFLOW_STEPS } from "../application/home-content";
+import { trackAttrs } from "../infrastructure/analytics";
 import LucideIcon from "./LucideIcon.astro";
 
 const shotFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/step-*.png", {
@@ -75,6 +76,7 @@ const steps = await Promise.all(
             <button
               type="button"
               class="fd-step-open"
+              {...trackAttrs("screenshot_zoom", { step: String(step.number) })}
               data-lightbox-src={step.fullSrc}
               data-lightbox-alt={step.imageAlt}
               data-lightbox-title={`${step.tag} · ${step.title}`}
