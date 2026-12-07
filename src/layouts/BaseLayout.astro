@@ -99,7 +99,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="canonical" href={canonicalUrl} />
+    {!isNotFound && <link rel="canonical" href={canonicalUrl} />}
     {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
     <link rel="describedby" type="text/plain" href="/llms.txt" />
     <meta property="og:type" content={pageOgType} />
@@ -107,7 +107,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
     <meta property="og:locale" content={OG_LOCALES[locale]} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={metaDescription} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!isNotFound && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -271,8 +271,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
               href="https://eslamx.com"
               class="font-semibold text-fd-ink no-underline hover:underline"
               >Eslam Hamouda</a
-            > ·
-            <a href={LICENSE_URL} class="text-fd-ink-muted underline hover:text-fd-ink"
+            ><span aria-hidden="true">{" · "}</span><a href={LICENSE_URL} class="text-fd-ink-muted underline hover:text-fd-ink"
               >{t("footerLicense", locale)}</a
             >
           </p>

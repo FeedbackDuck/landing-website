@@ -49,18 +49,15 @@ describe("platform docs data", () => {
     );
   });
 
-  it("gives each page a unique title and a 140 to 160 character description", () => {
-    const titles = new Set<string>();
+  it("gives each md twin a unique 140 to 160 character description", () => {
     const descriptions = new Set<string>();
     for (const doc of PLATFORM_DOCS) {
-      titles.add(doc.pageTitle);
       descriptions.add(doc.description);
       assert.ok(
         doc.description.length >= 140 && doc.description.length <= 160,
         `${doc.id} description has ${doc.description.length} characters`,
       );
     }
-    assert.equal(titles.size, PLATFORM_DOCS.length);
     assert.equal(descriptions.size, PLATFORM_DOCS.length);
     assert.ok(DOCS_DESCRIPTION.length >= 140 && DOCS_DESCRIPTION.length <= 160);
     assert.ok(!descriptions.has(DOCS_DESCRIPTION));

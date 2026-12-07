@@ -103,7 +103,6 @@ export const SDK_PLATFORM_SUMMARY =
   "Apple frameworks on iOS and AndroidX with Jetpack Compose on Android. The Flutter and React Native / Expo wrappers open the same native UI.";
 
 /** One line for the newest SDK release, next to the 3.0.0 voice note. */
-export const SDK_RELEASE_NOTE = `SDK ${SDK_TAG} adds Flutter and React Native / Expo wrappers, plus attachOverlay for UIKit and Android Views hosts.`;
 
 /** Hero shots: real iOS Simulator and GitHub issue captures in src/assets/shots. */
 export const HERO_SHOTS = {

@@ -1,4 +1,4 @@
-// Build the 1200x630 social images in public/og/. Run with: pnpm og
+// Build the 1200x630 social images in public/og/. Run with: pnpm run og
 // Source of the mark: products/feedback-duck/.factory/brand/feedback-duck.svg (inlined below).
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -107,11 +107,13 @@ export function buildSvg(page) {
 </svg>`;
 }
 
-await mkdir(OUT_DIR, { recursive: true });
-for (const page of PAGES) {
-  const png = await sharp(Buffer.from(buildSvg(page)))
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await writeFile(join(OUT_DIR, `${page.file}.png`), png);
-  process.stdout.write(`public/og/${page.file}.png ${png.length} bytes\n`);
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await mkdir(OUT_DIR, { recursive: true });
+  for (const page of PAGES) {
+    const png = await sharp(Buffer.from(buildSvg(page)))
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    await writeFile(join(OUT_DIR, `${page.file}.png`), png);
+    process.stdout.write(`public/og/${page.file}.png ${png.length} bytes\n`);
+  }
 }

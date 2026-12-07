@@ -458,7 +458,7 @@ export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
 // and the Markdown twins (agent-content.ts). Every snippet is checked against the SDK repo.
 // ---------------------------------------------------------------------------
 
-/** Meta description of the /docs overview page. Keep it 140 to 160 characters. */
+/** Summary line of the /docs.md twin. HTML meta tags come from seo-content.ts. */
 export const DOCS_DESCRIPTION =
   "Pick an SDK guide for iOS, Android, Flutter, or React Native. Then self-host the Worker, create the GitHub App, set apps.json, and read the API contract.";
 
@@ -498,9 +498,7 @@ export interface PlatformDoc {
   readonly name: string;
   readonly routeId: SiteRouteId;
   readonly markdownRouteId: SiteRouteId;
-  /** Page title for the browser tab and search results. */
-  readonly pageTitle: string;
-  /** Meta description, 140 to 160 characters. */
+  /** Summary line of the .md twin. HTML meta tags come from seo-content.ts. */
   readonly description: string;
   /** One line for the platform chooser on /docs. */
   readonly tagline: string;
@@ -872,7 +870,6 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     name: "iOS (Swift)",
     routeId: "docsIos",
     markdownRouteId: "docsIosMarkdown",
-    pageTitle: "iOS SDK (Swift) docs",
     description:
       "Add the Feedback Duck in-app feedback SDK to a Swift or SwiftUI app. Install the package, set it up, and send each report as a GitHub issue.",
     tagline: "Swift 6 package for SwiftUI and UIKit. iOS 17 or later.",
@@ -1002,7 +999,6 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     name: "Android (Jetpack Compose)",
     routeId: "docsAndroid",
     markdownRouteId: "docsAndroidMarkdown",
-    pageTitle: "Android SDK (Kotlin) docs",
     description:
       "Add the Feedback Duck in-app feedback SDK to a Kotlin and Jetpack Compose app. Set up Gradle and voice, and send each report as a GitHub issue.",
     tagline: "Kotlin and Jetpack Compose, with a Views overlay. minSdk 26.",
@@ -1156,7 +1152,6 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     name: "Flutter",
     routeId: "docsFlutter",
     markdownRouteId: "docsFlutterMarkdown",
-    pageTitle: "Flutter SDK docs",
     description:
       "Add the Feedback Duck in-app feedback SDK to a Flutter app. Install the Git plugin, set up iOS and Android, and send each report as a GitHub issue.",
     tagline: "Git plugin that opens the native iOS and Android form.",
@@ -1300,7 +1295,6 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     name: "React Native / Expo",
     routeId: "docsReactNative",
     markdownRouteId: "docsReactNativeMarkdown",
-    pageTitle: "React Native SDK docs",
     description:
       "Add the Feedback Duck in-app feedback SDK to a React Native or Expo app. Install the tarball and plugin, and send each report as a GitHub issue.",
     tagline: "Release tarball and Expo config plugin. Needs a dev build.",

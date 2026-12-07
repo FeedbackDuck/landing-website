@@ -65,11 +65,12 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
 >
   <section class="border-b border-fd-hairline py-12 md:py-14">
     <div class="fd-container">
-      <p class="m-0 mb-4 text-[15px] text-fd-ink-secondary">
-        <a href={routePath("docs")} class="underline">Docs</a>
-        <span aria-hidden="true"> / </span>
-        <span>{doc.name}</span>
-      </p>
+      <nav aria-label="Breadcrumb" class="mb-4 text-[15px] text-fd-ink-secondary">
+        <ol class="m-0 flex list-none gap-1.5 p-0">
+          <li><a href={routePath("docs")} class="underline">Docs</a><span aria-hidden="true"> /</span></li>
+          <li aria-current="page">{doc.name}</li>
+        </ol>
+      </nav>
       <div class="mb-4 flex items-center gap-4">
         <PlatformMark platform={platform} size={44} class="shrink-0 text-fd-ink" />
         <h1 class="m-0 text-[36px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[48px]">
