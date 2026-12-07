@@ -52,7 +52,7 @@ const steps = await Promise.all(
           </div>
           <h3 class="m-0 mb-2 text-[24px] font-bold text-fd-ink">{step.title}</h3>
           <p class="m-0 mb-4 text-[18px] text-fd-ink-secondary md:text-[19px]">{step.body}</p>
-          <ol class="m-0 mb-4 flex list-none flex-col gap-2 p-0" aria-label={`Touch points in step ${step.number}`}>
+          <ol class="m-0 mb-4 hidden list-none flex-col gap-2 p-0 sm:flex" aria-label={`Touch points in step ${step.number}`}>
             {step.markers.map((marker, markerIndex) => (
               <li class="flex items-start gap-2.5 text-[16px] text-fd-ink-secondary">
                 <span class="fd-touch-num" aria-hidden="true">
