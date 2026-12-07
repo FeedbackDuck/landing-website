@@ -81,6 +81,7 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
 export const SITE_ANALYTICS_DISCLOSURE = [
   "This documentation site (feedbackduck.eslamx.com) uses self-hosted Umami analytics at https://u.eslamx7.com/script.js.",
   "Analytics stay locked to feedbackduck.eslamx.com without cookies or personal identifiers.",
+  "The analytics record anonymous page views and anonymous click events, such as which docs link or copy button you use. The tab keeps the campaign source of your first page in sessionStorage until you close the tab.",
   "Switching light or dark theme writes only the key feedback-duck-theme in your browser localStorage.",
   "The GitHub star button loads buttons.github.io, a GitHub-run script. It is the only third-party script on this site, apart from self-hosted Umami.",
 ] as const;
