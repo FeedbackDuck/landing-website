@@ -1,6 +1,14 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import {
+  type Breadcrumb,
+  breadcrumbJsonLd,
+  type JsonLdNode,
+  LICENSE_URL,
+  normalizePath,
+  seoFor,
+} from "../application/seo-content";
 import BrandMark from "../components/BrandMark.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
 import GitHubStarButton from "../components/GitHubStarButton.astro";
@@ -11,19 +19,69 @@ import { t } from "../i18n/ui";
 import { SITE_CONFIG } from "../infrastructure/config";
 
 interface Props {
-  title: string;
-  description: string;
+  /** Optional. Defaults to the title in seo-content for this route. */
+  title?: string;
+  /** Optional. Defaults to the description in seo-content for this route. */
+  description?: string;
   locale?: Locale;
   activeRoute?: "home" | "docs" | "privacy";
   /** Path of the Markdown version of this page, for agents. */
   markdownPath?: string;
+  /** Path used for the canonical URL and og:url. Defaults to the current path. */
+  canonicalPath?: string;
+  /** Path or absolute URL of a 1200x630 image. */
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: "website" | "article";
+  /** One JSON-LD object or a list of them. */
+  jsonLd?: JsonLdNode | readonly JsonLdNode[];
+  /** Builds a BreadcrumbList JSON-LD block. */
+  breadcrumbs?: readonly Breadcrumb[];
+  noindex?: boolean;
 }
 
-const { title, description, locale = "en", activeRoute, markdownPath } = Astro.props;
+const OG_LOCALES: Record<Locale, string> = { en: "en_US" };
+const FALLBACK_OG_IMAGE = "/og-image.png";
+const FALLBACK_DESCRIPTION =
+  "Feedback Duck is an open-source in-app feedback SDK for iOS, Android, Flutter, and React Native. It turns bug reports into GitHub issues through your Cloudflare Worker.";
+
+const {
+  title,
+  description,
+  locale = "en",
+  activeRoute,
+  markdownPath,
+  canonicalPath,
+  ogImage,
+  ogImageAlt,
+  ogType,
+  jsonLd,
+  breadcrumbs,
+  noindex,
+} = Astro.props;
+
+const origin = `https://${SITE_CONFIG.domain}`;
+const seo = seoFor(Astro.url.pathname);
 const dir = getTextDirection(locale);
 const hasUmami = isValidUmamiWebsiteId(SITE_CONFIG.umami.websiteId);
-const fullTitle = title === SITE_CONFIG.productName ? title : `${title} · ${SITE_CONFIG.productName}`;
-const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`).toString();
+const fullTitle =
+  title === undefined
+    ? (seo?.title ?? SITE_CONFIG.productName)
+    : title === SITE_CONFIG.productName
+      ? title
+      : `${title} · ${SITE_CONFIG.productName}`;
+const metaDescription = description ?? seo?.description ?? FALLBACK_DESCRIPTION;
+const canonicalUrl = new URL(normalizePath(canonicalPath ?? Astro.url.pathname), origin).toString();
+const imageUrl = new URL(ogImage ?? seo?.ogImage ?? FALLBACK_OG_IMAGE, origin).toString();
+const imageAlt = ogImageAlt ?? (ogImage ? fullTitle : (seo?.ogImageAlt ?? fullTitle));
+const pageOgType = ogType ?? seo?.ogType ?? "website";
+const isNotFound = normalizePath(Astro.url.pathname) === "/404/";
+const hideFromSearch = noindex ?? isNotFound;
+const explicitJsonLd = jsonLd === undefined ? undefined : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+const breadcrumbNode = breadcrumbJsonLd(breadcrumbs ?? seo?.breadcrumbs ?? []);
+const jsonLdBlocks = [...(explicitJsonLd ?? seo?.jsonLd ?? []), ...(breadcrumbNode ? [breadcrumbNode] : [])];
+// "<" is escaped so no value can close the script tag early.
+const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -32,24 +90,35 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
+    {hideFromSearch && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
     {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
     <link rel="describedby" type="text/plain" href="/llms.txt" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={pageOgType} />
     <meta property="og:site_name" content={SITE_CONFIG.productName} />
+    <meta property="og:locale" content={OG_LOCALES[locale]} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={`https://${SITE_CONFIG.domain}/og-image.png`} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={`https://${SITE_CONFIG.domain}/og-image.png`} />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {jsonLdBlocks.map((node) => <script type="application/ld+json" set:html={jsonLdHtml(node)} />)}
     <Font cssVariable="--font-bricolage" preload />
     <Font cssVariable="--font-tajawal" />
     <script is:inline>
@@ -192,32 +261,61 @@ const canonicalUrl = new URL(Astro.url.pathname, `https://${SITE_CONFIG.domain}`
       <slot />
     </main>
 
-    <footer class="border-t border-fd-hairline py-8 text-[15px] text-fd-ink-muted">
-      <div class="fd-container flex flex-wrap items-center justify-between gap-4">
-        <p class="m-0">
-          Feedback Duck · {t("footerLicense", locale)} · © {new Date().getFullYear()} <a
-            href="https://eslamx.com"
-            class="font-semibold text-fd-ink no-underline hover:underline"
-            >Eslam Hamouda</a
-          >
-        </p>
-        <nav aria-label="Footer" class="flex flex-wrap items-center gap-5">
-          <a
-            href={SITE_CONFIG.repos.worker}
-            class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink"
-          >
-            <GitHubIcon class="h-4 w-4" />
-            Worker
-          </a>
-          <a
-            href={SITE_CONFIG.repos.sdk}
-            class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink"
-          >
-            <GitHubIcon class="h-4 w-4" />
-            SDK
-          </a>
-          <a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Docs</a>
-          <a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Privacy</a>
+    <footer class="border-t border-fd-hairline py-10 text-[15px] text-fd-ink-muted">
+      <div class="fd-container grid gap-8 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div>
+          <p class="m-0 mb-2 text-[17px] font-bold text-fd-ink">Feedback Duck</p>
+          <p class="m-0 mb-4 max-w-xs">{t("footerTagline", locale)}</p>
+          <p class="m-0">
+            © {new Date().getFullYear()} <a
+              href="https://eslamx.com"
+              class="font-semibold text-fd-ink no-underline hover:underline"
+              >Eslam Hamouda</a
+            > ·
+            <a href={LICENSE_URL} class="text-fd-ink-muted underline hover:text-fd-ink"
+              >{t("footerLicense", locale)}</a
+            >
+          </p>
+        </div>
+        <nav aria-label={t("footerSdkHeading", locale)}>
+          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
+            {t("footerSdkHeading", locale)}
+          </p>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            <li><a href={localizedHref(locale, "/docs/ios/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">iOS (Swift)</a></li>
+            <li><a href={localizedHref(locale, "/docs/android/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Android (Kotlin)</a></li>
+            <li><a href={localizedHref(locale, "/docs/flutter/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Flutter</a></li>
+            <li><a href={localizedHref(locale, "/docs/react-native/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">React Native</a></li>
+          </ul>
+        </nav>
+        <nav aria-label={t("footerProjectHeading", locale)}>
+          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
+            {t("footerProjectHeading", locale)}
+          </p>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            <li><a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerDocsLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerPrivacyLink", locale)}</a></li>
+            <li><a href="/llms.txt" class="text-fd-ink-muted no-underline hover:text-fd-ink">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label={t("footerCodeHeading", locale)}>
+          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
+            {t("footerCodeHeading", locale)}
+          </p>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            <li>
+              <a href={SITE_CONFIG.repos.worker} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+                <GitHubIcon class="h-4 w-4" />
+                Worker
+              </a>
+            </li>
+            <li>
+              <a href={SITE_CONFIG.repos.sdk} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+                <GitHubIcon class="h-4 w-4" />
+                SDK
+              </a>
+            </li>
+          </ul>
         </nav>
       </div>
     </footer>

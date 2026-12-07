@@ -21,6 +21,7 @@
     "astro": "astro",
     "typecheck": "tsc --noEmit && astro check",
     "test": "node --test 'src/**/*.test.ts'",
+    "og": "node scripts/og-images.mjs",
     "lint": "biome check .",
     "lint:ci": "biome ci .",
     "deploy:dry-run": "wrangler deploy --dry-run",

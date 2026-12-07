@@ -84,3 +84,6 @@ export const SITE_ANALYTICS_DISCLOSURE = [
   "Switching light or dark theme writes only the key feedback-duck-theme in your browser localStorage.",
   "The GitHub star button loads buttons.github.io, a GitHub-run script. It is the only third-party script on this site, apart from self-hosted Umami.",
 ] as const;
+
+export const TRADEMARK_NOTE =
+  "Apple, Swift, Android, Flutter, React, Cloudflare, and GitHub are trademarks of their owners. Logos come from Simple Icons and show compatibility only.";

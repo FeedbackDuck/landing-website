@@ -10,7 +10,12 @@ export const TRANSLATIONS = {
     themeToggle: "Switch light or dark theme",
     footerTagline:
       "Open-source in-app feedback for iOS, Android, Flutter, and React Native, routed to GitHub issues.",
-    footerLicense: "MIT License",
+    footerLicense: "MIT licensed",
+    footerSdkHeading: "SDK guides",
+    footerProjectHeading: "Project",
+    footerCodeHeading: "Source code",
+    footerDocsLink: "Documentation",
+    footerPrivacyLink: "Privacy",
     privacyUmamiClause:
       "This site uses self-hosted Umami analytics at u.eslamx7.com without cookies.",
     notFoundTitle: "Page not found",

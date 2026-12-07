@@ -1,20 +1,16 @@
 ---
-import { PRIVACY_RULES, SITE_ANALYTICS_DISCLOSURE } from "../application/privacy-content";
+import { PRIVACY_RULES, SITE_ANALYTICS_DISCLOSURE, TRADEMARK_NOTE } from "../application/privacy-content";
 import DeployBand from "../components/DeployBand.astro";
 import { SITE_CONFIG } from "../infrastructure/config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout
-  title="Privacy"
-  description="How Feedback Duck self-hosted Workers, the owner's instance, R2 media storage, on-device voice transcription, and this site handle data."
-  activeRoute="privacy"
->
+<BaseLayout activeRoute="privacy">
   <section class="border-b border-fd-hairline py-12 md:py-14">
     <div class="fd-container">
-      <div class="mb-4 inline-block rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
-        Privacy & Data Handling
-      </div>
+      <p class="m-0 mb-4 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
+        Privacy &amp; Data Handling
+      </p>
       <h1 class="m-0 mb-4 max-w-3xl text-[38px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[52px]">
         No central collector. Full repository ownership.
       </h1>
@@ -68,6 +64,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-8" aria-labelledby="trademark-heading">
+    <div class="fd-container">
+      <h2 id="trademark-heading" class="m-0 mb-2 text-[20px] font-bold text-fd-ink">Trademarks</h2>
+      <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{TRADEMARK_NOTE}</p>
     </div>
   </section>
 

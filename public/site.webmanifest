@@ -1,0 +1,17 @@
+{
+  "name": "Feedback Duck",
+  "short_name": "Feedback Duck",
+  "description": "Open-source in-app feedback SDK that turns bug reports into GitHub issues through your own Cloudflare Worker.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "lang": "en",
+  "dir": "ltr",
+  "background_color": "#ffffff",
+  "theme_color": "#1b2028",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/app-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
