@@ -244,3 +244,14 @@ describe("link helpers", () => {
     });
   });
 });
+
+describe("attribution privacy", () => {
+  it("drops campaign values that could carry an email, a URL, or a long id", () => {
+    const result = parseAttribution(
+      `?utm_source=news&utm_term=${encodeURIComponent("a@b.co")}&ref=${encodeURIComponent("https://x.y/z")}&utm_content=${"x".repeat(65)}`,
+      "",
+      "feedbackduck.eslamx.com",
+    );
+    assert.deepEqual(result, { utm_source: "news" });
+  });
+});

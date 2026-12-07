@@ -35,6 +35,14 @@ const EVENTS = {
   theme_toggle: [],
 };
 
+/** Events that the element's own script fires after success. They must opt out of the click listener. */
+const MANUAL_EVENTS = {
+  code_copy: /^data-copy-(code|target)$/,
+  agent_prompt_copy: /^data-copy-(code|target)$/,
+  skills_add_copy: /^data-copy-(code|target)$/,
+  theme_toggle: /^data-theme-toggle$/,
+};
+
 const PLATFORM_PATH = /^\/docs\/(ios|android|flutter|react-native)\/?$/;
 const COPY_BUTTON = /\b(data-copy-code|data-copy-target)\b/;
 const TAG =
@@ -115,6 +123,17 @@ for (const file of files.sort()) {
             failures.push(`${where}: event "${event}" misses data-track-${key}`);
           }
         }
+      }
+      const handler = MANUAL_EVENTS[event];
+      if (handler) {
+        if (attrs.get("data-track-when") !== "manual") {
+          failures.push(`${where}: "${event}" needs data-track-when="manual" or it fires twice`);
+        }
+        if (![...attrs.keys()].some((k) => handler.test(k))) {
+          failures.push(`${where}: "${event}" has no handler attribute (${handler})`);
+        }
+      } else if (attrs.get("data-track-when") === "manual") {
+        failures.push(`${where}: "${event}" is manual but no script fires it`);
       }
       if (event.length > 50) {
         failures.push(`${where}: event name "${event}" is longer than 50 characters`);

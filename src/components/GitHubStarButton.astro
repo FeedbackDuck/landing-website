@@ -15,7 +15,9 @@ interface Props {
 }
 
 const { large = false, class: className = "" } = Astro.props;
-// The widget replaces the anchor with its own markup. The holder keeps the attributes, so a click on the widget still bubbles to a data-track element.
+// buttons.github.io swaps the anchor for a cross-origin iframe. Clicks inside an iframe never
+// reach this page, so a star click is NOT tracked while the widget runs. The attributes only
+// track the plain-link fallback when the widget script is blocked.
 const track = githubAttrs(SITE_CONFIG.repos.sdk, "header_star");
 ---
 

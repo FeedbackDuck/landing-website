@@ -43,6 +43,11 @@ function isReady(): boolean {
 }
 
 function send(events: ReturnType<typeof buildEvents>): void {
+  // A click can come before the deferred tracker runs. Hold the events until it is ready.
+  if (!isReady()) {
+    whenReady(() => send(events));
+    return;
+  }
   for (const event of events) {
     try {
       umami()?.track?.(event.name, event.data);
@@ -71,13 +76,16 @@ function whenReady(action: () => void): void {
 
 function loadAttribution(): void {
   try {
-    const stored = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
-    if (stored !== null) {
-      attribution = readAttribution(stored);
+    const stored = readAttribution(window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY));
+    if (Object.keys(stored).length > 0) {
+      attribution = stored;
       return;
     }
+    // Nothing stored yet, or an organic landing stored nothing: take the first page with campaign data.
     attribution = parseAttribution(window.location.search, document.referrer, window.location.host);
-    window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(attribution));
+    if (Object.keys(attribution).length > 0) {
+      window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(attribution));
+    }
   } catch {
     /* storage blocked: keep attribution for this page view only */
     attribution = parseAttribution(window.location.search, document.referrer, window.location.host);
@@ -184,6 +192,16 @@ export function initAnalytics(): void {
   started = true;
   loadAttribution();
   document.addEventListener("click", onClick, true);
+  // A middle click opens a new tab and fires auxclick, not click.
+  document.addEventListener(
+    "auxclick",
+    (event) => {
+      if (event.button === 1) {
+        onClick(event);
+      }
+    },
+    true,
+  );
   watchSections();
   reportLegacyRedirect();
   reportNotFound();

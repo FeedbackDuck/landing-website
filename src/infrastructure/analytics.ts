@@ -2,8 +2,9 @@
 // analytics-client.ts is the one browser module that uses them.
 //
 // Scheme: an element carries data-track="<event_name>" and any number of
-// data-track-<key>="<value>" attributes. The key part is camelCase or kebab-case
-// in HTML and becomes snake_case in the event data. Never use data-umami-event.
+// data-track-<key>="<value>" attributes. Write the key in kebab-case: HTML lowercases
+// attribute names, so camelCase is lost. It becomes snake_case in the event data.
+// Never use data-umami-event.
 
 /** Umami limit: event names have at most 50 characters. */
 export const MAX_EVENT_NAME_LENGTH = 50;
@@ -123,14 +124,20 @@ export type Attribution = Partial<
   Record<(typeof ATTRIBUTION_KEYS)[number] | "referrer_host", string>
 >;
 
+/** Campaign values are short tokens. Drop anything that could carry an email, a URL, or an id blob. */
+export const MAX_ATTRIBUTION_LENGTH = 64;
+export function isSafeAttributionValue(value: string): boolean {
+  return value.length <= MAX_ATTRIBUTION_LENGTH && !value.includes("@") && !value.includes("://");
+}
+
 /** First-touch attribution from the landing URL and the referrer. Own-site referrers are ignored. */
 export function parseAttribution(search: string, referrer: string, ownHost: string): Attribution {
   const result: Attribution = {};
   const params = new URLSearchParams(search);
   for (const key of ATTRIBUTION_KEYS) {
     const value = params.get(key);
-    if (value) {
-      result[key] = clampValue(value);
+    if (value && isSafeAttributionValue(value)) {
+      result[key] = value;
     }
   }
   if (referrer) {
