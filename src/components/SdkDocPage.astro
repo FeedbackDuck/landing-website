@@ -1,0 +1,269 @@
+---
+// Shared layout for the four SDK sub-pages: /docs/ios, /docs/android, /docs/flutter,
+// and /docs/react-native. All content comes from PLATFORM_DOCS in docs-content.ts.
+import { Image } from "astro:assets";
+import {
+  type DocBlock,
+  PLATFORM_DOCS,
+  type PlatformId,
+  platformDoc,
+  SDK_NEXT_STEPS,
+} from "../application/docs-content";
+import { routePath } from "../application/site-map";
+import step1 from "../assets/shots/step-1-duck-bubble.png";
+import step2 from "../assets/shots/step-2-markup.png";
+import step3 from "../assets/shots/step-3-preview.png";
+import step4 from "../assets/shots/step-4-issue.png";
+import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CodeBlock from "./docs/CodeBlock.astro";
+import PlatformMark from "./docs/PlatformMark.astro";
+
+interface Props {
+  platform: PlatformId;
+}
+
+const { platform } = Astro.props;
+const doc = platformDoc(platform);
+const others = PLATFORM_DOCS.filter((entry) => entry.id !== platform);
+
+const sections = [
+  { id: "requirements", label: "Requirements" },
+  { id: "install", label: "Install" },
+  { id: "configure", label: "Configure" },
+  { id: "open-form", label: "Open the form" },
+  { id: "triggers", label: "Bubble, shake, and overlay" },
+  { id: "voice-input", label: "Voice input" },
+  { id: "permissions", label: "Permissions and privacy" },
+  { id: "troubleshooting", label: "Troubleshooting" },
+  { id: "next-steps", label: "Next steps" },
+] as const;
+
+const shots = [
+  { src: step1, alt: "The round Feedback Duck bubble floats at the right edge of an app screen." },
+  { src: step2, alt: "The feedback form with a bug report, a mic button, and a marked-up screenshot." },
+  { src: step3, alt: "The preview page lists every field and the screenshot before the Send button." },
+] as const;
+
+const shotNote =
+  platform === "ios"
+    ? "Captured on an iPhone simulator."
+    : "Captured on iOS. The Android form has the same pages: Form, Preview, and Result.";
+
+const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = [
+  { id: "install", heading: "Install", block: doc.install },
+  { id: "configure", heading: "Configure", block: doc.configure },
+  { id: "open-form", heading: "Open the feedback form", block: doc.open },
+  { id: "triggers", heading: "Bubble, shake, and overlay", block: doc.triggers },
+  { id: "voice-input", heading: "Voice input", block: doc.voice },
+];
+---
+
+<BaseLayout
+  title={doc.pageTitle}
+  description={doc.description}
+  activeRoute="docs"
+  markdownPath={routePath(doc.markdownRouteId)}
+>
+  <section class="border-b border-fd-hairline py-12 md:py-14">
+    <div class="fd-container">
+      <p class="m-0 mb-4 text-[15px] text-fd-ink-secondary">
+        <a href={routePath("docs")} class="underline">Docs</a>
+        <span aria-hidden="true"> / </span>
+        <span>{doc.name}</span>
+      </p>
+      <div class="mb-4 flex items-center gap-4">
+        <PlatformMark platform={platform} size={44} class="shrink-0 text-fd-ink" />
+        <h1 class="m-0 text-[36px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[48px]">
+          {doc.name} SDK
+        </h1>
+      </div>
+      <p class="m-0 mb-3 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">{doc.intro}</p>
+      <p class="m-0 mb-7 font-mono text-[14px] text-fd-ink-muted">SDK {SDK_TAG}</p>
+
+      <nav aria-label="On this page">
+        <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
+          {
+            sections.map((item) => (
+              <li>
+                <a href={`#${item.id}`} class="font-semibold text-fd-ink underline">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="requirements" aria-labelledby="requirements-heading">
+    <div class="fd-container space-y-4">
+      <h2 id="requirements-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">Requirements</h2>
+      <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[16px] text-fd-ink-secondary md:grid-cols-2">
+        {
+          doc.requirements.map((item) => (
+            <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">{item}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    blocks.map(({ id, heading, block }) => (
+      <section class="border-b border-fd-hairline py-12" id={id} aria-labelledby={`${id}-heading`}>
+        <div class="fd-container space-y-6">
+          <div>
+            <h2 id={`${id}-heading`} class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+              {heading}
+            </h2>
+            <p class="m-0 max-w-3xl text-[17px] text-fd-ink-secondary">{block.intro}</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {block.code.map((snippet) => (
+              <CodeBlock title={snippet.title} meta={snippet.meta} lang={snippet.lang} code={snippet.code} />
+            ))}
+          </div>
+
+          {block.notes && block.notes.length > 0 && (
+            <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[15.5px] text-fd-ink-secondary">
+              {block.notes.map((note) => (
+                <li class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-4">
+                  {note}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {id === "open-form" && (
+            <figure class="m-0 space-y-3">
+              <div class="grid grid-cols-3 gap-3 md:gap-6">
+                {shots.map((shot) => (
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    widths={[220, 440]}
+                    sizes="(min-width: 768px) 220px, 30vw"
+                    class="h-auto w-full max-w-[240px] justify-self-center rounded-[14px] border border-fd-border"
+                  />
+                ))}
+              </div>
+              <figcaption class="text-[14px] text-fd-ink-muted">
+                What your users see: the bubble, the form with markup, and the preview. {shotNote}
+              </figcaption>
+            </figure>
+          )}
+
+          {id === "voice-input" && (
+            <p class="m-0 text-[15.5px] text-fd-ink-secondary">
+              Read the shared voice rules and the string keys in{" "}
+              <a href={`${routePath("docs")}#voice-input`} class="underline">
+                voice input on the overview page
+              </a>
+              .
+            </p>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="border-b border-fd-hairline py-12" id="permissions" aria-labelledby="permissions-heading">
+    <div class="fd-container space-y-6">
+      <div>
+        <h2 id="permissions-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          Permissions and privacy
+        </h2>
+        <p class="m-0 max-w-3xl text-[17px] text-fd-ink-secondary">{doc.permissions.intro}</p>
+      </div>
+
+      {
+        doc.permissions.code.length > 0 && (
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {doc.permissions.code.map((snippet) => (
+              <CodeBlock title={snippet.title} meta={snippet.meta} lang={snippet.lang} code={snippet.code} />
+            ))}
+          </div>
+        )
+      }
+
+      <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-3">
+        {
+          doc.permissions.items.map((item) => (
+            <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+              <strong class="block text-fd-ink">{item.label}</strong>
+              <span class="mt-1 block">{item.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <div class="fd-container space-y-6">
+      <h2 id="troubleshooting-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">
+        Troubleshooting
+      </h2>
+      <dl class="m-0 grid grid-cols-1 gap-3">
+        {
+          doc.troubleshooting.map((row) => (
+            <div class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+              <dt class="font-bold text-fd-ink">{row.problem}</dt>
+              <dd class="m-0 mt-1 text-[15.5px] text-fd-ink-secondary">{row.fix}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <figure class="m-0 space-y-3">
+        <Image
+          src={step4}
+          alt="A GitHub issue opened by the Feedback Duck bot with the report text, a device table, and labels."
+          widths={[640, 1280]}
+          sizes="(min-width: 768px) 640px, 100vw"
+          class="h-auto w-full max-w-[640px] rounded-[4px] border border-fd-border"
+        />
+        <figcaption class="text-[14px] text-fd-ink-muted">
+          A working setup ends here: each report becomes a labeled GitHub issue.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="py-12" id="next-steps" aria-labelledby="next-steps-heading">
+    <div class="fd-container space-y-6">
+      <h2 id="next-steps-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">Next steps</h2>
+      <p class="m-0 max-w-3xl text-[17px] text-fd-ink-secondary">
+        The SDK needs a Worker and a GitHub App. Finish these steps on the overview page.
+      </p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-3">
+        {
+          SDK_NEXT_STEPS.map((step) => (
+            <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+              <a href={step.href} class="font-bold text-fd-ink underline">
+                {step.label}
+              </a>
+              <span class="mt-1 block text-[15px] text-fd-ink-secondary">{step.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="m-0 text-[15.5px] text-fd-ink-secondary">
+        All config options are in the <a href={`${routePath("docs")}#config`} class="underline">config table</a>. Every
+        string key is in <a href={SDK_API_DOCS_URL} class="underline">docs/API.md</a>. Other platforms:{" "}
+        {
+          others.map((entry, index) => (
+            <>
+              {index > 0 && ", "}
+              <a href={routePath(entry.routeId)} class="underline">
+                {entry.name}
+              </a>
+            </>
+          ))
+        }.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

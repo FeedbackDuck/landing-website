@@ -15,6 +15,9 @@ import {
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
+  DOCS_DESCRIPTION,
+  type DocBlock,
+  type DocCode,
   FLUTTER_CONFIG_SNIPPET,
   FLUTTER_INSTALL_SNIPPET,
   GITHUB_APP_CMD,
@@ -23,12 +26,15 @@ import {
   OVERLAY_HOST_PATH_NOTE,
   OVERLAY_SNIPPETS,
   OVERLAY_SUMMARY,
+  PLATFORM_DOCS,
+  type PlatformDoc,
+  platformDoc,
   R2_LIFECYCLE_CMD,
   REACT_NATIVE_CONFIG_SNIPPET,
   REACT_NATIVE_INSTALL_CMD,
   REACT_NATIVE_PLUGIN_SNIPPET,
   SDK_CONFIG_FIELDS,
-  VOICE_CONFIG_SNIPPETS,
+  SDK_NEXT_STEPS,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
   VOICE_STRING_KEYS,
@@ -149,11 +155,6 @@ const VOICE_INPUT_LIST = VOICE_INPUT_ITEMS.map((item) => `- **${item.label}.** $
   "\n",
 );
 
-const VOICE_CONFIG_MD = VOICE_CONFIG_SNIPPETS.map(
-  (snippet) =>
-    `#### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.title.startsWith("iOS") ? "swift" : "kotlin")}`,
-).join("\n\n");
-
 const VOICE_STRING_KEYS_TABLE = table(
   ["Key", "English default"],
   VOICE_STRING_KEYS.map((row) => [`\`${row.key}\``, row.english]),
@@ -190,15 +191,110 @@ ${fence(SKILLS_ADD_CMD, "bash")}
 
 The agent reads [SKILL.md](${AGENT_URLS.skill}). It shows you a plan and waits for your "yes" before it changes files.`;
 
+function codeBlocksMd(blocks: readonly DocCode[]): string {
+  return blocks
+    .map(
+      (block) =>
+        `#### ${block.title}${block.meta ? ` (${block.meta})` : ""}\n\n${fence(block.code, block.lang)}`,
+    )
+    .join("\n\n");
+}
+
+function docBlockMd(heading: string, block: DocBlock): string {
+  const parts = [`## ${heading}`, block.intro];
+  if (block.code.length > 0) {
+    parts.push(codeBlocksMd(block.code));
+  }
+  if (block.notes && block.notes.length > 0) {
+    parts.push(block.notes.map((note) => `- ${note}`).join("\n"));
+  }
+  return parts.join("\n\n");
+}
+
+/** Markdown twin of one SDK sub-page. It uses the same data as SdkDocPage.astro. */
+export function platformDocMd(doc: PlatformDoc): string {
+  const permissionParts = [
+    "## Permissions and privacy",
+    doc.permissions.intro,
+    ...(doc.permissions.code.length > 0 ? [codeBlocksMd(doc.permissions.code)] : []),
+    doc.permissions.items.map((item) => `- **${item.label}.** ${item.text}`).join("\n"),
+  ];
+  const troubleRows = table(
+    ["Problem", "Fix"],
+    doc.troubleshooting.map((row) => [row.problem, row.fix]),
+  );
+  const nextSteps = SDK_NEXT_STEPS.map(
+    (step) => `- [${step.label}](${siteUrl(step.href)}): ${step.text}`,
+  ).join("\n");
+  const otherGuides = PLATFORM_DOCS.filter((entry) => entry.id !== doc.id)
+    .map((entry) => `[${entry.name}](${siteUrl(routePath(entry.markdownRouteId))})`)
+    .join(", ");
+
+  return `# ${doc.name} SDK
+
+> ${doc.description}
+
+${doc.intro}
+
+- HTML version: ${siteUrl(routePath(doc.routeId))}
+- Overview and shared setup: ${AGENT_URLS.docsMarkdown}
+- SDK version: ${SDK_TAG}
+
+## Requirements
+
+${doc.requirements.map((item) => `- ${item}`).join("\n")}
+
+${docBlockMd("Install", doc.install)}
+
+${docBlockMd("Configure", doc.configure)}
+
+${docBlockMd("Open the feedback form", doc.open)}
+
+${docBlockMd("Bubble, shake, and overlay", doc.triggers)}
+
+${docBlockMd("Voice input", doc.voice)}
+
+${permissionParts.join("\n\n")}
+
+## Troubleshooting
+
+${troubleRows}
+
+## Next steps
+
+${nextSteps}
+
+All config options are in the config table in ${AGENT_URLS.docsMarkdown}. Every string key is in ${SDK_API_DOCS_URL}. Other platforms: ${otherGuides}.
+`;
+}
+
+export const IOS_DOCS_MD = platformDocMd(platformDoc("ios"));
+export const ANDROID_DOCS_MD = platformDocMd(platformDoc("android"));
+export const FLUTTER_DOCS_MD = platformDocMd(platformDoc("flutter"));
+export const REACT_NATIVE_DOCS_MD = platformDocMd(platformDoc("react-native"));
+
+const PLATFORM_DOCS_MD = [IOS_DOCS_MD, ANDROID_DOCS_MD, FLUTTER_DOCS_MD, REACT_NATIVE_DOCS_MD];
+
+const PLATFORM_GUIDE_LIST = PLATFORM_DOCS.map(
+  (doc) =>
+    `- [${doc.name}](${siteUrl(routePath(doc.markdownRouteId))}): ${doc.tagline} (HTML: ${siteUrl(routePath(doc.routeId))})`,
+).join("\n");
+
 export const DOCS_MD = `# Feedback Duck documentation
 
-> Self-host the Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the iOS, Android, Flutter, and React Native SDKs, and read API contract v2.
+> ${DOCS_DESCRIPTION}
 
 Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories.
 
 - HTML version: ${AGENT_URLS.docs}
 - Agent skill: ${AGENT_URLS.skill}
 - Contract schema: ${AGENT_URLS.contract}
+
+## SDK guides
+
+Pick your platform. Each guide has requirements, install, configure, voice input, permissions, and troubleshooting. [FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports ${SDK_PLATFORMS}. The Flutter and React Native / Expo wrappers open the same native UI. You must pass your own HTTPS Worker URL.
+
+${PLATFORM_GUIDE_LIST}
 
 ${AGENT_SETUP_MD}
 
@@ -246,55 +342,21 @@ ${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
 
 Save \`.github-app.pkcs8.pem\` in your password manager, then delete it. Verify your route with \`scripts/smoke.sh\`.
 
-## 4. Install and configure the SDKs
+## SDK config options
 
-[FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports ${SDK_PLATFORMS}. The Flutter and React Native / Expo wrappers open the same native UI. You must pass your own HTTPS Worker URL.
-
-### Android · Git submodule install
-
-${fence(ANDROID_INSTALL_CMD, "bash")}
-
-### Android · Gradle composite build
-
-Requires Gradle 9.2.1+, AGP 9.0.1+, and Kotlin 2.2.10+.
-
-${fence(ANDROID_GRADLE_SNIPPET, "kotlin")}
-
-### ${iosSnippet?.title ?? "iOS"} (${iosSnippet?.meta ?? ""})
-
-${fence(iosSnippet?.code ?? "", "swift")}
-
-### ${androidSnippet?.title ?? "Android"} (${androidSnippet?.meta ?? ""})
-
-${fence(androidSnippet?.code ?? "", "kotlin")}
-
-**Android host note:** Call \`enableEdgeToEdge()\` in your host Activity so the floating bubble tracks keyboard insets reliably. Open feedback manually from any screen with \`FeedbackDuck.present()\` on iOS or \`FeedbackDuck.present(context)\` on Android.
-
-### Flutter and React Native / Expo
-
-SDK 3.1.0 adds two wrappers. Both open the native form, bubble, screenshot editor, and voice recorder. Install from Git or from the GitHub release tarball. There is no pub.dev package and no npm registry package.
-
-${WRAPPER_REQUIREMENTS_TABLE}
-
-${WRAPPER_SNIPPETS_MD}
-
-### Host-less overlay for UIKit and Android Views
-
-${OVERLAY_SUMMARY}
-
-${OVERLAY_SNIPPETS_MD}
-
-${OVERLAY_HOST_PATH_NOTE}
-
-### FeedbackDuckConfig options
+All four SDKs share one config. The names are the same on every platform. The platform guides show the exact syntax.
 
 ${CONFIG_TABLE}
+
+The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. Read every string key in ${SDK_API_DOCS_URL}.
+
+### Public repositories
+
+Set \`publicRepo\` with an \`owner/name\` slug. The form hides email, screenshot, and voice. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an \`issueUrl\` with https and host \`github.com\`.
 
 ### Voice input
 
 ${VOICE_INPUT_SUMMARY}
-
-${VOICE_CONFIG_MD}
 
 ${VOICE_INPUT_LIST}
 
@@ -302,11 +364,19 @@ Voice string keys (Android replaces \`.\` with \`_\`):
 
 ${VOICE_STRING_KEYS_TABLE}
 
+### Host-less overlay for UIKit and Android Views
+
+${OVERLAY_SUMMARY}
+
+${OVERLAY_HOST_PATH_NOTE}
+
 ### Migrating from v2 to v3
+
+${SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change. v3.0.0 itself was a clean breaking release with no fallback aliases.
 
 ${MIGRATION_TABLE}
 
-## 5. API contract v2
+## 4. API contract v2
 
 Clients send \`multipart/form-data\` (parts \`report\`, \`screenshot\`, and \`audio\`) to \`POST /v2/feedback\`. Total body cap is 1,200,000 bytes. Media routes are \`/v2/s/<hex>.jpg\` and \`/v2/a/<hex>.m4a\`. Schema: ${AGENT_URLS.contract}
 
@@ -676,7 +746,8 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 
 ## Docs
 
-- [Documentation](${AGENT_URLS.docsMarkdown}): Self-host the Worker, create the GitHub App, configure apps.json, install the SDKs, and read contract v2 (Markdown).
+- [Documentation](${AGENT_URLS.docsMarkdown}): Overview and shared setup. Self-host the Worker, create the GitHub App, configure apps.json, and read contract v2 (Markdown).
+${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdownRouteId))}): ${doc.tagline} Install, configure, voice input, permissions, and troubleshooting (Markdown).`).join("\n")}
 - [Home](${AGENT_URLS.homeMarkdown}): Product summary, how it works, SDK snippets, and privacy stance (Markdown).
 
 ## Agent setup
@@ -700,6 +771,9 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 `;
 
 export const LLMS_FULL_TXT = `${DOCS_MD}
+---
+
+${PLATFORM_DOCS_MD.join("\n---\n\n")}
 ---
 
 # Agent skill: SKILL.md

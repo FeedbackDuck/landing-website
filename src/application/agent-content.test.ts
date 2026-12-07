@@ -6,11 +6,15 @@ import {
   AGENT_INSTALL_LABELS,
   AGENT_PROMPT,
   AGENT_SKILLS_DISCOVERY_SCHEMA,
+  ANDROID_DOCS_MD,
   buildAgentSkillsIndex,
   DOCS_MD,
+  FLUTTER_DOCS_MD,
   HOME_MD,
+  IOS_DOCS_MD,
   LLMS_FULL_TXT,
   LLMS_TXT,
+  REACT_NATIVE_DOCS_MD,
   SKILL_MD,
   SKILL_NAME,
   SKILLS_ADD_CMD,
@@ -50,12 +54,19 @@ function parseFrontmatter(markdown: string): Record<string, string> {
   return fields;
 }
 
-const DOC_COMMANDS: Record<string, string> = {
+/** Shared setup commands. They must appear in the docs overview and in SKILL.md. */
+const SHARED_COMMANDS: Record<string, string> = {
   WORKER_INSTALL_CMD,
   GITHUB_APP_CMD,
   APPS_JSON_SAMPLE,
   WRANGLER_ROUTE_SNIPPET,
   WORKER_SECRETS_DEPLOY_CMD,
+  OVERLAY_SUMMARY,
+  OVERLAY_HOST_PATH_NOTE,
+};
+
+/** SDK commands. They live on the platform pages and in SKILL.md, not on the docs overview. */
+const PLATFORM_COMMANDS: Record<string, string> = {
   ANDROID_INSTALL_CMD,
   ANDROID_GRADLE_SNIPPET,
   FLUTTER_INSTALL_SNIPPET,
@@ -63,8 +74,6 @@ const DOC_COMMANDS: Record<string, string> = {
   REACT_NATIVE_INSTALL_CMD,
   REACT_NATIVE_PLUGIN_SNIPPET,
   REACT_NATIVE_CONFIG_SNIPPET,
-  OVERLAY_SUMMARY,
-  OVERLAY_HOST_PATH_NOTE,
   ...Object.fromEntries(SDK_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
   ...Object.fromEntries(WRAPPER_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
 };
@@ -80,11 +89,38 @@ describe("agent content", () => {
     assert.match(description, /Use this skill when/);
   });
 
-  it("SKILL.md contains every command constant that the docs page uses", () => {
-    for (const [name, command] of Object.entries(DOC_COMMANDS)) {
+  it("SKILL.md and the docs overview contain every shared setup command", () => {
+    for (const [name, command] of Object.entries(SHARED_COMMANDS)) {
       assert.ok(SKILL_MD.includes(command), `SKILL_MD is missing ${name}`);
       assert.ok(DOCS_MD.includes(command), `DOCS_MD is missing ${name}`);
     }
+  });
+
+  it("SKILL.md and llms-full.txt contain every SDK command", () => {
+    for (const [name, command] of Object.entries(PLATFORM_COMMANDS)) {
+      assert.ok(SKILL_MD.includes(command), `SKILL_MD is missing ${name}`);
+    }
+    for (const command of [
+      ANDROID_INSTALL_CMD,
+      ANDROID_GRADLE_SNIPPET,
+      FLUTTER_INSTALL_SNIPPET,
+      REACT_NATIVE_INSTALL_CMD,
+      REACT_NATIVE_PLUGIN_SNIPPET,
+    ]) {
+      assert.ok(LLMS_FULL_TXT.includes(command), "llms-full.txt is missing an SDK command");
+    }
+  });
+
+  it("each platform page twin holds its own install commands", () => {
+    assert.ok(ANDROID_DOCS_MD.includes(ANDROID_INSTALL_CMD));
+    assert.ok(ANDROID_DOCS_MD.includes(ANDROID_GRADLE_SNIPPET));
+    assert.ok(FLUTTER_DOCS_MD.includes(FLUTTER_INSTALL_SNIPPET));
+    assert.ok(REACT_NATIVE_DOCS_MD.includes(REACT_NATIVE_INSTALL_CMD));
+    assert.ok(REACT_NATIVE_DOCS_MD.includes(REACT_NATIVE_PLUGIN_SNIPPET));
+    assert.ok(IOS_DOCS_MD.includes("https://github.com/FeedbackDuck/sdk"));
+    assert.ok(IOS_DOCS_MD.includes(`from: "${SDK_VERSION}"`));
+    assert.ok(ANDROID_DOCS_MD.includes("enableEdgeToEdge()"));
+    assert.ok(ANDROID_DOCS_MD.includes("FeedbackDuck.present(context)"));
   });
 
   it("SKILL.md keeps the human gates and safety rules", () => {
@@ -132,9 +168,23 @@ describe("agent content", () => {
     }
   });
 
-  it("llms-full.txt joins the docs and the skill", () => {
+  it("llms.txt lists the four platform pages as Markdown twins", () => {
+    for (const path of [
+      "/docs/ios.md",
+      "/docs/android.md",
+      "/docs/flutter.md",
+      "/docs/react-native.md",
+    ]) {
+      assert.ok(LLMS_TXT.includes(`${SITE_ORIGIN}${path}`), `llms.txt is missing ${path}`);
+    }
+  });
+
+  it("llms-full.txt joins the docs, the platform pages, and the skill", () => {
     assert.ok(LLMS_FULL_TXT.startsWith(DOCS_MD));
     assert.ok(LLMS_FULL_TXT.endsWith(SKILL_MD));
+    for (const twin of [IOS_DOCS_MD, ANDROID_DOCS_MD, FLUTTER_DOCS_MD, REACT_NATIVE_DOCS_MD]) {
+      assert.ok(LLMS_FULL_TXT.includes(twin), "llms-full.txt is missing a platform page");
+    }
     assert.ok(HOME_MD.startsWith("# Feedback Duck"));
   });
 
@@ -164,6 +214,10 @@ describe("SDK v3 content", () => {
     HOME_MD,
     LLMS_TXT,
     LLMS_FULL_TXT,
+    IOS_DOCS_MD,
+    ANDROID_DOCS_MD,
+    FLUTTER_DOCS_MD,
+    REACT_NATIVE_DOCS_MD,
   };
 
   it("uses the SDK 3.1.0 version constant", () => {

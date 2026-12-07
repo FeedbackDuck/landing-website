@@ -1,0 +1,98 @@
+---
+// One code card for the docs pages: title, optional meta text, copy button, Shiki block.
+// Shiki uses the dual theme github-light and github-dark. defaultColor={false} keeps the colors
+// in CSS variables. The .fd-shiki rules in global.css pick the light or dark value, so the block
+// follows the same data-theme switch and system preference as the rest of the site.
+
+import { Code } from "astro:components";
+import type { ComponentProps } from "astro/types";
+
+interface Props {
+  title: string;
+  code: string;
+  /** Shiki language: swift, kotlin, kts, dart, tsx, json, bash, yaml, or xml. */
+  lang: ComponentProps<typeof Code>["lang"];
+  meta?: string;
+  /** Value for the data-track attribute of the copy button. */
+  track?: string;
+}
+
+const { title, code, lang, meta, track } = Astro.props;
+const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
+const copyLabel = `Copy ${title}`;
+---
+
+<div class="fd-code-card" data-docs-code>
+  <div class="fd-code-head">
+    <span class="min-w-0 text-[17px]">{title}</span>
+    <span class="flex min-w-0 flex-wrap items-center gap-3">
+      {meta && <span class="fd-code-meta">{meta}</span>}
+      <button
+        type="button"
+        class="fd-copy-btn"
+        data-copy-code
+        data-track={track}
+        data-label={copyLabel}
+        aria-label={copyLabel}
+      >
+        <span data-copy-text>Copy</span>
+      </button>
+    </span>
+  </div>
+  <div class="fd-shiki">
+    <Code code={code} lang={lang} themes={shikiThemes} defaultColor={false} />
+  </div>
+  <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+</div>
+
+<script>
+  const RESET_MS = 2000;
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-code]").forEach((button) => {
+    const card = button.closest<HTMLElement>("[data-docs-code]");
+    const label = button.querySelector<HTMLElement>("[data-copy-text]");
+    const status = card?.querySelector<HTMLElement>("[data-copy-status]");
+    let timer: number | undefined;
+
+    button.addEventListener("click", async () => {
+      const text = card?.querySelector(".astro-code")?.textContent;
+      if (!text) {
+        return;
+      }
+      const ok = await copyText(text.trimEnd());
+      if (label) {
+        label.textContent = ok ? "Copied" : "Failed";
+      }
+      if (status) {
+        status.textContent = ok ? "Copied to clipboard" : "Copy failed. Select the text and copy it.";
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) {
+          label.textContent = "Copy";
+        }
+        if (status) {
+          status.textContent = "";
+        }
+      }, RESET_MS);
+    });
+  });
+</script>

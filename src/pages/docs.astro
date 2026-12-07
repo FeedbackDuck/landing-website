@@ -1,89 +1,157 @@
 ---
-import { Code } from "astro:components";
+import { AGENT_PROMPT, SKILLS_ADD_CMD } from "../application/agent-content";
 import {
-  ANDROID_GRADLE_SNIPPET,
-  ANDROID_INSTALL_CMD,
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
-  FLUTTER_SNIPPETS,
+  DOCS_DESCRIPTION,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
+  LEGACY_DOC_HASHES,
   MULTIPART_PARTS,
   OVERLAY_HOST_PATH_NOTE,
-  OVERLAY_SNIPPETS,
   OVERLAY_SUMMARY,
+  PLATFORM_DOCS,
   R2_LIFECYCLE_CMD,
-  REACT_NATIVE_SNIPPETS,
   SDK_CONFIG_FIELDS,
-  VOICE_CONFIG_SNIPPETS,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
   VOICE_STRING_KEYS,
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
-  WRAPPER_REQUIREMENTS,
 } from "../application/docs-content";
-import { SDK_SNIPPETS } from "../application/home-content";
 import { SDK_MIGRATION_ROWS } from "../application/migration-content";
-import AgentInstall from "../components/AgentInstall.astro";
+import { routePath } from "../application/site-map";
+import AgentLogos from "../components/AgentLogos.astro";
 import DeployBand from "../components/DeployBand.astro";
 import DeployButton from "../components/DeployButton.astro";
+import CodeBlock from "../components/docs/CodeBlock.astro";
+import PlatformMark from "../components/docs/PlatformMark.astro";
 import { SITE_CONFIG } from "../infrastructure/config";
 import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
+const navLinks = [
+  { href: "#platforms", label: "SDK guides" },
+  { href: "#agent", label: "AI agent install" },
+  { href: "#self-host", label: "Self-host Worker" },
+  { href: "#github-app", label: "GitHub App" },
+  { href: "#apps-json", label: "apps.json" },
+  { href: "#config", label: "SDK config" },
+  { href: "#contract", label: "Contract v2" },
+  { href: "#migrate", label: "Migrate" },
+] as const;
 ---
 
 <BaseLayout
   title="Documentation"
-  description="Self-host Feedback Duck Worker on Cloudflare, create your GitHub App, configure apps.json, install the iOS, Android, Flutter, and React Native SDKs, and read API contract v2."
+  description={DOCS_DESCRIPTION}
   activeRoute="docs"
   markdownPath="/docs.md"
 >
   <section class="border-b border-fd-hairline py-12 md:py-14">
     <div class="fd-container">
-      <div class="mb-4 inline-block rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
-        Documentation · {SDK_TAG}
-      </div>
       <h1 class="m-0 mb-4 max-w-3xl text-[38px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[52px]">
-        Self-host Worker, SDK install, and API contract v2
+        Install the SDK, self-host the Worker
       </h1>
-      <p class="m-0 mb-7 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
-        Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories. Review every command and payload field below.
+      <p class="m-0 mb-3 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+        Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories. Pick your platform first. Then set up the shared parts.
       </p>
+      <p class="m-0 mb-7 font-mono text-[14px] text-fd-ink-muted">SDK {SDK_TAG}</p>
 
-      <nav class="flex flex-wrap gap-2.5" aria-label="Documentation sections">
-        <a href="#agent" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          0. AI agent install
-        </a>
-        <a href="#self-host" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          1. Self-host Worker
-        </a>
-        <a href="#github-app" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          2. GitHub App setup
-        </a>
-        <a href="#apps-json" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          3. apps.json
-        </a>
-        <a href="#sdks" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          4. SDK installs
-        </a>
-        <a href="#contract" class="rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[14px] font-semibold text-fd-ink no-underline hover:bg-fd-subtle">
-          5. Contract v2
-        </a>
+      <nav aria-label="Documentation sections">
+        <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a href={link.href} class="font-semibold text-fd-ink underline">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </nav>
     </div>
   </section>
 
-  <AgentInstall variant="full" idPrefix="docs-agent" />
+  <section class="border-b border-fd-hairline py-12" id="platforms" aria-labelledby="platforms-heading">
+    <div class="fd-container space-y-6">
+      <div>
+        <h2 id="platforms-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          Choose your platform
+        </h2>
+        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+          Each guide has requirements, install, configure, voice input, permissions, and troubleshooting. The Flutter and React Native guides open the same native form as iOS and Android.
+        </p>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          PLATFORM_DOCS.map((doc) => (
+            <li>
+              <a
+                href={routePath(doc.routeId)}
+                class="flex h-full flex-col gap-3 rounded-[4px] border border-fd-border bg-fd-surface p-5 text-fd-ink no-underline hover:bg-fd-subtle"
+              >
+                <PlatformMark platform={doc.id} size={36} class="text-fd-ink" />
+                <span class="text-[20px] font-bold">{doc.name}</span>
+                <span class="text-[15px] text-fd-ink-secondary">{doc.tagline}</span>
+                <span class="mt-auto text-[15px] font-semibold underline">Open the guide</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="agent" aria-labelledby="agent-heading">
+    <div class="fd-container space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="agent-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+            Install with your AI agent
+          </h2>
+          <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+            Paste one line into your coding agent. It reads the Feedback Duck skill, shows you a plan, and waits for your "yes" before it changes files.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
+            View as Markdown
+          </a>
+          <a href={routePath("skill")} data-track="skill_md_click" class="fd-btn-outline text-[15px]">
+            Read SKILL.md
+          </a>
+        </div>
+      </div>
+      <div class="flex max-w-[900px] flex-col gap-6">
+        <div class="flex flex-col gap-3">
+          <CodeBlock
+            title="Recommended: paste into your coding agent"
+            meta="One line"
+            lang="text"
+            code={AGENT_PROMPT}
+            track="agent_prompt_copy"
+          />
+          <AgentLogos />
+        </div>
+        <CodeBlock
+          title="Alternative: install the agent skill"
+          meta="skills CLI"
+          lang="bash"
+          code={SKILLS_ADD_CMD}
+          track="skills_add_copy"
+        />
+      </div>
+    </div>
+  </section>
 
   <section class="border-b border-fd-hairline py-12" id="self-host" aria-labelledby="self-host-heading">
     <div class="fd-container space-y-6">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 01</span>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Step 1</span>
         <h2 id="self-host-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
           Self-host the Cloudflare Worker
         </h2>
@@ -101,41 +169,32 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Clone and install dependencies</span>
-            <span class="fd-code-meta">Bun + Wrangler</span>
-          </div>
-          <pre class="fd-code-pre"><code>{WORKER_INSTALL_CMD}</code></pre>
-        </div>
-
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Attach custom domain in wrangler.jsonc</span>
-            <span class="fd-code-meta">workers_dev: false</span>
-          </div>
-          <pre class="fd-code-pre"><code>{WRANGLER_ROUTE_SNIPPET}</code></pre>
-        </div>
+        <CodeBlock title="Clone and install dependencies" meta="Bun + Wrangler" lang="bash" code={WORKER_INSTALL_CMD} />
+        <CodeBlock
+          title="Attach custom domain in wrangler.jsonc"
+          meta="workers_dev: false"
+          lang="json"
+          code={WRANGLER_ROUTE_SNIPPET}
+        />
       </div>
 
       <p class="m-0 text-[16px] text-fd-ink-secondary">
-        Configure an R2 bucket lifecycle rule that covers <code class="text-[14px]">shots/</code> and <code class="text-[14px]">voice/</code> (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after sections 02 and 03.
+        Configure an R2 bucket lifecycle rule that covers <code class="text-[14px]">shots/</code> and <code class="text-[14px]">voice/</code> (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after steps 2 and 3.
       </p>
 
-      <div class="fd-code-card">
-        <div class="fd-code-head">
-          <span>Create R2 bucket and 180-day lifecycle rules</span>
-          <span class="fd-code-meta">shots/ + voice/</span>
-        </div>
-        <pre class="fd-code-pre"><code>{R2_LIFECYCLE_CMD}</code></pre>
-      </div>
+      <CodeBlock
+        title="Create R2 bucket and 180-day lifecycle rules"
+        meta="shots/ + voice/"
+        lang="bash"
+        code={R2_LIFECYCLE_CMD}
+      />
     </div>
   </section>
 
   <section class="border-b border-fd-hairline py-12" id="github-app" aria-labelledby="github-app-heading">
     <div class="fd-container space-y-6">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 02</span>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Step 2</span>
         <h2 id="github-app-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
           Create your GitHub App
         </h2>
@@ -146,13 +205,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Manifest CLI setup</span>
-            <span class="fd-code-meta">scripts/setup-github-app.ts</span>
-          </div>
-          <pre class="fd-code-pre"><code>{GITHUB_APP_CMD}</code></pre>
-        </div>
+        <CodeBlock title="Manifest CLI setup" meta="scripts/setup-github-app.ts" lang="bash" code={GITHUB_APP_CMD} />
 
         <div class="overflow-hidden rounded-[4px] border border-fd-border bg-fd-surface">
           <div class="border-b border-fd-border bg-fd-inset px-4 py-3 text-[16px] font-bold text-fd-ink">
@@ -182,7 +235,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
   <section class="border-b border-fd-hairline py-12" id="apps-json" aria-labelledby="apps-json-heading">
     <div class="fd-container space-y-6">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 03</span>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Step 3</span>
         <h2 id="apps-json-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
           Configure apps.json
         </h2>
@@ -193,13 +246,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>apps.json</span>
-            <span class="fd-code-meta">cp apps.example.json apps.json</span>
-          </div>
-          <pre class="fd-code-pre"><code>{APPS_JSON_SAMPLE}</code></pre>
-        </div>
+        <CodeBlock title="apps.json" meta="cp apps.example.json apps.json" lang="json" code={APPS_JSON_SAMPLE} />
 
         <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[16px] text-fd-ink-secondary">
           <li class="rounded-[3px] border border-fd-border bg-fd-surface p-4">
@@ -217,162 +264,33 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </ul>
       </div>
 
-      <div class="fd-code-card">
-        <div class="fd-code-head">
-          <span>Upload secrets, verify, and deploy</span>
-          <span class="fd-code-meta">scripts/verify.sh</span>
-        </div>
-        <pre class="fd-code-pre"><code>{WORKER_SECRETS_DEPLOY_CMD}</code></pre>
-      </div>
+      <CodeBlock
+        title="Upload secrets, verify, and deploy"
+        meta="scripts/verify.sh"
+        lang="bash"
+        code={WORKER_SECRETS_DEPLOY_CMD}
+      />
 
       <p class="m-0 text-[16px] text-fd-ink-secondary">
-        Use the App ID that the helper printed in section 02. Save{" "}
+        Use the App ID that the helper printed in step 2. Save{" "}
         <code class="text-[14px]">.github-app.pkcs8.pem</code> in your password manager, then delete it. Verify your route with{" "}
         <code class="text-[14px]">scripts/smoke.sh</code>.
       </p>
     </div>
   </section>
 
-  <section class="border-b border-fd-hairline py-12" id="sdks" aria-labelledby="sdks-heading">
+  <section class="border-b border-fd-hairline py-12" id="config" aria-labelledby="config-heading">
     <div class="fd-container space-y-8">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 04</span>
-        <h2 id="sdks-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
-          Install and configure the SDKs
+        <h2 id="config-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          SDK config options
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
-          <a href={SITE_CONFIG.repos.sdk} class="underline">FeedbackDuck/sdk</a> supports iOS 17 or later (Swift 6), Android minSdk 26 or later (Jetpack Compose), Flutter, and React Native / Expo. The Flutter and React Native wrappers open the same native UI. You must pass your own HTTPS Worker URL.
+          All four SDKs share one config. The names are the same on every platform. The platform guides show the exact syntax.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2" id="android-sdk">
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Android · Git submodule install</span>
-            <span class="fd-code-meta">Tag {SDK_TAG}</span>
-          </div>
-          <pre class="fd-code-pre"><code>{ANDROID_INSTALL_CMD}</code></pre>
-        </div>
-
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Android · Gradle composite build</span>
-            <span class="fd-code-meta">Gradle 9.2.1+ · AGP 9.0.1+ · Kotlin 2.2.10+</span>
-          </div>
-          <pre class="fd-code-pre"><code>{ANDROID_GRADLE_SNIPPET}</code></pre>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {
-          SDK_SNIPPETS.map((snippet) => (
-            <div class="fd-code-card">
-              <div class="fd-code-head">
-                <span>{snippet.title}</span>
-                <span class="fd-code-meta">{snippet.meta}</span>
-              </div>
-              <div class="fd-shiki">
-                <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
-              </div>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="rounded-[4px] border border-fd-border bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
-        <strong class="text-fd-ink">Android host note:</strong> Call <code class="text-[14px]">enableEdgeToEdge()</code> in your host Activity so the floating bubble tracks keyboard insets reliably. Trigger feedback manually from any screen with{" "}
-        <code class="text-[14px]">FeedbackDuck.present()</code> on iOS or <code class="text-[14px]">FeedbackDuck.present(context)</code> on Android.
-      </div>
-
-      <div class="space-y-4" id="wrappers">
-        <div class="space-y-2">
-          <h3 class="m-0 text-[22px] font-bold text-fd-ink">Flutter and React Native / Expo</h3>
-          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-            SDK 3.1.0 adds two wrappers. Both open the native form, bubble, screenshot editor, and voice recorder. They add no second copy of the UI. Install from Git or from the GitHub release tarball. There is no pub.dev package and no npm registry package.
-          </p>
-        </div>
-
-        <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-2">
-          {
-            WRAPPER_REQUIREMENTS.map((row) => (
-              <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
-                <strong class="block text-fd-ink">{row.platform}</strong>
-                <span class="mt-1 block">{row.requirement}</span>
-              </li>
-            ))
-          }
-        </ul>
-
-        <div class="space-y-3" id="flutter">
-          <h4 class="m-0 text-[19px] font-bold text-fd-ink">Flutter</h4>
-          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-            Add the Git dependency to <code class="text-[14px]">pubspec.yaml</code>, then run <code class="text-[14px]">flutter pub get</code>. <code class="text-[14px]">FeedbackDuck.configure</code> attaches the bubble and the shake overlay. Call <code class="text-[14px]">FeedbackDuck.present()</code> from any button.
-          </p>
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {
-              FLUTTER_SNIPPETS.map((snippet) => (
-                <div class="fd-code-card">
-                  <div class="fd-code-head">
-                    <span>{snippet.title}</span>
-                    <span class="fd-code-meta">{snippet.meta}</span>
-                  </div>
-                  <div class="fd-shiki">
-                    <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
-                  </div>
-                </div>
-              ))
-            }
-          </div>
-        </div>
-
-        <div class="space-y-3" id="react-native">
-          <h4 class="m-0 text-[19px] font-bold text-fd-ink">React Native / Expo</h4>
-          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-            Install the release tarball, add the config plugin to <code class="text-[14px]">app.json</code>, then run <code class="text-[14px]">npx expo prebuild --clean</code> and build a development client. Expo Go does not work. The plugin sets the iOS deployment target and the Android minSdk. Set <code class="text-[14px]">"voice": true</code> only when you turn on voice notes.
-          </p>
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {
-              REACT_NATIVE_SNIPPETS.map((snippet) => (
-                <div class="fd-code-card">
-                  <div class="fd-code-head">
-                    <span>{snippet.title}</span>
-                    <span class="fd-code-meta">{snippet.meta}</span>
-                  </div>
-                  <div class="fd-shiki">
-                    <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
-                  </div>
-                </div>
-              ))
-            }
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-4" id="overlay">
-        <div class="space-y-2">
-          <h3 class="m-0 text-[22px] font-bold text-fd-ink">Host-less overlay for UIKit and Android Views</h3>
-          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{OVERLAY_SUMMARY}</p>
-        </div>
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {
-            OVERLAY_SNIPPETS.map((snippet) => (
-              <div class="fd-code-card">
-                <div class="fd-code-head">
-                  <span>{snippet.title}</span>
-                  <span class="fd-code-meta">{snippet.meta}</span>
-                </div>
-                <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
-              </div>
-            ))
-          }
-        </div>
-        <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
-          <p class="m-0">{OVERLAY_HOST_PATH_NOTE}</p>
-        </div>
-      </div>
-
       <div>
-        <h3 class="m-0 mb-4 text-[22px] font-bold text-fd-ink">FeedbackDuckConfig options</h3>
         <div class="space-y-3 md:hidden">
           {
             SDK_CONFIG_FIELDS.map((row) => (
@@ -389,6 +307,7 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </div>
         <div class="hidden overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface md:block">
           <table class="w-full border-collapse text-start text-[15px]">
+            <caption class="sr-only">FeedbackDuckConfig options</caption>
             <thead>
               <tr class="border-b border-fd-border bg-fd-inset text-start text-[13px] font-semibold uppercase tracking-wide text-fd-ink-muted">
                 <th class="px-4 py-3 text-start">Field</th>
@@ -435,19 +354,19 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         <div class="space-y-2">
           <h3 class="m-0 text-[22px] font-bold text-fd-ink">Voice input</h3>
           <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{VOICE_INPUT_SUMMARY}</p>
-        </div>
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {
-            VOICE_CONFIG_SNIPPETS.map((snippet) => (
-              <div class="fd-code-card">
-                <div class="fd-code-head">
-                  <span>{snippet.title}</span>
-                  <span class="fd-code-meta">{snippet.meta}</span>
-                </div>
-                <pre class="fd-code-pre"><code>{snippet.code}</code></pre>
-              </div>
-            ))
-          }
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+            Setup per platform:{" "}
+            {
+              PLATFORM_DOCS.map((doc, index) => (
+                <>
+                  {index > 0 && ", "}
+                  <a href={`${routePath(doc.routeId)}#voice-input`} class="underline">
+                    {doc.name}
+                  </a>
+                </>
+              ))
+            }.
+          </p>
         </div>
         <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-2">
           {
@@ -482,34 +401,24 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </div>
       </div>
 
-      <div class="space-y-3" id="migrate">
-        <h3 class="m-0 text-[22px] font-bold text-fd-ink">Migrating from v2 to v3</h3>
+      <div class="space-y-3" id="overlay">
+        <h3 class="m-0 text-[22px] font-bold text-fd-ink">Host-less overlay for UIKit and Android Views</h3>
+        <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{OVERLAY_SUMMARY}</p>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-          v3.0.0 is a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
+          Setup per platform:{" "}
+          {
+            PLATFORM_DOCS.map((doc, index) => (
+              <>
+                {index > 0 && ", "}
+                <a href={`${routePath(doc.routeId)}#triggers`} class="underline">
+                  {doc.name}
+                </a>
+              </>
+            ))
+          }.
         </p>
-        <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-          {SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change.
-        </p>
-        <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
-          <table class="w-full border-collapse text-start text-[15px]">
-            <caption class="sr-only">Migration from v2 to v3</caption>
-            <thead>
-              <tr class="border-b border-fd-border bg-fd-inset text-start text-[13px] font-semibold uppercase tracking-wide text-fd-ink-muted">
-                <th class="px-4 py-3 text-start">v2.x</th>
-                <th class="px-4 py-3 text-start">v3.0.0</th>
-              </tr>
-            </thead>
-            <tbody>
-              {
-                SDK_MIGRATION_ROWS.map((row) => (
-                  <tr class="border-b border-fd-hairline last:border-b-0">
-                    <td class="px-4 py-3 font-mono text-[13.5px] text-fd-ink-secondary">{row.v2}</td>
-                    <td class="px-4 py-3 font-mono text-[13.5px] text-fd-ink">{row.v3}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
+        <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
+          <p class="m-0">{OVERLAY_HOST_PATH_NOTE}</p>
         </div>
       </div>
     </div>
@@ -519,7 +428,6 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
     <div class="fd-container space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Section 05</span>
           <h2 id="contract-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
             API contract v2
           </h2>
@@ -565,13 +473,12 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       </div>
 
       <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <div class="fd-code-card">
-          <div class="fd-code-head">
-            <span>Sample report part (JSON)</span>
-            <span class="fd-code-meta">POST /v2/feedback · multipart/form-data</span>
-          </div>
-          <pre class="fd-code-pre"><code>{API_REQUEST_SAMPLE}</code></pre>
-        </div>
+        <CodeBlock
+          title="Sample report part (JSON)"
+          meta="POST /v2/feedback · multipart/form-data"
+          lang="json"
+          code={API_REQUEST_SAMPLE}
+        />
 
         <div class="min-w-0 overflow-hidden rounded-[4px] border border-fd-border bg-fd-surface">
           <div class="border-b border-fd-border bg-fd-inset px-4 py-3 text-[16px] font-bold text-fd-ink">
@@ -609,5 +516,53 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
     </div>
   </section>
 
+  <section class="border-b border-fd-hairline py-12" id="migrate" aria-labelledby="migrate-heading">
+    <div class="fd-container space-y-4">
+      <h2 id="migrate-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">
+        Migrating from v2 to v3
+      </h2>
+      <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+        v3.0.0 is a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
+      </p>
+      <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+        {SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change.
+      </p>
+      <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
+        <table class="w-full border-collapse text-start text-[15px]">
+          <caption class="sr-only">Migration from v2 to v3</caption>
+          <thead>
+            <tr class="border-b border-fd-border bg-fd-inset text-start text-[13px] font-semibold uppercase tracking-wide text-fd-ink-muted">
+              <th class="px-4 py-3 text-start">v2.x</th>
+              <th class="px-4 py-3 text-start">v3.0.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SDK_MIGRATION_ROWS.map((row) => (
+                <tr class="border-b border-fd-hairline last:border-b-0">
+                  <td class="px-4 py-3 font-mono text-[13.5px] text-fd-ink-secondary">{row.v2}</td>
+                  <td class="px-4 py-3 font-mono text-[13.5px] text-fd-ink">{row.v3}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <DeployBand />
+
+  <script is:inline define:vars={{ legacyHashes: LEGACY_DOC_HASHES }}>
+    // Old links used #sdks, #android-sdk, #flutter, #react-native, and #wrappers on this page.
+    // Those sections now live on one page per platform.
+    function redirectLegacyHash() {
+      const target = legacyHashes[window.location.hash];
+      if (target) {
+        window.location.replace(target);
+      }
+    }
+    redirectLegacyHash();
+    window.addEventListener("hashchange", redirectLegacyHash);
+  </script>
 </BaseLayout>
