@@ -82,16 +82,20 @@ const snippets = [
             <div class="fd-code-card">
               <div class="fd-code-head">
                 <span class="inline-flex flex-wrap items-center gap-2">
-                  <span
-                    class:list={[
-                      "rounded-[3px] border px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]",
-                      snippet.recommended
-                        ? "border-fd-accent-border bg-fd-accent text-fd-on-accent"
-                        : "border-fd-border bg-fd-surface text-fd-ink-muted",
-                    ]}
-                  >
-                    {snippet.badge}
-                  </span>
+                  {
+                    !compact && (
+                      <span
+                        class:list={[
+                          "rounded-[3px] border px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]",
+                          snippet.recommended
+                            ? "border-fd-accent-border bg-fd-accent text-fd-on-accent"
+                            : "border-fd-border bg-fd-surface text-fd-ink-muted",
+                        ]}
+                      >
+                        {snippet.badge}
+                      </span>
+                    )
+                  }
                   <span>{snippet.title}</span>
                 </span>
                 <span class="flex items-center gap-3">

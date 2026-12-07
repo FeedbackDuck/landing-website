@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
+  FEATURE_GROUPS,
+  HERO_FLOW,
   HERO_SHOTS,
+  HOME_DOCS,
+  PLATFORM_LINKS,
   PRIVACY_TILES,
   SDK_SNIPPETS,
+  SELF_HOST_CHECKLIST,
   VOICE_FEATURES,
   WORKFLOW_STEPS,
 } from "./home-content.ts";
+import { buildHomeMarkdown } from "./home-markdown.ts";
 import { SITE_ANALYTICS_DISCLOSURE } from "./privacy-content.ts";
 
 describe("home content", () => {
@@ -90,7 +96,89 @@ describe("home content", () => {
     assert.ok(HERO_SHOTS.issue.alt.length > 0);
   });
 
-  it("labels the SDK snippets with the right Shiki language", () => {
+  it("groups the features into Capture, Delivery, Privacy, and Developer", () => {
+    assert.deepEqual(
+      FEATURE_GROUPS.map((group) => group.id),
+      ["capture", "delivery", "privacy", "developer"],
+    );
+    const titles = FEATURE_GROUPS.flatMap((group) => group.features.map((f) => f.title));
+    assert.equal(new Set(titles).size, titles.length, "feature titles are unique");
+    assert.ok(titles.length >= 18, "the home page lists every shipped feature");
+  });
+
+  it("gives each feature an icon, one line, and a docs link", () => {
+    const iconFile = readFileSync("src/components/LucideIcon.astro", "utf8");
+    const knownRoutes = Object.values(HOME_DOCS);
+    for (const group of FEATURE_GROUPS) {
+      assert.ok(group.features.length >= 4, `${group.id} has at least four features`);
+      for (const feature of group.features) {
+        assert.ok(iconFile.includes(`"${feature.icon}"`), `${feature.icon} is a Lucide icon`);
+        assert.ok(feature.title.trim().length > 0);
+        assert.ok(feature.body.length <= 120, `${feature.title} stays one line`);
+        assert.ok(feature.linkLabel.trim().length > 0);
+        assert.ok(feature.href.startsWith("/"), `${feature.title} links to a site path`);
+        assert.ok(knownRoutes.includes(feature.href as never), `${feature.href} is a docs route`);
+      }
+    }
+  });
+
+  it("links the four platform marks to their docs pages", () => {
+    assert.deepEqual(
+      PLATFORM_LINKS.map((platform) => platform.href),
+      ["/docs/ios/", "/docs/android/", "/docs/flutter/", "/docs/react-native/"],
+    );
+    assert.deepEqual(
+      PLATFORM_LINKS.map((platform) => platform.brand),
+      ["swift", "android", "flutter", "react"],
+    );
+    for (const platform of PLATFORM_LINKS) {
+      assert.ok(
+        platform.label.startsWith(platform.name),
+        "the accessible name starts with the text",
+      );
+    }
+    assert.equal(
+      PLATFORM_LINKS.find((platform) => platform.id === "react-native")?.note,
+      "incl. Expo",
+    );
+  });
+
+  it("describes the Worker as a stateless proxy", () => {
+    assert.equal(HERO_FLOW.worker.note, "stateless proxy");
+    assert.ok(HERO_FLOW.worker.body.includes("Stores nothing"));
+  });
+
+  it("keeps MIT and pill copy off the home page", () => {
+    const text = JSON.stringify([
+      FEATURE_GROUPS,
+      PLATFORM_LINKS,
+      HERO_FLOW,
+      VOICE_FEATURES,
+      PRIVACY_TILES,
+      SELF_HOST_CHECKLIST,
+      WORKFLOW_STEPS,
+    ]);
+    assert.ok(!/\bMIT\b/.test(text), "no MIT on the home page");
+    assert.ok(!text.includes("Open Source ·"), "no Open Source chip");
+  });
+
+  it("builds a home Markdown twin with no code blocks and no MIT", () => {
+    const md = buildHomeMarkdown();
+    assert.ok(md.startsWith("# Feedback Duck"));
+    assert.ok(!md.includes("```"), "no fenced code");
+    assert.ok(!/\bMIT\b/.test(md), "no MIT");
+    for (const group of FEATURE_GROUPS) {
+      assert.ok(md.includes(`### ${group.title}`), `${group.title} group is listed`);
+      for (const feature of group.features) {
+        assert.ok(md.includes(feature.title), `${feature.title} is listed`);
+      }
+    }
+    for (const platform of PLATFORM_LINKS) {
+      assert.ok(md.includes(`https://feedbackduck.eslamx.com${platform.href}`));
+    }
+  });
+
+  it("keeps the install snippets for the docs page and agent files", () => {
     assert.deepEqual(
       SDK_SNIPPETS.map((snippet) => snippet.lang),
       ["swift", "kotlin"],

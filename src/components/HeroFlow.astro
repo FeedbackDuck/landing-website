@@ -1,66 +1,97 @@
 ---
 /**
- * Hero visual: phone form, then a connector, then the GitHub issue.
- * Below lg the three parts stack. From lg the issue sits behind (top right) and the
- * phone sits in front (bottom left), joined by an elbow connector.
- * One calm CSS loop (see `.fd-flow` in global.css) traces the phone frame,
- * runs along the connector, and traces the issue card. Reduced motion keeps static borders.
+ * Hero flow: phone (the SDK) -> your Worker (stateless proxy) -> GitHub issue.
+ * Below lg the three nodes stack. From lg they sit in one row.
+ * Each link between nodes is an SVG path. One small packet travels phone -> Worker -> issue
+ * in a 7 s loop (CSS only, transform and opacity). Reduced motion shows the static path.
+ * The packet is decorative. The figure label and the node text describe the flow.
  */
 import { Image } from "astro:assets";
-import { HERO_SHOTS } from "../application/home-content";
+import { HERO_FLOW, HERO_SHOTS } from "../application/home-content";
 import heroForm from "../assets/shots/hero-form.png";
 import heroIssue from "../assets/shots/hero-issue.png";
+import BrandLogo from "./BrandLogo.astro";
+import LucideIcon from "./LucideIcon.astro";
 ---
 
-<section class="fd-flow" aria-label="In-app form to GitHub issue flow">
-  <figure class="fd-flow-phone m-0">
+<figure class="fd-flow m-0" aria-label={HERO_FLOW.label}>
+  <div class="fd-node fd-node--phone">
+    <div class="fd-node-cap">
+      <LucideIcon name="smartphone" class="h-4 w-4" />
+      <span>{HERO_FLOW.phone.title}</span>
+      <span class="fd-node-cap-note">{HERO_FLOW.phone.note}</span>
+    </div>
     <div class="fd-flow-bezel">
       <Image
         src={heroForm}
         alt={HERO_SHOTS.form.alt}
-        width={300}
+        width={240}
         densities={[1, 2, 3]}
         quality={90}
-        class="block h-auto w-full rounded-[32px]"
+        class="block h-auto w-full rounded-[28px]"
         loading="eager"
         fetchpriority="high"
       />
     </div>
-    <span class="fd-trace fd-trace--phone" aria-hidden="true"></span>
-    <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--phone"></span></span>
-  </figure>
-
-  <div class="fd-flow-elbow" aria-hidden="true">
-    <span class="fd-flow-leg fd-flow-leg--x"></span>
-    <span class="fd-flow-leg fd-flow-leg--y"></span>
   </div>
 
-  <div class="fd-flow-link" aria-hidden="true">
-    <code class="fd-flow-label">POST /v2/feedback</code>
-    <span class="fd-flow-track"></span>
+  <div class="fd-seg fd-seg--one" aria-hidden="true">
+    <code class="fd-seg-label">{HERO_FLOW.postLabel}</code>
+    <div class="fd-seg-track">
+      <svg class="fd-seg-line" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="fd-seg-h" d="M0 50H100" vector-effect="non-scaling-stroke"></path>
+        <path class="fd-seg-v" d="M50 0V100" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <svg class="fd-seg-head" aria-hidden="true" focusable="false" viewBox="0 0 10 10">
+        <path d="M2 1L7 5L2 9"></path>
+      </svg>
+      <span class="fd-packet fd-packet--one"></span>
+    </div>
   </div>
 
-  <figure class="fd-flow-issue m-0">
-    <Image
-      src={heroIssue}
-      alt={HERO_SHOTS.issue.alt}
-      widths={[600, 1200, 1800]}
-      sizes="(min-width: 1024px) 580px, calc(100vw - 36px)"
-      quality={90}
-      class="block h-auto w-full rounded-[7px]"
-      loading="eager"
-    />
-    <span class="fd-trace fd-trace--issue" aria-hidden="true"></span>
-    <span class="fd-trace-blur" aria-hidden="true"><span class="fd-trace fd-trace--issue"></span></span>
-  </figure>
-</section>
+  <div class="fd-node fd-node--worker">
+    <div class="fd-worker">
+      <span class="fd-worker-mark">
+        <BrandLogo name="cloudflare" colored class="h-9 w-9" />
+      </span>
+      <div class="min-w-0">
+        <p class="fd-worker-title">{HERO_FLOW.worker.title}</p>
+        <p class="fd-worker-note">{HERO_FLOW.worker.note}</p>
+      </div>
+      <p class="fd-worker-body">{HERO_FLOW.worker.body}</p>
+    </div>
+  </div>
 
-<script>
-  // Pause the trace loop while the hero is off screen, so the page does not repaint it for nothing.
-  const flow = document.querySelector<HTMLElement>(".fd-flow");
-  if (flow && "IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      flow.classList.toggle("fd-flow--paused", !entry?.isIntersecting);
-    }).observe(flow);
-  }
-</script>
+  <div class="fd-seg fd-seg--two" aria-hidden="true">
+    <code class="fd-seg-label">{HERO_FLOW.issueLabel}</code>
+    <div class="fd-seg-track">
+      <svg class="fd-seg-line" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="fd-seg-h" d="M0 50H100" vector-effect="non-scaling-stroke"></path>
+        <path class="fd-seg-v" d="M50 0V100" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <svg class="fd-seg-head" aria-hidden="true" focusable="false" viewBox="0 0 10 10">
+        <path d="M2 1L7 5L2 9"></path>
+      </svg>
+      <span class="fd-packet fd-packet--two"></span>
+    </div>
+  </div>
+
+  <div class="fd-node fd-node--issue">
+    <div class="fd-node-cap">
+      <BrandLogo name="github" class="h-4 w-4" />
+      <span>{HERO_FLOW.issue.title}</span>
+      <span class="fd-node-cap-note">{HERO_FLOW.issue.note}</span>
+    </div>
+    <div class="fd-flow-issue">
+      <Image
+        src={heroIssue}
+        alt={HERO_SHOTS.issue.alt}
+        widths={[600, 1200, 1800]}
+        sizes="(min-width: 1024px) 560px, calc(100vw - 36px)"
+        quality={90}
+        class="block h-auto w-full rounded-[5px]"
+        loading="eager"
+      />
+    </div>
+  </div>
+</figure>

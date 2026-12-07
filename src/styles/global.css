@@ -291,56 +291,137 @@
   display: inline-flex;
 }
 
-/* Hero flow: phone -> connector -> GitHub issue.
- * One 5 s loop. A light segment traces the phone frame, runs along the
- * connector, then traces the issue card. CSS only. */
-@property --fd-a {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-/* Hero layout: copy, then visual. From lg they sit side by side. */
+/* Hero: centered copy, platform marks, then the flow. */
 .fd-hero {
   display: grid;
-  gap: 40px;
+  gap: 44px;
 }
 
 .fd-hero-copy {
-  max-width: 780px;
+  max-width: 820px;
   margin-inline: auto;
   text-align: center;
 }
 
 @media (min-width: 1024px) {
-  /* The hero gets a wider frame than the rest of the page, so the layered visual stays large. */
+  /* The flow row gets a wider frame than the 1120 px page container. */
   .fd-container.fd-hero {
-    max-width: 1320px;
-  }
-
-  .fd-hero {
-    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-    align-items: center;
-    gap: 36px;
-  }
-
-  .fd-hero-copy {
-    margin-inline: 0;
-    text-align: start;
+    max-width: 1240px;
   }
 }
 
-@media (min-width: 1280px) {
-  .fd-hero {
-    grid-template-columns: minmax(0, 404px) minmax(0, 1fr);
-    gap: 48px;
+/* Cropped phone shot: shows the message field with the mic and the marked-up screenshot. */
+.fd-crop {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid var(--fd-border);
+  border-radius: 24px;
+  background-color: var(--fd-surface);
+}
+
+.fd-crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+/* Platform marks: monochrome, brand colour on hover and focus. */
+.fd-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px 30px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fd-platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fd-ink-secondary);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fd-platform .fd-brand {
+  flex: none;
+  color: var(--fd-ink-muted);
+  transition: color 0.15s ease;
+}
+
+.fd-platform:is(:hover, :focus-visible) {
+  color: var(--fd-ink);
+}
+
+.fd-platform:is(:hover, :focus-visible) .fd-brand {
+  color: var(--brand, currentColor);
+}
+
+.fd-platform-note {
+  display: block;
+  margin-top: 2px;
+  padding-inline-start: 38px;
+  color: var(--fd-ink-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.fd-brand[data-brand="swift"] {
+  --brand: #f05138;
+}
+.fd-brand[data-brand="android"] {
+  --brand: #1f9d5c;
+}
+.fd-brand[data-brand="flutter"] {
+  --brand: #02569b;
+}
+.fd-brand[data-brand="react"] {
+  --brand: #1a9fc9;
+}
+.fd-brand[data-brand="cloudflare"] {
+  --brand: #f38020;
+}
+.fd-brand[data-brand="github"] {
+  --brand: var(--fd-ink);
+}
+.fd-brand--on {
+  color: var(--brand);
+}
+
+:root[data-theme="dark"] .fd-brand[data-brand="android"] {
+  --brand: #3ddc84;
+}
+:root[data-theme="dark"] .fd-brand[data-brand="flutter"] {
+  --brand: #54c5f8;
+}
+:root[data-theme="dark"] .fd-brand[data-brand="react"] {
+  --brand: #61dafb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fd-brand[data-brand="android"] {
+    --brand: #3ddc84;
+  }
+  :root:not([data-theme="light"]) .fd-brand[data-brand="flutter"] {
+    --brand: #54c5f8;
+  }
+  :root:not([data-theme="light"]) .fd-brand[data-brand="react"] {
+    --brand: #61dafb;
   }
 }
 
+/* Hero flow: phone -> Worker -> issue. Stacked below lg, one row from lg.
+ * Loop: 7 s. Packet one runs 0 to 2.4 s. Packet two starts at 3.2 s (animation-delay). */
 .fd-flow {
-  --fd-loop: 5s;
-  --fd-phone-exit: 180deg;
-  --fd-issue-entry: 0deg;
+  --fd-loop: 7s;
+  --fd-packet: 10px;
+  --fd-seg-len: 92px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -348,348 +429,354 @@
   min-width: 0;
 }
 
-.fd-flow-phone,
-.fd-flow-issue {
+.fd-node {
   position: relative;
   min-width: 0;
 }
 
-.fd-flow-phone {
-  width: min(300px, 78vw);
-  border-radius: 44px;
+.fd-node--phone {
+  width: min(232px, 68vw);
+}
+
+.fd-node--worker {
+  width: min(300px, 100%);
+}
+
+.fd-node--issue {
+  width: 100%;
+}
+
+.fd-node-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+  color: var(--fd-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fd-node-cap-note {
+  color: var(--fd-ink-muted);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .fd-flow-bezel {
-  padding: 10px;
-  border-radius: 44px;
+  padding: 8px;
+  border-radius: 38px;
   background-color: #1b2028;
   border: 1px solid var(--fd-border);
 }
 
 .fd-flow-issue {
-  width: 100%;
-  border-radius: 8px;
+  position: relative;
+  border-radius: 7px;
   border: 1px solid var(--fd-border);
   background-color: var(--fd-surface);
 }
 
-.fd-flow-link {
-  display: flex;
-  flex-direction: row-reverse;
+.fd-worker {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 14px;
+  padding: 18px;
+  border: 1px solid var(--fd-border);
+  border-top: 3px solid var(--fd-ink);
+  border-radius: 4px;
+  background-color: var(--fd-surface);
+}
+
+.fd-worker-mark {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding-block: 10px;
-}
-
-.fd-flow-label {
-  white-space: nowrap;
-  border-radius: 3px;
+  width: 52px;
+  height: 52px;
   border: 1px solid var(--fd-border);
-  background-color: var(--fd-surface);
-  padding: 4px 8px;
-  font-size: 11.5px;
+  border-radius: 3px;
+  background-color: var(--fd-inset);
+}
+
+.fd-worker-title {
+  margin: 0;
   color: var(--fd-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.fd-flow-track {
-  position: relative;
-  display: block;
-  width: 3px;
-  height: 56px;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--fd-border);
+.fd-worker-note {
+  margin: 2px 0 0;
+  color: var(--fd-ink-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
 }
 
-.fd-flow-track::after {
+.fd-worker-body {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--fd-ink-secondary);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+
+/* Receive ring: a 2px bill-coloured outline that fades in as the packet arrives. */
+.fd-worker::after,
+.fd-flow-issue::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
-  top: -40px;
-  height: 40px;
+  inset: -1px;
+  border: 2px solid var(--fd-bill);
+  border-radius: inherit;
   opacity: 0;
-  background: linear-gradient(to bottom, transparent, var(--fd-bill), var(--fd-accent));
-  animation: fd-spark-y var(--fd-loop) linear infinite;
+  pointer-events: none;
+  animation: fd-ring var(--fd-loop) ease-in-out infinite;
 }
 
-.fd-flow-elbow {
+.fd-worker::after {
+  animation-name: fd-ring-worker;
+}
+
+/* Segment: an SVG path with an arrowhead and one packet. Vertical by default. */
+.fd-seg {
+  position: relative;
+  width: 100%;
+  height: var(--fd-seg-len);
+  display: flex;
+  justify-content: center;
+}
+
+.fd-seg-track {
+  position: relative;
+  width: 24px;
+  height: 100%;
+  container-type: size;
+}
+
+.fd-seg-line {
+  position: absolute;
+  inset: 0 0 7px;
+  width: 100%;
+  height: calc(100% - 7px);
+  overflow: visible;
+}
+
+.fd-seg-line path {
+  fill: none;
+  stroke: var(--fd-bill);
+  stroke-width: 2px;
+  stroke-dasharray: 6 5;
+}
+
+.fd-seg-h {
   display: none;
 }
 
-/* lg: a layered stage on a 786 x 640 grid of design units. Every box is a percentage,
- * so the whole stage scales with its column. The issue sits behind, top right.
- * The phone sits in front, bottom left, over the issue's left margin, clear of the table.
- * An elbow connector runs from the phone's right edge (y 66%) to the issue's bottom center. */
-@media (min-width: 1024px) {
-  .fd-flow {
-    --fd-phone-exit: 106deg;
-    --fd-issue-entry: 180deg;
-    display: block;
-    position: relative;
-    aspect-ratio: 786 / 640;
-  }
-
-  .fd-flow-issue {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 73.8%;
-    z-index: 1;
-    box-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
-  }
-
-  .fd-flow-phone {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 29.6%;
-    z-index: 2;
-  }
-
-  .fd-flow-bezel {
-    box-shadow:
-      0 0 0 6px var(--fd-canvas),
-      0 28px 56px -20px rgb(15 23 42 / 0.45);
-  }
-
-  .fd-flow-elbow {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .fd-flow-leg {
-    position: absolute;
-    overflow: hidden;
-    border-radius: 2px;
-    background-color: var(--fd-border);
-  }
-
-  .fd-flow-leg::after {
-    content: "";
-    position: absolute;
-    opacity: 0;
-  }
-
-  /* Horizontal leg: phone right edge to the elbow, at y 430. */
-  .fd-flow-leg--x {
-    left: 29.6%;
-    width: calc(33.5% + 1.5px);
-    top: calc(66% - 1.5px);
-    height: 3px;
-  }
-
-  .fd-flow-leg--x::after {
-    inset-block: 0;
-    left: -48px;
-    width: 48px;
-    background: linear-gradient(to right, transparent, var(--fd-bill), var(--fd-accent));
-    animation: fd-leg-x var(--fd-loop) linear infinite;
-  }
-
-  /* Vertical leg: the elbow up to the issue's bottom edge (y 335). */
-  .fd-flow-leg--y {
-    left: calc(63.1% - 1.5px);
-    width: 3px;
-    top: 52.3%;
-    height: calc(13.7% + 1.5px);
-  }
-
-  .fd-flow-leg--y::after {
-    inset-inline: 0;
-    top: 100%;
-    height: 32px;
-    background: linear-gradient(to top, transparent, var(--fd-bill), var(--fd-accent));
-    animation: fd-leg-y var(--fd-loop) linear infinite;
-  }
-
-  .fd-flow-link {
-    position: absolute;
-    left: calc(63.1% + 16px);
-    top: 59.2%;
-    transform: translateY(-50%);
-    padding: 0;
-  }
-
-  .fd-flow-track {
-    display: none;
-  }
+.fd-seg-head {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(90deg);
+  fill: none;
+  stroke: var(--fd-bill);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* The traced ring: a conic segment masked to a 2px border. */
-.fd-trace {
+.fd-seg-label {
   position: absolute;
-  inset: -1px;
-  padding: 3px;
-  border-radius: inherit;
-  pointer-events: none;
+  top: 50%;
+  inset-inline-start: calc(50% + 22px);
+  max-width: calc(50vw - 40px);
+  transform: translateY(-50%);
+  color: var(--fd-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.fd-packet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--fd-packet);
+  height: var(--fd-packet);
+  margin-left: calc(var(--fd-packet) / -2);
+  border: 1.5px solid var(--fd-ink);
+  border-radius: 2px;
+  background-color: var(--fd-accent);
   opacity: 0;
-  background: conic-gradient(
-    from calc(var(--fd-start) + var(--fd-a)),
-    transparent 0 64%,
-    color-mix(in srgb, var(--fd-bill) 70%, transparent) 86%,
-    var(--fd-accent) 99%,
-    transparent 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  animation: fd-trace-phone var(--fd-loop) linear infinite;
+  animation: fd-packet-y var(--fd-loop) infinite;
 }
 
-.fd-trace--phone {
-  --fd-start: var(--fd-phone-exit);
+.fd-packet--two {
+  animation-delay: 3.2s;
 }
 
-.fd-trace--issue {
-  --fd-start: var(--fd-issue-entry);
-  animation-name: fd-trace-issue;
-}
-
-/* A blurred copy gives the segment a soft glow. Filter on the parent runs after the child mask. */
-.fd-trace-blur {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  filter: blur(7px);
-  opacity: 1;
-}
-
-.fd-trace-blur .fd-trace {
-  padding: 5px;
-  inset: -3px;
-}
-
-@keyframes fd-trace-phone {
+@keyframes fd-packet-y {
   0% {
-    --fd-a: 0deg;
+    transform: translateY(0);
     opacity: 0;
+    animation-timing-function: ease-out;
   }
   4% {
+    transform: translateY(0);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
   34% {
-    --fd-a: 360deg;
+    transform: translateY(calc(100cqh - var(--fd-packet)));
     opacity: 1;
   }
-  39%,
+  38%,
   100% {
-    --fd-a: 360deg;
+    transform: translateY(calc(100cqh - var(--fd-packet)));
     opacity: 0;
   }
 }
 
-@keyframes fd-spark-x {
-  0%,
-  33% {
-    inset-inline-start: -48px;
+@keyframes fd-packet-x {
+  0% {
+    transform: translateX(0);
     opacity: 0;
+    animation-timing-function: ease-out;
   }
-  35% {
+  4% {
+    transform: translateX(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  34% {
+    transform: translateX(calc(100cqw - var(--fd-packet)));
     opacity: 1;
   }
-  50% {
-    inset-inline-start: 100%;
-    opacity: 1;
-  }
-  51%,
+  38%,
   100% {
-    inset-inline-start: 100%;
+    transform: translateX(calc(100cqw - var(--fd-packet)));
     opacity: 0;
   }
 }
 
-@keyframes fd-spark-y {
+/* The Worker ring shows when packet one lands (2.4 s). The issue ring when packet two lands (5.6 s). */
+@keyframes fd-ring-worker {
   0%,
-  33% {
-    top: -40px;
+  32% {
     opacity: 0;
   }
-  35% {
-    opacity: 1;
-  }
-  50% {
-    top: 100%;
-    opacity: 1;
-  }
-  51%,
-  100% {
-    top: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes fd-leg-x {
-  0%,
-  33% {
-    left: -48px;
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  44% {
-    left: 100%;
-    opacity: 1;
-  }
-  45%,
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes fd-leg-y {
-  0%,
-  43% {
-    top: 100%;
-    opacity: 0;
-  }
+  38%,
   44% {
     opacity: 1;
   }
-  50% {
-    top: -32px;
-    opacity: 1;
-  }
-  51%,
+  54%,
   100% {
-    top: -32px;
     opacity: 0;
   }
 }
 
-@keyframes fd-trace-issue {
+@keyframes fd-ring {
   0%,
-  48% {
-    --fd-a: 0deg;
+  77% {
     opacity: 0;
   }
-  52% {
+  83%,
+  91% {
     opacity: 1;
   }
-  90% {
-    --fd-a: 360deg;
-    opacity: 1;
-  }
-  96%,
+  98%,
   100% {
-    --fd-a: 360deg;
     opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fd-flow {
+    --fd-seg-len: 96px;
+    grid-template-columns: 190px var(--fd-seg-len) 190px var(--fd-seg-len) minmax(0, 1fr);
+    padding-bottom: 44px;
+  }
+
+  .fd-node--phone,
+  .fd-node--worker {
+    width: 100%;
+  }
+
+  .fd-node-cap {
+    position: absolute;
+    top: 100%;
+    left: -40px;
+    right: -40px;
+    margin-top: 14px;
+  }
+
+  .fd-seg {
+    width: var(--fd-seg-len);
+    height: 24px;
+  }
+
+  .fd-seg-track {
+    width: 100%;
+    height: 24px;
+  }
+
+  .fd-seg-line {
+    inset: 0 7px 0 0;
+    width: calc(100% - 7px);
+    height: 100%;
+  }
+
+  .fd-seg-h {
+    display: inline;
+  }
+
+  .fd-seg-v {
+    display: none;
+  }
+
+  .fd-seg-head {
+    left: auto;
+    right: 0;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .fd-seg-label {
+    top: auto;
+    bottom: calc(100% + 4px);
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    max-width: none;
+    transform: none;
+    text-align: center;
+  }
+
+  .fd-packet {
+    top: 50%;
+    left: 0;
+    margin-left: 0;
+    margin-top: calc(var(--fd-packet) / -2);
+    animation-name: fd-packet-x;
+  }
+}
+
+@media (min-width: 1280px) {
+  .fd-flow {
+    --fd-seg-len: 112px;
+    grid-template-columns: 220px var(--fd-seg-len) 220px var(--fd-seg-len) minmax(0, 1fr);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fd-trace,
-  .fd-flow-track::after,
-  .fd-flow-leg::after {
+  .fd-packet,
+  .fd-worker::after,
+  .fd-flow-issue::after {
     animation: none;
     opacity: 0;
   }
@@ -893,16 +980,4 @@ html:has(.fd-lightbox[open]) {
 
 .fd-lightbox-stage[data-frame="phone"] img {
   border-radius: 24px;
-}
-
-/* Hero trace: stop repaints when off screen, and drop the blurred glow copy on small screens. */
-.fd-flow--paused,
-.fd-flow--paused * {
-  animation-play-state: paused !important;
-}
-
-@media (max-width: 600px) {
-  .fd-trace-blur {
-    display: none;
-  }
 }

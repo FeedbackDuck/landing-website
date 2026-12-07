@@ -39,6 +39,56 @@ export interface ChecklistStep {
   readonly command?: string;
 }
 
+export type FeatureIcon =
+  | "camera"
+  | "highlighter"
+  | "mic"
+  | "file-audio"
+  | "vibrate"
+  | "info"
+  | "circle-dot"
+  | "refresh-cw"
+  | "route"
+  | "gauge"
+  | "globe"
+  | "eye-off"
+  | "cloud-off"
+  | "timer"
+  | "cloud"
+  | "key-round"
+  | "layers"
+  | "sliders-horizontal"
+  | "languages"
+  | "bot";
+
+export interface Feature {
+  readonly title: string;
+  /** One line. Keep it exact: every claim matches the SDK, Worker, or spec source. */
+  readonly body: string;
+  readonly icon: FeatureIcon;
+  readonly href: string;
+  readonly linkLabel: string;
+}
+
+export interface FeatureGroup {
+  readonly id: "capture" | "delivery" | "privacy" | "developer";
+  readonly title: string;
+  readonly lead: string;
+  readonly features: readonly Feature[];
+}
+
+export type PlatformId = "ios" | "android" | "flutter" | "react-native";
+
+export interface PlatformLink {
+  readonly id: PlatformId;
+  readonly name: string;
+  readonly brand: "swift" | "android" | "flutter" | "react";
+  readonly href: string;
+  /** Accessible name. It starts with the visible text. */
+  readonly label: string;
+  readonly note?: string;
+}
+
 export interface SdkSnippet {
   readonly title: string;
   readonly meta: string;
@@ -66,6 +116,240 @@ export const HERO_SHOTS = {
     alt: "GitHub issue created from a Feedback Duck report",
   },
 } as const;
+
+/** Docs routes the home page links to. The docs pages own these paths and anchors. */
+export const HOME_DOCS = {
+  overview: "/docs/",
+  ios: "/docs/ios/",
+  android: "/docs/android/",
+  flutter: "/docs/flutter/",
+  reactNative: "/docs/react-native/",
+  selfHost: "/docs#self-host",
+  githubApp: "/docs#github-app",
+  appsJson: "/docs#apps-json",
+  publicRepo: "/docs#public-repo",
+  voice: "/docs#voice-input",
+  overlay: "/docs#overlay",
+  contract: "/docs#contract",
+  agent: "/docs#agent",
+  privacy: "/privacy/",
+} as const;
+
+/** Platform marks in the hero. Each one links to its docs page. */
+export const PLATFORM_LINKS: readonly PlatformLink[] = [
+  { id: "ios", name: "iOS", brand: "swift", href: HOME_DOCS.ios, label: "iOS SDK docs" },
+  {
+    id: "android",
+    name: "Android",
+    brand: "android",
+    href: HOME_DOCS.android,
+    label: "Android SDK docs",
+  },
+  {
+    id: "flutter",
+    name: "Flutter",
+    brand: "flutter",
+    href: HOME_DOCS.flutter,
+    label: "Flutter SDK docs",
+  },
+  {
+    id: "react-native",
+    name: "React Native",
+    brand: "react",
+    href: HOME_DOCS.reactNative,
+    label: "React Native SDK docs, includes Expo",
+    note: "incl. Expo",
+  },
+] as const;
+
+/** Hero flow copy: phone, then the Worker, then the GitHub issue. */
+export const HERO_FLOW = {
+  label: "How a report travels: your app, your Worker, a GitHub issue",
+  phone: { title: "Your app", note: "Feedback Duck SDK" },
+  worker: {
+    title: "Your Worker",
+    note: "stateless proxy",
+    body: "Checks the report and opens the issue. Stores nothing.",
+  },
+  issue: { title: "GitHub issue", note: "in your repository" },
+  postLabel: "POST /v2/feedback",
+  issueLabel: "creates the issue",
+} as const;
+
+/**
+ * Every shipped feature, in four groups. Sources:
+ * SDK README.md, CHANGELOG.md, and docs/API.md; Worker README.md; and the product spec.
+ */
+export const FEATURE_GROUPS: readonly FeatureGroup[] = [
+  {
+    id: "capture",
+    title: "Capture",
+    lead: "What the user can send from inside your app.",
+    features: [
+      {
+        title: "Screenshot of the screen",
+        body: "The SDK captures the screen before the form opens. The floating button never shows in the image.",
+        icon: "camera",
+        href: HOME_DOCS.ios,
+        linkLabel: "Screenshot docs",
+      },
+      {
+        title: "Markup on the phone",
+        body: "Pen, box, and hide tools. Marks burn into the image before send.",
+        icon: "highlighter",
+        href: HOME_DOCS.ios,
+        linkLabel: "Markup docs",
+      },
+      {
+        title: "Voice input",
+        body: "Tap the mic and talk for up to 2:00. Live text comes from on-device speech recognition.",
+        icon: "mic",
+        href: HOME_DOCS.voice,
+        linkLabel: "Voice input docs",
+      },
+      {
+        title: "Optional voice note",
+        body: "The same recording as an AAC .m4a file. The attach toggle starts off. Private repos only.",
+        icon: "file-audio",
+        href: HOME_DOCS.voice,
+        linkLabel: "Voice note docs",
+      },
+      {
+        title: "Shake, button, or your own trigger",
+        body: "Shake the phone, tap the floating duck, or call present() from a Settings row.",
+        icon: "vibrate",
+        href: HOME_DOCS.overlay,
+        linkLabel: "Trigger docs",
+      },
+      {
+        title: "Device and app context",
+        body: "Every issue has a table with platform, OS, app version, build, and language. No device ID.",
+        icon: "info",
+        href: HOME_DOCS.contract,
+        linkLabel: "Contract docs",
+      },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Delivery",
+    lead: "How a report becomes a GitHub issue.",
+    features: [
+      {
+        title: "Labeled GitHub issues",
+        body: "The Worker files one issue per report, with labels for the type and the platform.",
+        icon: "circle-dot",
+        href: HOME_DOCS.contract,
+        linkLabel: "Issue format docs",
+      },
+      {
+        title: "Offline draft and retry",
+        body: "No network? The SDK saves a draft, retries at the next launch, and offers Send now.",
+        icon: "refresh-cw",
+        href: HOME_DOCS.ios,
+        linkLabel: "Draft docs",
+      },
+      {
+        title: "Many apps, one Worker",
+        body: "An apps.json file maps each app ID to a repository. Switch an app off with one flag.",
+        icon: "route",
+        href: HOME_DOCS.appsJson,
+        linkLabel: "apps.json docs",
+      },
+      {
+        title: "Rate limits",
+        body: "Two limits per install and per app. A limited client gets a 429 with Retry-After.",
+        icon: "gauge",
+        href: HOME_DOCS.contract,
+        linkLabel: "API contract",
+      },
+    ],
+  },
+  {
+    id: "privacy",
+    title: "Privacy",
+    lead: "What stays on the phone and what the Worker drops.",
+    features: [
+      {
+        title: "Public-repo mode",
+        body: "The Worker checks repo visibility live. It drops email, screenshot, and voice for public repos.",
+        icon: "globe",
+        href: HOME_DOCS.publicRepo,
+        linkLabel: "Public repo docs",
+      },
+      {
+        title: "Hide private parts",
+        body: "Black hide bars burn into the image on the phone. The SDK strips EXIF and GPS data.",
+        icon: "eye-off",
+        href: HOME_DOCS.ios,
+        linkLabel: "Markup docs",
+      },
+      {
+        title: "No logs, no database",
+        body: "Worker logs stay off. GitHub holds the report text. The Worker keeps none.",
+        icon: "cloud-off",
+        href: HOME_DOCS.privacy,
+        linkLabel: "Privacy page",
+      },
+      {
+        title: "180-day media expiry",
+        body: "Private-repo screenshots and voice notes sit in R2 under random keys. They expire after 180 days.",
+        icon: "timer",
+        href: HOME_DOCS.privacy,
+        linkLabel: "Privacy page",
+      },
+    ],
+  },
+  {
+    id: "developer",
+    title: "Developer",
+    lead: "What you set up and what you control.",
+    features: [
+      {
+        title: "Self-host one Worker",
+        body: "Deploy to Cloudflare in one click. No SaaS, no database, no account with us.",
+        icon: "cloud",
+        href: HOME_DOCS.selfHost,
+        linkLabel: "Self-host docs",
+      },
+      {
+        title: "Your own GitHub App",
+        body: "One setup command registers a private GitHub App with Issues write and Metadata read.",
+        icon: "key-round",
+        href: HOME_DOCS.githubApp,
+        linkLabel: "GitHub App docs",
+      },
+      {
+        title: "iOS, Android, Flutter, React Native",
+        body: "Native SwiftUI and Compose screens. The Flutter and Expo wrappers open the same UI.",
+        icon: "layers",
+        href: HOME_DOCS.ios,
+        linkLabel: "SDK docs",
+      },
+      {
+        title: "Configurable form",
+        body: "Set each field to off, optional, or required. Rename types, change sounds, and set the theme.",
+        icon: "sliders-horizontal",
+        href: HOME_DOCS.ios,
+        linkLabel: "Config docs",
+      },
+      {
+        title: "Your strings and languages",
+        body: "Override any SDK string, or use your own localized resources. The issue records the language.",
+        icon: "languages",
+        href: HOME_DOCS.ios,
+        linkLabel: "Strings docs",
+      },
+      {
+        title: "Agent skill install",
+        body: "Paste one line into your coding agent. It reads the skill, shows a plan, and waits for your yes.",
+        icon: "bot",
+        href: HOME_DOCS.agent,
+        linkLabel: "Agent install docs",
+      },
+    ],
+  },
+] as const;
 
 export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
@@ -131,6 +415,10 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   },
 ] as const;
 
+/**
+ * Install snippets for the docs page and the agent files.
+ * The home page shows no code. Do not render these on `/`.
+ */
 export const SDK_SNIPPETS: readonly SdkSnippet[] = [
   {
     title: "iOS · Swift 6",

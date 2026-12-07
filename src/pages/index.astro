@@ -1,27 +1,23 @@
 ---
-import { Code } from "astro:components";
+import { Image } from "astro:assets";
 import {
+  FEATURE_GROUPS,
+  HOME_DOCS,
+  PLATFORM_LINKS,
   PRIVACY_TILES,
-  SDK_PLATFORM_SUMMARY,
-  SDK_RELEASE_NOTE,
-  SDK_SNIPPETS,
   SELF_HOST_CHECKLIST,
   VOICE_FEATURES,
 } from "../application/home-content";
+import voiceShot from "../assets/shots/step-2-markup.png";
 import AgentInstall from "../components/AgentInstall.astro";
-import BrandMark from "../components/BrandMark.astro";
+import BrandLogo from "../components/BrandLogo.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
 import DeployBand from "../components/DeployBand.astro";
-import DeployButton from "../components/DeployButton.astro";
-import GitHubStarButton from "../components/GitHubStarButton.astro";
 import HeroFlow from "../components/HeroFlow.astro";
 import LucideIcon from "../components/LucideIcon.astro";
 import PrivacyFlow from "../components/PrivacyFlow.astro";
 import WorkflowSteps from "../components/WorkflowSteps.astro";
-import { SDK_TAG } from "../infrastructure/site-links.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
 <BaseLayout
@@ -30,72 +26,91 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
   activeRoute="home"
   markdownPath="/index.md"
 >
-  <section class="border-b border-fd-hairline py-10 md:py-14 lg:py-12" aria-labelledby="hero-heading">
+  <section class="border-b border-fd-hairline py-10 md:py-14" aria-labelledby="hero-heading">
     <div class="fd-container fd-hero">
       <div class="fd-hero-copy">
-        <div class="mb-5 flex flex-wrap items-center gap-2.5">
-          <div class="inline-flex items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-inset px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-ink">
-            <BrandMark class="h-5 w-5 shrink-0" />
-            <span>Open Source · MIT</span>
-          </div>
-          <span class="inline-flex items-center rounded-[3px] border border-[var(--fd-accent-border)] bg-fd-accent px-3 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-fd-on-accent">
-            SDK {SDK_TAG} · Voice input
-          </span>
-        </div>
-
         <h1
           id="hero-heading"
-          class="m-0 mb-5 text-balance text-[40px] font-extrabold leading-[1.03] tracking-[-0.03em] text-fd-ink md:text-[56px] lg:text-[42px] xl:text-[54px]"
+          class="m-0 mb-5 text-balance text-[40px] font-extrabold leading-[1.03] tracking-[-0.03em] text-fd-ink md:text-[60px]"
         >
           In-app bug reports, delivered as GitHub issues.
         </h1>
 
-        <p class="m-0 text-balance text-[18px] leading-[1.5] lg:text-pretty text-fd-ink-secondary md:text-[21px] lg:text-[18px] xl:text-[20px]">
-          Self-host one stateless Cloudflare Worker, embed the iOS, Android, Flutter, or React Native SDK, and let users talk or type. Triage reports in the repositories you already own.
+        <p class="m-0 text-balance text-[18px] leading-[1.5] text-fd-ink-secondary md:text-[21px]">
+          Open source SDKs for four platforms. Users talk or type. One stateless Worker that you host opens the issue in your own repository.
         </p>
+
+        <nav aria-label="SDK platforms">
+          <ul class="fd-platforms">
+            {
+              PLATFORM_LINKS.map((platform) => (
+                <li>
+                  <a href={platform.href} class="fd-platform" aria-label={platform.label}>
+                    <BrandLogo name={platform.brand} class="h-7 w-7" />
+                    <span>{platform.name}</span>
+                  </a>
+                  {platform.note && <span class="fd-platform-note">{platform.note}</span>}
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
 
       <HeroFlow />
     </div>
   </section>
 
-  <AgentInstall variant="compact" idPrefix="home-agent" />
-
-  <section class="border-b border-fd-hairline py-[68px]" id="voice" aria-labelledby="voice-heading">
+  <section class="border-b border-fd-hairline py-[68px]" id="features" aria-labelledby="features-heading">
     <div class="fd-container">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="voice-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
-            Talk instead of typing
-          </h2>
-          <p class="m-0 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
-            SDK 3.0.0 adds voice input and optional voice notes. Both stay off until your app opts in.
-          </p>
-          <p class="m-0 mt-2 max-w-3xl font-mono text-[14px] text-fd-ink-muted">
-            {SDK_RELEASE_NOTE}
-          </p>
-        </div>
-        <a href="/docs#voice-input" class="fd-btn-outline text-[15px]">Voice input docs</a>
-      </div>
+      <h2 id="features-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+        Everything a bug report needs
+      </h2>
+      <p class="m-0 mb-9 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+        Every feature below ships in the SDK or the Worker today.
+      </p>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="border-b border-fd-hairline">
         {
-          VOICE_FEATURES.map((feature) => (
-            <article class="rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-ink bg-fd-surface p-5">
-              <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
-                <LucideIcon name={feature.icon} class="h-5 w-5" />
-              </span>
-              <h3 class="m-0 mb-2 text-[19px] font-bold text-fd-ink">{feature.title}</h3>
-              <p class="m-0 text-[16px] text-fd-ink-secondary">{feature.body}</p>
-            </article>
+          FEATURE_GROUPS.map((group) => (
+            <div
+              class="grid gap-x-10 gap-y-6 border-t-2 border-fd-rule py-9 lg:grid-cols-[220px_minmax(0,1fr)]"
+              id={`features-${group.id}`}
+            >
+              <div>
+                <h3 class="m-0 mb-1.5 text-[26px] font-extrabold leading-tight text-fd-ink">{group.title}</h3>
+                <p class="m-0 text-[16px] text-fd-ink-muted">{group.lead}</p>
+              </div>
+              <ul class="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-8 p-0 sm:grid-cols-2">
+                {
+                  group.features.map((feature) => (
+                    <li class="flex min-w-0 items-start gap-4">
+                      <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+                        <LucideIcon name={feature.icon} class="h-5 w-5" />
+                      </span>
+                      <div class="min-w-0">
+                        <h4 class="m-0 mb-1 text-[18px] font-bold leading-snug text-fd-ink">{feature.title}</h4>
+                        <p class="m-0 mb-2 text-[16px] leading-[1.45] text-fd-ink-secondary">{feature.body}</p>
+                        <a
+                          href={feature.href}
+                          class="inline-flex items-center gap-1.5 text-[15px] font-semibold text-fd-ink underline decoration-fd-border decoration-2 underline-offset-4 hover:decoration-fd-bill"
+                        >
+                          {feature.linkLabel}
+                          <LucideIcon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      </div>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
           ))
         }
       </div>
 
-      <p class="m-0 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-[13px] text-fd-ink-muted">
-        <span class="rounded-[3px] border border-fd-border bg-fd-inset px-2.5 py-1 text-fd-ink">🎙 Voice note (1:42)</span>
-        <span>appears in the issue, as a link to the audio file. The Worker takes the duration, not the client.</span>
-      </p>
+      <div class="mt-9">
+        <a href={HOME_DOCS.overview} class="fd-btn-outline text-[15px]">Read the docs</a>
+      </div>
     </div>
   </section>
 
@@ -109,53 +124,83 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
       </p>
 
       <WorkflowSteps />
-    </div>
-  </section>
 
-  <section class="border-b border-fd-hairline py-[68px]" id="sdks" aria-labelledby="sdks-heading">
-    <div class="fd-container">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="sdks-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
-            SDKs for iOS, Android, Flutter, and React Native
-          </h2>
-          <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
-            {SDK_PLATFORM_SUMMARY} Your own HTTPS Worker endpoint is required.
-          </p>
-        </div>
-        <a href="/docs#sdks" class="fd-btn-outline text-[15px]">SDK install docs</a>
-      </div>
-
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <span class="mr-1 text-[16px] font-semibold text-fd-ink-secondary">Set up your platform:</span>
         {
-          SDK_SNIPPETS.map((snippet) => (
-            <div class="fd-code-card">
-              <div class="fd-code-head">
-                <span>{snippet.title}</span>
-                <span class="fd-code-meta">{snippet.meta}</span>
-              </div>
-              <div class="fd-shiki">
-                <Code code={snippet.code} lang={snippet.lang} themes={shikiThemes} defaultColor={false} />
-              </div>
-            </div>
+          PLATFORM_LINKS.map((platform) => (
+            <a href={platform.href} class="fd-btn-outline text-[15px]" aria-label={platform.label}>
+              <BrandLogo name={platform.brand} class="h-5 w-5" />
+              {platform.name}
+            </a>
           ))
         }
       </div>
     </div>
   </section>
 
+  <section class="border-b border-fd-hairline py-[68px]" id="voice" aria-labelledby="voice-heading">
+    <div class="fd-container">
+      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="min-w-0">
+          <h2 id="voice-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+            Talk instead of typing
+          </h2>
+          <p class="m-0 mb-8 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+            Voice input and voice notes are optional. Both stay off until your app opts in.
+          </p>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {
+              VOICE_FEATURES.map((feature) => (
+                <article class="rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-ink bg-fd-surface p-5">
+                  <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+                    <LucideIcon name={feature.icon} class="h-5 w-5" />
+                  </span>
+                  <h3 class="m-0 mb-2 text-[19px] font-bold text-fd-ink">{feature.title}</h3>
+                  <p class="m-0 text-[16px] text-fd-ink-secondary">{feature.body}</p>
+                </article>
+              ))
+            }
+          </div>
+
+          <p class="m-0 mt-6 max-w-3xl text-[16px] text-fd-ink-secondary">
+            The issue shows a link to the audio file, labeled <strong class="font-semibold text-fd-ink">Voice note (1:42)</strong>. The Worker reads the duration from the file. The client does not set it.
+          </p>
+
+          <div class="mt-7">
+            <a href={HOME_DOCS.voice} class="fd-btn-outline text-[15px]">Voice input docs</a>
+          </div>
+        </div>
+
+        <figure class="m-0 mx-auto w-full max-w-[320px] lg:mx-0">
+          <div class="fd-crop">
+            <Image
+              src={voiceShot}
+              alt="Send feedback form with the report text, the mic button in the message field, and an attached screenshot with a red box"
+              widths={[320, 640, 960]}
+              sizes="320px"
+              quality={90}
+              loading="lazy"
+            />
+          </div>
+          <figcaption class="mt-3 text-[14.5px] text-fd-ink-muted">
+            The mic sits in the message field. Live text appears as the user talks.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <section class="border-b border-fd-hairline py-[68px]" id="privacy" aria-labelledby="privacy-heading">
     <div class="fd-container">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="privacy-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
-            Privacy stance
-          </h2>
-          <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
-            Built to keep user reports inside the repository you control.
-          </p>
-        </div>
-        <a href="/privacy" class="fd-btn-outline text-[15px]">Read privacy page</a>
+      <div class="mb-9">
+        <h2 id="privacy-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
+          Privacy stance
+        </h2>
+        <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
+          Built to keep user reports inside the repository you control.
+        </p>
       </div>
 
       <div class="grid grid-cols-1 gap-6">
@@ -174,9 +219,15 @@ const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
         </div>
         <PrivacyFlow />
       </div>
+
+      <div class="mt-9">
+        <a href={HOME_DOCS.privacy} class="fd-btn-outline text-[15px]">Read the privacy page</a>
+      </div>
     </div>
   </section>
 
   <ChecklistSection items={SELF_HOST_CHECKLIST} />
   <DeployBand />
+
+  <AgentInstall variant="compact" idPrefix="home-agent" />
 </BaseLayout>
