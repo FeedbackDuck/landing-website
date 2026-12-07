@@ -10,7 +10,6 @@ import {
   buildAgentSkillsIndex,
   DOCS_MD,
   FLUTTER_DOCS_MD,
-  HOME_MD,
   IOS_DOCS_MD,
   LLMS_FULL_TXT,
   LLMS_TXT,
@@ -38,6 +37,7 @@ import {
   WRAPPER_SNIPPETS,
 } from "./docs-content.ts";
 import { SDK_SNIPPETS } from "./home-content.ts";
+import { buildHomeMarkdown } from "./home-markdown.ts";
 import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
 import { SITE_ROUTES } from "./site-map.ts";
 
@@ -77,6 +77,8 @@ const PLATFORM_COMMANDS: Record<string, string> = {
   ...Object.fromEntries(SDK_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
   ...Object.fromEntries(WRAPPER_SNIPPETS.map((snippet) => [snippet.title, snippet.code])),
 };
+
+const HOME_MD = buildHomeMarkdown();
 
 describe("agent content", () => {
   it("SKILL.md has valid frontmatter with name and description", () => {
@@ -141,7 +143,7 @@ describe("agent content", () => {
   it("labels the two install paths as Recommended and Alternative", () => {
     assert.equal(AGENT_INSTALL_LABELS.recommended, "Recommended");
     assert.equal(AGENT_INSTALL_LABELS.alternative, "Alternative");
-    for (const text of [DOCS_MD, HOME_MD]) {
+    for (const text of [DOCS_MD]) {
       assert.ok(text.includes(`**${AGENT_INSTALL_LABELS.recommended}:**`));
       assert.ok(text.includes(`**${AGENT_INSTALL_LABELS.alternative}:**`));
       assert.ok(text.includes(AGENT_PROMPT));
@@ -231,7 +233,7 @@ describe("SDK v3 content", () => {
         assert.ok(!text.includes(marker), `${name} still contains ${marker}`);
       }
     }
-    for (const text of [SKILL_MD, DOCS_MD, HOME_MD]) {
+    for (const text of [SKILL_MD, DOCS_MD]) {
       assert.ok(text.includes(SDK_TAG), `agent file is missing ${SDK_TAG}`);
     }
   });

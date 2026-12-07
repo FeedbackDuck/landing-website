@@ -41,18 +41,8 @@ import {
   WORKER_INSTALL_CMD,
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
-  WRAPPER_REQUIREMENTS,
-  WRAPPER_SNIPPETS,
 } from "./docs-content.ts";
-import {
-  PRIVACY_TILES,
-  SDK_PLATFORM_SUMMARY,
-  SDK_PLATFORMS,
-  SDK_RELEASE_NOTE,
-  SDK_SNIPPETS,
-  SELF_HOST_CHECKLIST,
-  WORKFLOW_STEPS,
-} from "./home-content.ts";
+import { SDK_PLATFORMS, SDK_SNIPPETS } from "./home-content.ts";
 import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
 import { routePath } from "./site-map.ts";
 
@@ -159,15 +149,6 @@ const VOICE_STRING_KEYS_TABLE = table(
   ["Key", "English default"],
   VOICE_STRING_KEYS.map((row) => [`\`${row.key}\``, row.english]),
 );
-
-const WRAPPER_REQUIREMENTS_TABLE = table(
-  ["Wrapper", "Requirements"],
-  WRAPPER_REQUIREMENTS.map((row) => [row.platform, row.requirement]),
-);
-
-const WRAPPER_SNIPPETS_MD = WRAPPER_SNIPPETS.map(
-  (snippet) => `#### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.lang)}`,
-).join("\n\n");
 
 const OVERLAY_SNIPPETS_MD = OVERLAY_SNIPPETS.map(
   (snippet) =>
@@ -389,51 +370,6 @@ ${fence(API_REQUEST_SAMPLE, "json")}
 HTTP status responses:
 
 ${STATUS_TABLE}
-`;
-
-export const HOME_MD = `# Feedback Duck
-
-> In-app bug reports, delivered as GitHub issues. Open-source iOS, Android, Flutter, and React Native SDKs plus a stateless Cloudflare Worker that turns in-app feedback into GitHub issues. MIT license.
-
-Self-host one stateless Cloudflare Worker, embed the iOS, Android, Flutter, or React Native SDK, and triage user reports in the repositories you already own.
-
-- Docs: ${AGENT_URLS.docs} (Markdown: ${AGENT_URLS.docsMarkdown})
-- Agent skill: ${AGENT_URLS.skill}
-- Worker: ${REPO_LINKS.worker}
-- SDK: ${REPO_LINKS.sdk}
-- Deploy to Cloudflare: ${REPO_LINKS.deployUrl}
-
-${AGENT_SETUP_MD}
-
-## How Feedback Duck works
-
-Three components and no centrally hosted service.
-
-${WORKFLOW_STEPS.map((step) => `### ${step.tag}: ${step.title}\n\n${step.body}\n\n\`${step.command}\``).join("\n\n")}
-
-## SDKs for iOS, Android, Flutter, and React Native
-
-${SDK_PLATFORM_SUMMARY} Your own HTTPS Worker endpoint is required.
-
-${SDK_SNIPPETS.map((snippet) => `### ${snippet.title} (${snippet.meta})\n\n${fence(snippet.code, snippet.lang)}`).join("\n\n")}
-
-### Flutter and React Native / Expo
-
-${SDK_RELEASE_NOTE}
-
-${WRAPPER_REQUIREMENTS_TABLE}
-
-${WRAPPER_SNIPPETS_MD}
-
-## Privacy stance
-
-Built to keep user reports inside the repository you control. Read the privacy page: ${AGENT_URLS.privacy}
-
-${PRIVACY_TILES.map((tile) => `- **${tile.title}.** ${tile.body}`).join("\n")}
-
-## Self-host checklist
-
-${SELF_HOST_CHECKLIST.map((item) => `${item.step}. **${item.title}.** ${item.body}${item.command ? ` Command: \`${item.command}\`` : ""}`).join("\n")}
 `;
 
 export const SKILL_MD = `---
