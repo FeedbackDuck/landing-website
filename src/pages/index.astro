@@ -72,26 +72,28 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         {
           FEATURE_GROUPS.map((group) => (
             <div
-              class="grid gap-x-10 gap-y-6 border-t-2 border-fd-rule py-9 lg:grid-cols-[220px_minmax(0,1fr)]"
+              class="grid gap-x-10 gap-y-4 border-t-2 border-fd-rule py-6 sm:gap-y-6 sm:py-9 lg:grid-cols-[220px_minmax(0,1fr)]"
               id={`features-${group.id}`}
             >
               <div>
-                <h3 class="m-0 mb-1.5 text-[26px] font-extrabold leading-tight text-fd-ink">{group.title}</h3>
+                <h3 class="m-0 mb-1 text-[22px] font-extrabold sm:mb-1.5 sm:text-[26px] leading-tight text-fd-ink">{group.title}</h3>
                 <p class="m-0 text-[16px] text-fd-ink-muted">{group.lead}</p>
               </div>
               <ul class="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-5 p-0 sm:grid-cols-2 sm:gap-y-8">
                 {
                   group.features.map((feature) => (
-                    <li class="flex min-w-0 items-start gap-4">
-                      <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+                    <li class="flex min-w-0 items-start gap-3 sm:gap-4">
+                      <span class="inline-flex h-8 w-8 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
                         <LucideIcon name={feature.icon} class="h-5 w-5" />
                       </span>
                       <div class="min-w-0">
-                        <h4 class="m-0 mb-1 text-[18px] font-bold leading-snug text-fd-ink">{feature.title}</h4>
-                        <p class="m-0 mb-2 text-[16px] leading-[1.45] text-fd-ink-secondary">{feature.body}</p>
+                        <h4 class="m-0 mb-1 text-[17px] font-bold leading-snug text-fd-ink sm:text-[18px]">
+                          <a href={feature.href} class="text-inherit no-underline hover:underline sm:pointer-events-none sm:hover:no-underline">{feature.title}</a>
+                        </h4>
+                        <p class="m-0 text-[15px] leading-[1.45] text-fd-ink-secondary sm:mb-2 sm:text-[16px]">{feature.body}</p>
                         <a
                           href={feature.href}
-                          class="inline-flex items-center gap-1.5 text-[15px] font-semibold text-fd-ink underline decoration-fd-border decoration-2 underline-offset-4 hover:decoration-fd-bill"
+                          class="hidden items-center gap-1.5 text-[15px] font-semibold text-fd-ink underline sm:inline-flex decoration-fd-border decoration-2 underline-offset-4 hover:decoration-fd-bill"
                         >
                           {feature.linkLabel}
                           <LucideIcon name="arrow-right" class="h-4 w-4" />

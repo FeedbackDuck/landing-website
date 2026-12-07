@@ -793,6 +793,13 @@
   max-width: 260px;
 }
 
+/* Phones: smaller step shots keep the page short. The lightbox still opens full size. */
+@media (max-width: 639px) {
+  .fd-step-shot--phone {
+    max-width: 200px;
+  }
+}
+
 .fd-step-shot--phone .fd-step-frame {
   padding: 9px;
   border-radius: 38px;
