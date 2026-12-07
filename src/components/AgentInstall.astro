@@ -1,6 +1,7 @@
 ---
 import { AGENT_INSTALL_LABELS, AGENT_PROMPT, SKILLS_ADD_CMD } from "../application/agent-content";
 import { routePath } from "../application/site-map";
+import { slugify, trackAttrs } from "../infrastructure/analytics";
 import AgentLogos from "./AgentLogos.astro";
 
 interface Props {
@@ -22,6 +23,7 @@ const snippets = [
     recommended: true,
     code: AGENT_PROMPT,
     label: "Copy agent prompt",
+    lang: "text",
     track: "agent_prompt_copy",
   },
   {
@@ -32,6 +34,7 @@ const snippets = [
     recommended: false,
     code: SKILLS_ADD_CMD,
     label: "Copy skills add command",
+    lang: "bash",
     track: "skills_add_copy",
   },
 ] as const;
@@ -40,6 +43,7 @@ const snippets = [
 <section
   class:list={["border-b border-fd-hairline", compact ? "py-[56px]" : "py-12"]}
   id={compact ? "agent-install" : "agent"}
+  data-section-view={compact ? "agent-install" : undefined}
   aria-labelledby={headingId}
 >
   <div class="fd-container space-y-6">
@@ -66,10 +70,10 @@ const snippets = [
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
-        <a href={routePath("docsMarkdown")} data-track="docs_markdown_click" class="fd-btn-outline text-[15px]">
+        <a href={routePath("docsMarkdown")} {...trackAttrs("docs_markdown_click", { location: "agent_install" })} class="fd-btn-outline text-[15px]">
           View as Markdown
         </a>
-        <a href={routePath("skill")} data-track="skill_md_click" class="fd-btn-outline text-[15px]">
+        <a href={routePath("skill")} {...trackAttrs("skill_md_click", { location: "agent_install" })} class="fd-btn-outline text-[15px]">
           Read SKILL.md
         </a>
       </div>
@@ -104,8 +108,12 @@ const snippets = [
                     type="button"
                     class="fd-copy-btn"
                     data-copy-target={snippet.id}
-                    data-track={snippet.track}
-                    data-label={snippet.label}
+                    {...trackAttrs(snippet.track, {
+                      block: slugify(snippet.title),
+                      lang: snippet.lang,
+                      page_section: "auto",
+                    })}
+                    data-track-when="manual"
                     aria-label={snippet.label}
                   >
                     <span data-copy-text>Copy</span>
@@ -124,6 +132,8 @@ const snippets = [
 </section>
 
 <script>
+  import { trackElement } from "../infrastructure/analytics-client";
+
   const RESET_MS = 2000;
 
   async function copyText(text: string): Promise<boolean> {
@@ -158,6 +168,9 @@ const snippets = [
       }
       const ok = await copyText(text.trim());
       const message = ok ? "Copied" : "Copy failed";
+      if (ok) {
+        trackElement(button);
+      }
       if (label) {
         label.textContent = message;
       }

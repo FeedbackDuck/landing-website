@@ -6,6 +6,7 @@
 
 import { Code } from "astro:components";
 import type { ComponentProps } from "astro/types";
+import { slugify, trackAttrs } from "../../infrastructure/analytics";
 
 interface Props {
   title: string;
@@ -13,13 +14,18 @@ interface Props {
   /** Shiki language: swift, kotlin, kts, dart, tsx, json, bash, yaml, or xml. */
   lang: ComponentProps<typeof Code>["lang"];
   meta?: string;
-  /** Value for the data-track attribute of the copy button. */
+  /** Event name of the copy button. Defaults to code_copy. */
   track?: string;
 }
 
-const { title, code, lang, meta, track } = Astro.props;
+const { title, code, lang, meta, track = "code_copy" } = Astro.props;
 const shikiThemes = { light: "github-light", dark: "github-dark" } as const;
 const copyLabel = `Copy ${title}`;
+const trackData = {
+  block: slugify(title),
+  lang: typeof lang === "string" ? lang : "text",
+  page_section: "auto",
+};
 ---
 
 <div class="fd-code-card" data-docs-code>
@@ -31,8 +37,8 @@ const copyLabel = `Copy ${title}`;
         type="button"
         class="fd-copy-btn"
         data-copy-code
-        data-track={track}
-        data-label={copyLabel}
+        {...trackAttrs(track, trackData)}
+        data-track-when="manual"
         aria-label={copyLabel}
       >
         <span data-copy-text>Copy</span>
@@ -46,6 +52,8 @@ const copyLabel = `Copy ${title}`;
 </div>
 
 <script>
+  import { trackElement } from "../../infrastructure/analytics-client";
+
   const RESET_MS = 2000;
 
   async function copyText(text: string): Promise<boolean> {
@@ -78,6 +86,9 @@ const copyLabel = `Copy ${title}`;
         return;
       }
       const ok = await copyText(text.trimEnd());
+      if (ok) {
+        trackElement(button);
+      }
       if (label) {
         label.textContent = ok ? "Copied" : "Failed";
       }

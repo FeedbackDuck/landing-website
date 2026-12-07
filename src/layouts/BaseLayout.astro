@@ -16,6 +16,7 @@ import ThemeIcon from "../components/ThemeIcon.astro";
 import { getTextDirection, type Locale, localizedHref } from "../domain/locale";
 import { isValidUmamiWebsiteId } from "../domain/umami";
 import { t } from "../i18n/ui";
+import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 
 interface Props {
@@ -82,6 +83,10 @@ const breadcrumbNode = breadcrumbJsonLd(breadcrumbs ?? seo?.breadcrumbs ?? []);
 const jsonLdBlocks = [...(explicitJsonLd ?? seo?.jsonLd ?? []), ...(breadcrumbNode ? [breadcrumbNode] : [])];
 // "<" is escaped so no value can close the script tag early.
 const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u003c");
+const pageKind = isNotFound ? "not-found" : activeRoute;
+// Click tracking: see src/infrastructure/analytics.ts. One data-track element fires one event.
+const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer") =>
+  trackAttrs("nav_click", { target, location });
 ---
 
 <!doctype html>
@@ -146,7 +151,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
     }
     <slot name="head" />
   </head>
-  <body class="font-sans flex min-h-screen flex-col bg-fd-canvas text-fd-ink">
+  <body class="font-sans flex min-h-screen flex-col bg-fd-canvas text-fd-ink" data-page={pageKind}>
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-fd-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-fd-on-accent"
@@ -159,6 +164,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
         <a
           href={localizedHref(locale, "/")}
           data-testid="nav.brand"
+          {...nav("home", "header")}
           class="inline-flex shrink-0 items-center gap-3 text-[21px] font-extrabold tracking-tight text-fd-ink no-underline"
         >
           <BrandMark class="h-[34px] w-[34px] shrink-0" />
@@ -168,6 +174,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
         <nav class="hidden items-center gap-6 text-[16px] font-medium text-fd-ink-secondary md:flex" aria-label="Primary">
           <a
             href={localizedHref(locale, "/")}
+            {...nav("home", "header")}
             aria-current={activeRoute === "home" ? "page" : undefined}
             class:list={[
               "no-underline transition-colors hover:text-fd-ink",
@@ -178,6 +185,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           </a>
           <a
             href={localizedHref(locale, "/docs")}
+            {...nav("docs", "header")}
             aria-current={activeRoute === "docs" ? "page" : undefined}
             class:list={[
               "no-underline transition-colors hover:text-fd-ink",
@@ -188,6 +196,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           </a>
           <a
             href={localizedHref(locale, "/privacy")}
+            {...nav("privacy", "header")}
             aria-current={activeRoute === "privacy" ? "page" : undefined}
             class:list={[
               "no-underline transition-colors hover:text-fd-ink",
@@ -203,6 +212,8 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
             type="button"
             data-theme-toggle
             data-testid="nav.theme"
+            data-track="theme_toggle"
+            data-track-when="manual"
             aria-label={t("themeToggle", locale)}
             title={t("themeToggle", locale)}
             class="inline-flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface text-fd-ink hover:bg-fd-inset"
@@ -213,7 +224,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           <a
             href={SITE_CONFIG.repos.worker}
             data-testid="nav.github"
-            data-track="github_worker_click"
+            {...githubAttrs(SITE_CONFIG.repos.worker, "header_icon")}
             aria-label="FeedbackDuck/worker on GitHub"
             title="FeedbackDuck/worker on GitHub"
             class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface text-fd-ink no-underline hover:bg-fd-inset"
@@ -233,6 +244,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
         <div class="fd-container flex items-center justify-between gap-3 py-2 text-[14px] font-medium text-fd-ink-secondary">
           <a
             href={localizedHref(locale, "/")}
+            {...nav("home", "header")}
             aria-current={activeRoute === "home" ? "page" : undefined}
             class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "home" ? "font-bold text-fd-ink" : ""]}
           >
@@ -240,6 +252,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           </a>
           <a
             href={localizedHref(locale, "/docs")}
+            {...nav("docs", "header")}
             aria-current={activeRoute === "docs" ? "page" : undefined}
             class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "docs" ? "font-bold text-fd-ink" : ""]}
           >
@@ -247,6 +260,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           </a>
           <a
             href={localizedHref(locale, "/privacy")}
+            {...nav("privacy", "header")}
             aria-current={activeRoute === "privacy" ? "page" : undefined}
             class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "privacy" ? "font-bold text-fd-ink" : ""]}
           >
@@ -271,7 +285,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
               href="https://eslamx.com"
               class="font-semibold text-fd-ink no-underline hover:underline"
               >Eslam Hamouda</a
-            ><span aria-hidden="true">{" · "}</span><a href={LICENSE_URL} class="text-fd-ink-muted underline hover:text-fd-ink"
+            ><span aria-hidden="true">{" · "}</span><a href={LICENSE_URL} {...githubAttrs(LICENSE_URL, "footer")} class="text-fd-ink-muted underline hover:text-fd-ink"
               >{t("footerLicense", locale)}</a
             >
           </p>
@@ -281,10 +295,10 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
             {t("footerSdkHeading", locale)}
           </p>
           <ul class="m-0 flex list-none flex-col gap-2 p-0">
-            <li><a href={localizedHref(locale, "/docs/ios/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">iOS (Swift)</a></li>
-            <li><a href={localizedHref(locale, "/docs/android/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Android (Kotlin)</a></li>
-            <li><a href={localizedHref(locale, "/docs/flutter/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Flutter</a></li>
-            <li><a href={localizedHref(locale, "/docs/react-native/")} class="text-fd-ink-muted no-underline hover:text-fd-ink">React Native</a></li>
+            <li><a href={localizedHref(locale, "/docs/ios/")} {...sdkPlatformAttrs("ios", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">iOS (Swift)</a></li>
+            <li><a href={localizedHref(locale, "/docs/android/")} {...sdkPlatformAttrs("android", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Android (Kotlin)</a></li>
+            <li><a href={localizedHref(locale, "/docs/flutter/")} {...sdkPlatformAttrs("flutter", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Flutter</a></li>
+            <li><a href={localizedHref(locale, "/docs/react-native/")} {...sdkPlatformAttrs("react-native", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">React Native</a></li>
           </ul>
         </nav>
         <nav aria-label={t("footerProjectHeading", locale)}>
@@ -292,9 +306,9 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
             {t("footerProjectHeading", locale)}
           </p>
           <ul class="m-0 flex list-none flex-col gap-2 p-0">
-            <li><a href={localizedHref(locale, "/docs")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerDocsLink", locale)}</a></li>
-            <li><a href={localizedHref(locale, "/privacy")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerPrivacyLink", locale)}</a></li>
-            <li><a href="/llms.txt" class="text-fd-ink-muted no-underline hover:text-fd-ink">llms.txt</a></li>
+            <li><a href={localizedHref(locale, "/docs")} {...nav("docs", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerDocsLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/privacy")} {...nav("privacy", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerPrivacyLink", locale)}</a></li>
+            <li><a href="/llms.txt" data-track="llms_txt_click" data-track-location="footer" class="text-fd-ink-muted no-underline hover:text-fd-ink">llms.txt</a></li>
           </ul>
         </nav>
         <nav aria-label={t("footerCodeHeading", locale)}>
@@ -303,13 +317,13 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
           </p>
           <ul class="m-0 flex list-none flex-col gap-2 p-0">
             <li>
-              <a href={SITE_CONFIG.repos.worker} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+              <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "footer")} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
                 <GitHubIcon class="h-4 w-4" />
                 Worker
               </a>
             </li>
             <li>
-              <a href={SITE_CONFIG.repos.sdk} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+              <a href={SITE_CONFIG.repos.sdk} {...githubAttrs(SITE_CONFIG.repos.sdk, "footer")} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
                 <GitHubIcon class="h-4 w-4" />
                 SDK
               </a>
@@ -320,6 +334,10 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
     </footer>
 
     <script>
+      import { initAnalytics, trackEvent } from "../infrastructure/analytics-client";
+
+      initAnalytics();
+
       const root = document.documentElement;
       const media = window.matchMedia("(prefers-color-scheme: dark)");
       const current = (): "light" | "dark" =>
@@ -359,6 +377,7 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
         button.addEventListener("click", () => {
           const next = current() === "dark" ? "light" : "dark";
           root.dataset.theme = next;
+          trackEvent("theme_toggle", { to: next });
           try {
             localStorage.setItem("feedback-duck-theme", next);
           } catch {
@@ -368,20 +387,6 @@ const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u
             item.setAttribute("aria-pressed", String(next === "dark"));
           });
           renderStars();
-        });
-      });
-
-      document.querySelectorAll<HTMLElement>("[data-track]").forEach((el) => {
-        el.addEventListener("click", () => {
-          const umami = (
-            window as Window & {
-              umami?: { track: (name: string, data?: Record<string, string>) => void };
-            }
-          ).umami;
-          const eventName = el.dataset.track;
-          if (eventName) {
-            umami?.track(eventName, { label: el.dataset.label ?? el.textContent?.trim() ?? "" });
-          }
         });
       });
     </script>

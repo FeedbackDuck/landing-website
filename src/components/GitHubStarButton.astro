@@ -5,6 +5,7 @@
  * The widget loads from buttons.github.io. The privacy page discloses it.
  * BaseLayout renders it with the site theme and re-renders it on each theme change.
  */
+import { githubAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 
 interface Props {
@@ -14,9 +15,12 @@ interface Props {
 }
 
 const { large = false, class: className = "" } = Astro.props;
+// The widget is a cross-origin iframe. analytics-client.ts reads the holder attributes on click.
+const track = githubAttrs(SITE_CONFIG.repos.sdk, "header_star");
 ---
 
-<span data-gh-star class="inline-flex items-center"><a
+<span data-gh-star {...track} class="inline-flex items-center"><a
+  {...track}
   class:list={["github-button", className]}
   href={SITE_CONFIG.repos.sdk}
   data-icon="octicon-star"

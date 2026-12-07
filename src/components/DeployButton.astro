@@ -3,20 +3,21 @@
  * Official Deploy to Cloudflare button.
  * Source: https://developers.cloudflare.com/workers/platform/deploy-buttons/
  */
+import { trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
 
 interface Props {
   class?: string;
-  /** Analytics event name. Defaults to the standard deploy event. */
-  track?: string;
+  /** Where the button sits. Sent as the `location` of deploy_cloudflare_click. */
+  location: string;
 }
 
-const { class: className = "", track = "deploy_cloudflare_click" } = Astro.props;
+const { class: className = "", location } = Astro.props;
 ---
 
 <a
   href={SITE_CONFIG.repos.deployUrl}
-  data-track={track}
+  {...trackAttrs("deploy_cloudflare_click", { location })}
   class:list={["inline-flex items-center no-underline", className]}
 >
   <img
