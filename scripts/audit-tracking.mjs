@@ -31,6 +31,9 @@ const EVENTS = {
   docs_markdown_click: [],
   llms_txt_click: [],
   contract_click: [],
+  changelog_click: ["location"],
+  changelog_filter: ["component"],
+  feed_click: ["location"],
   screenshot_zoom: ["step"],
   theme_toggle: [],
 };

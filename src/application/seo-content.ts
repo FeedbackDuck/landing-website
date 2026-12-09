@@ -1,4 +1,5 @@
 import { REPO_LINKS, SDK_VERSION, SITE_ORIGIN } from "../infrastructure/site-links.ts";
+import { CHANGELOG_DESCRIPTION } from "./changelog-content.ts";
 
 // Search and social metadata for every HTML route. This module has no import.meta.env access,
 // so Node unit tests can load it. BaseLayout reads it through seoFor(path).
@@ -49,7 +50,7 @@ const organization: JsonLdNode = {
   name: PRODUCT_NAME,
   url: `${SITE_ORIGIN}/`,
   logo: absoluteUrl("/app-icon.png"),
-  sameAs: [GITHUB_ORG_URL, REPO_LINKS.worker, REPO_LINKS.sdk],
+  sameAs: [GITHUB_ORG_URL, REPO_LINKS.worker, REPO_LINKS.sdk, REPO_LINKS.web],
 };
 
 const website: JsonLdNode = {
@@ -204,6 +205,27 @@ export const SEO_ENTRIES: readonly SeoEntry[] = [
     ],
   },
   ...sdkEntries,
+  {
+    path: "/changelog/",
+    title: "Changelog · Feedback Duck SDK and Worker releases",
+    description: CHANGELOG_DESCRIPTION,
+    ogImage: "/og/changelog.png",
+    ogImageAlt: "Feedback Duck changelog: SDK and Worker releases with upgrade notes",
+    ogType: "website",
+    breadcrumbs: [HOME_CRUMB, { name: "Changelog", path: "/changelog/" }],
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Feedback Duck changelog",
+        description: CHANGELOG_DESCRIPTION,
+        url: absoluteUrl("/changelog/"),
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        about: { "@id": `${SITE_ORIGIN}/#software` },
+      },
+    ],
+  },
   {
     path: "/privacy/",
     title: "Privacy · How Feedback Duck handles your data",

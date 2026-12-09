@@ -19,6 +19,7 @@
   --fd-accent-border: #1b2028;
   --fd-bill: #b8441a; /* darker coral: 5.4:1 on white for small text (WCAG AA) */
   --fd-focus: #1b2028;
+  --fd-ok: #1a7f37;
 
   --fd-code-bg: #1b2028;
   --fd-code-ink: #f7f7f7;
@@ -47,6 +48,7 @@
   --fd-accent-border: #f5b722;
   --fd-bill: #e66024;
   --fd-focus: #f5b722;
+  --fd-ok: #3fb950;
 
   --fd-code-bg: #0d1014;
   --fd-code-ink: #f7f7f7;
@@ -76,6 +78,7 @@
     --fd-accent-border: #f5b722;
     --fd-bill: #e66024;
     --fd-focus: #f5b722;
+    --fd-ok: #3fb950;
 
     --fd-code-bg: #0d1014;
     --fd-code-ink: #f7f7f7;
@@ -101,6 +104,7 @@
   --color-fd-accent: var(--fd-accent);
   --color-fd-on-accent: var(--fd-on-accent);
   --color-fd-bill: var(--fd-bill);
+  --color-fd-ok: var(--fd-ok);
   --color-fd-cta-bg: var(--fd-cta-bg);
   --color-fd-cta-ink: var(--fd-cta-ink);
   --color-fd-cta-muted: var(--fd-cta-muted);

@@ -1,0 +1,167 @@
+---
+/**
+ * Home hero. Copy on the start side, a layered stage on the end side (design.md, Landing Hero).
+ * Stage: the real GitHub issue in a browser frame (behind, top end), the real iOS form in a phone
+ * frame (front, bottom start), and two cards on the dashed paths: the Worker (report, then issue)
+ * and the R2 bucket (direct file uploads, SDK 3.2 and Worker 4).
+ * Below lg the stage comes first, so the headline starts within one phone scroll.
+ * The stage scales with its own width (container query units), so one layout fits every screen.
+ * The dashed paths move (background-position). Reduced motion keeps them still.
+ */
+import { Image } from "astro:assets";
+import { LATEST_RELEASE, releaseId } from "../application/changelog-content";
+import { HERO, HERO_FLOW, HERO_SHOTS, HOME_DOCS } from "../application/home-content";
+import heroForm from "../assets/shots/hero-form.png";
+import heroIssue from "../assets/shots/hero-issue.png";
+import { githubAttrs, trackAttrs } from "../infrastructure/analytics";
+import { REPO_LINKS } from "../infrastructure/site-links";
+import BrandLogo from "./BrandLogo.astro";
+import GitHubIcon from "./GitHubIcon.astro";
+import LucideIcon from "./LucideIcon.astro";
+
+const release = LATEST_RELEASE;
+const releaseHref = `/changelog/#${releaseId(release)}`;
+---
+
+<section class="fd-hero-section" aria-labelledby="hero-heading" data-section-view="hero">
+  <div class="fd-container fd-container--wide fd-hero2">
+    <div class="fd-hero2-copy">
+      <a href={releaseHref} {...trackAttrs("changelog_click", { location: "hero" })} class="fd-announce">
+        <span class="fd-announce-tag">New</span>
+        <span class="fd-announce-text">
+          <span class="fd-announce-version">{HERO.releaseLabel(release)}</span>
+          <span class="fd-announce-title">{release.title}</span>
+        </span>
+        <LucideIcon name="arrow-right" class="fd-announce-arrow h-4 w-4" />
+      </a>
+
+      <h1 id="hero-heading" class="fd-hero2-title">{HERO.title}</h1>
+      <p class="fd-hero2-lead">{HERO.lead}</p>
+
+      <div class="fd-hero2-actions">
+        <a
+          href={HOME_DOCS.overview}
+          {...trackAttrs("docs_cta_click", { section: "hero", target: "overview" })}
+          class="fd-btn-duck"
+        >
+          {HERO.primary}
+          <LucideIcon name="arrow-right" class="h-[18px] w-[18px]" />
+        </a>
+        <a href={REPO_LINKS.sdk} {...githubAttrs(REPO_LINKS.sdk, "hero")} class="fd-btn-outline">
+          <GitHubIcon class="h-[18px] w-[18px]" />
+          {HERO.secondary}
+        </a>
+      </div>
+
+      <div class="fd-cmd">
+        <span class="fd-cmd-label">{HERO.agentLabel}</span>
+        <div class="fd-cmd-line">
+          <span class="fd-cmd-prompt" aria-hidden="true">$</span>
+          <code id="hero-skills-cmd" class="fd-cmd-code">{HERO.agentCommand}</code>
+          <button
+            type="button"
+            class="fd-cmd-copy"
+            data-copy-target="hero-skills-cmd"
+            {...trackAttrs("skills_add_copy", { block: "hero_skills_add", lang: "bash", page_section: "hero" })}
+            data-track-when="manual"
+            aria-label="Copy the skills add command"
+          >
+            <LucideIcon name="copy" class="fd-cmd-icon-copy h-4 w-4" />
+            <LucideIcon name="check" class="fd-cmd-icon-done h-4 w-4" />
+            <span class="sr-only" data-copy-text>Copy</span>
+          </button>
+        </div>
+        <a href="#agent-install" {...trackAttrs("docs_cta_click", { section: "hero", target: "agent-install" })} class="fd-cmd-more">
+          {HERO.agentMore}
+        </a>
+      </div>
+
+      <ul class="fd-hero2-facts">
+        {
+          HERO.facts.map((fact) => (
+            <li>
+              <LucideIcon name={fact.icon} class="h-[18px] w-[18px]" />
+              <span>{fact.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="sr-only" aria-live="polite" data-copy-status></p>
+    </div>
+
+    <figure class="fd-stage" aria-labelledby="hero-stage-caption">
+      <figcaption id="hero-stage-caption" class="sr-only">{HERO_FLOW.label}</figcaption>
+
+      <div class="fd-stage-issue">
+        <div class="fd-browser">
+          <div class="fd-browser-bar" aria-hidden="true">
+            <span class="fd-browser-dots"><i></i><i></i><i></i></span>
+            <span class="fd-browser-url">
+              <BrandLogo name="github" class="fd-browser-url-mark" />
+              {HERO.issueUrl}
+            </span>
+          </div>
+          <Image
+            src={heroIssue}
+            alt={HERO_SHOTS.issue.alt}
+            widths={[480, 720, 960, 1440]}
+            sizes="(min-width: 1024px) 470px, 80vw"
+            quality={88}
+            class="fd-browser-shot"
+            loading="eager"
+          />
+        </div>
+      </div>
+
+      <span class="fd-stage-path fd-stage-path--worker" aria-hidden="true"></span>
+      <span class="fd-stage-path fd-stage-path--r2" aria-hidden="true"></span>
+      <span class="fd-stage-path fd-stage-path--issue" aria-hidden="true"></span>
+
+      <div class="fd-stage-card fd-stage-card--worker" aria-hidden="true">
+        <span class="fd-stage-card-mark">
+          <BrandLogo name="cloudflare" colored class="h-full w-full" />
+        </span>
+        <span class="fd-stage-card-text">
+          <span class="fd-stage-card-title">{HERO_FLOW.worker.title}</span>
+          <code class="fd-stage-card-req">{HERO_FLOW.postLabel}</code>
+        </span>
+        <span class="fd-stage-card-status">
+          <LucideIcon name="check" class="h-[1em] w-[1em]" />
+          {HERO_FLOW.postStatus}
+        </span>
+      </div>
+
+      <div class="fd-stage-card fd-stage-card--r2" aria-hidden="true">
+        <span class="fd-stage-card-mark fd-stage-card-mark--icon">
+          <LucideIcon name="upload" class="h-full w-full" />
+        </span>
+        <span class="fd-stage-card-text">
+          <span class="fd-stage-card-title">{HERO_FLOW.r2.title}</span>
+          <code class="fd-stage-card-req">{HERO_FLOW.r2.request}</code>
+        </span>
+        <span class="fd-stage-card-status fd-stage-card-status--muted">{HERO_FLOW.r2.status}</span>
+      </div>
+
+      <div class="fd-stage-phone">
+        <div class="fd-phone">
+          <Image
+            src={heroForm}
+            alt={HERO_SHOTS.form.alt}
+            width={260}
+            densities={[1, 2, 3]}
+            quality={88}
+            class="fd-phone-shot"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { initCopyTargets } from "../infrastructure/copy-client";
+
+  initCopyTargets();
+</script>

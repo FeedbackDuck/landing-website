@@ -1,10 +1,12 @@
 // Markdown twin of the home page (/index.md). It follows the page order and has no code blocks.
 // Build every line from the home content constants, so the page and this file never drift.
 
-import { REPO_LINKS } from "../infrastructure/site-links.ts";
+import { REPO_LINKS, SDK_TAG, WORKER_TAG } from "../infrastructure/site-links.ts";
 import { AGENT_PROMPT, AGENT_URLS, siteUrl } from "./agent-content.ts";
+import { LATEST_RELEASE } from "./changelog-content.ts";
 import {
   FEATURE_GROUPS,
+  HERO,
   HOME_DOCS,
   PLATFORM_LINKS,
   PRIVACY_TILES,
@@ -49,15 +51,16 @@ export function buildHomeMarkdown(): string {
 
   return `# Feedback Duck
 
-> In-app bug reports, delivered as GitHub issues. Open source SDKs for iOS, Android, Flutter, and React Native, plus one stateless Cloudflare Worker that you host.
+> ${HERO.title} ${HERO.lead}
 
-Users talk or type. Your Worker opens a labeled issue in your own repository. The Worker stores no report text.
+Latest: ${HERO.releaseLabel(LATEST_RELEASE)}, ${LATEST_RELEASE.title}. Versions: SDK ${SDK_TAG}, Worker ${WORKER_TAG}.
 
 - Docs: ${docsUrl(HOME_DOCS.overview)} (Markdown: ${AGENT_URLS.docsMarkdown})
 - Agent skill: ${AGENT_URLS.skill}
 - Worker: ${REPO_LINKS.worker}
 - SDK: ${REPO_LINKS.sdk}
 - Deploy to Cloudflare: ${REPO_LINKS.deployUrl}
+- Changelog: ${AGENT_URLS.changelog} (Markdown: ${AGENT_URLS.changelogMarkdown})
 
 ## SDK platforms
 
@@ -75,13 +78,15 @@ Four steps from a shaken phone to a triaged issue.
 
 ${steps}
 
-## Talk instead of typing
+## Talk, type, or record the screen
 
-Voice input and voice notes are optional. Both stay off until your app opts in.
+Voice and screen video are optional. Each one stays off until your app opts in.
 
 ${voice}
 
-[Voice input docs](${docsUrl(HOME_DOCS.voice)})
+The issue links each file by kind and length: Voice note (1:42) or Screen video (0:24). The Worker reads the length from the file. The client does not set it.
+
+[Voice input docs](${docsUrl(HOME_DOCS.voice)}) · [Screen video docs](${docsUrl(HOME_DOCS.video)})
 
 ## Privacy stance
 

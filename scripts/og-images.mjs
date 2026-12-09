@@ -73,6 +73,12 @@ export const PAGES = [
     subtitle: ["One TypeScript API for iOS and Android.", "Bug reports arrive as GitHub issues."],
   },
   {
+    file: "changelog",
+    tag: "Changelog",
+    title: ["Every release,", "in the open"],
+    subtitle: ["SDK and Worker releases with dates,", "breaking changes, and upgrade notes."],
+  },
+  {
     file: "privacy",
     tag: "Privacy",
     title: ["No central collector.", "You own the data."],

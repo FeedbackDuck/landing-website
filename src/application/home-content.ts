@@ -1,4 +1,5 @@
 import { SDK_TAG, SDK_VERSION } from "../infrastructure/site-links.ts";
+import { COMPONENT_LABELS, type Release } from "./changelog-content.ts";
 
 /** A numbered touch point on a step screenshot. x and y are percent of the image box (0 to 100). */
 export interface TouchPoint {
@@ -29,7 +30,7 @@ export interface PrivacyTile {
 export interface VoiceFeature {
   readonly title: string;
   readonly body: string;
-  readonly icon: "mic" | "cloud-off" | "file-audio" | "sliders-horizontal";
+  readonly icon: "mic" | "file-audio" | "video" | "sliders-horizontal";
 }
 
 export interface ChecklistStep {
@@ -59,7 +60,11 @@ export type FeatureIcon =
   | "layers"
   | "sliders-horizontal"
   | "languages"
-  | "bot";
+  | "bot"
+  | "video"
+  | "upload"
+  | "scan-eye"
+  | "ruler";
 
 export interface Feature {
   readonly title: string;
@@ -102,8 +107,6 @@ export const SDK_PLATFORMS = "iOS 17+, Android minSdk 26, Flutter 3.44+, and Exp
 export const SDK_PLATFORM_SUMMARY =
   "Apple frameworks on iOS and AndroidX with Jetpack Compose on Android. The Flutter and React Native / Expo wrappers open the same native UI.";
 
-/** One line for the newest SDK release, next to the 3.0.0 voice note. */
-
 /** Hero shots: real iOS Simulator and GitHub issue captures in src/assets/shots. */
 export const HERO_SHOTS = {
   form: {
@@ -128,6 +131,9 @@ export const HOME_DOCS = {
   appsJson: "/docs#apps-json",
   publicRepo: "/docs#public-repo",
   voice: "/docs#voice-input",
+  video: "/docs#screen-video",
+  migrate: "/docs#migrate",
+  changelog: "/changelog/",
   overlay: "/docs#overlay",
   contract: "/docs#contract",
   agent: "/docs#agent",
@@ -161,9 +167,34 @@ export const PLATFORM_LINKS: readonly PlatformLink[] = [
   },
 ] as const;
 
+export interface HeroFact {
+  readonly icon: "cloud" | "key-round" | "cloud-off";
+  readonly text: string;
+}
+
+/** Hero copy. The callout reads the newest entry of changelog-content.ts. */
+export const HERO = {
+  title: "In-app bug reports, filed as GitHub issues.",
+  lead: "Open-source SDKs for iOS, Android, Flutter, and React Native. Users shake the phone, mark up the screen, talk, or record a short clip. One stateless Worker that you own opens the issue in your repository.",
+  primary: "Get started",
+  secondary: "View on GitHub",
+  agentLabel: "Use a coding agent? Install the skill:",
+  agentCommand: "npx skills add FeedbackDuck/sdk",
+  agentMore: "Or paste the one-line prompt",
+  issueUrl: "github.com/FeedbackDuck/demo/issues/2",
+  facts: [
+    { icon: "cloud", text: "Your Cloudflare account" },
+    { icon: "key-round", text: "Your GitHub App" },
+    { icon: "cloud-off", text: "No database" },
+  ] as readonly HeroFact[],
+  releaseLabel: (release: Pick<Release, "component" | "version">) =>
+    `${COMPONENT_LABELS[release.component]} ${release.version}`,
+} as const;
+
 /** Hero flow copy: phone, then the Worker, then the GitHub issue. */
 export const HERO_FLOW = {
-  label: "How a report travels: your app, your Worker, a GitHub issue",
+  label:
+    "How a report travels: the app puts files in your R2 bucket, then your Worker opens a GitHub issue in your repository",
   phone: { title: "Your app", note: "Feedback Duck SDK" },
   worker: {
     title: "Your Worker",
@@ -171,7 +202,9 @@ export const HERO_FLOW = {
     body: "Checks the report and opens the issue. Stores nothing.",
   },
   issue: { title: "GitHub issue", note: "in your repository" },
+  r2: { title: "Your R2 bucket", request: "PUT signed URL", status: "90 days" },
   postLabel: "POST /v2/feedback",
+  postStatus: "201",
   issueLabel: "creates the issue",
 } as const;
 
@@ -214,6 +247,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         linkLabel: "Voice note docs",
       },
       {
+        title: "Screen video",
+        body: "Record up to 30 s of the app screen as H.264 video, with no audio track. Private repos only.",
+        icon: "video",
+        href: HOME_DOCS.video,
+        linkLabel: "Screen video docs",
+      },
+      {
         title: "Shake, button, or your own trigger",
         body: "Shake the phone, tap the floating duck, or call present() from a Settings row.",
         icon: "vibrate",
@@ -226,6 +266,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         icon: "info",
         href: HOME_DOCS.contract,
         linkLabel: "Contract docs",
+      },
+      {
+        title: "Preview before send",
+        body: "Users see every field, the marked screenshot, and each clip before they tap Send.",
+        icon: "scan-eye",
+        href: HOME_DOCS.ios,
+        linkLabel: "Form docs",
       },
     ],
   },
@@ -240,6 +287,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         icon: "circle-dot",
         href: HOME_DOCS.contract,
         linkLabel: "Issue format docs",
+      },
+      {
+        title: "Direct uploads to R2",
+        body: "Media goes straight to R2 with write-once signed URLs. The Worker never reads the bytes.",
+        icon: "upload",
+        href: HOME_DOCS.contract,
+        linkLabel: "Upload flow docs",
       },
       {
         title: "Offline draft and retry",
@@ -262,6 +316,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         href: HOME_DOCS.contract,
         linkLabel: "API contract",
       },
+      {
+        title: "Length from the file",
+        body: "The issue shows the voice note and video length. The Worker reads it from the file, not the client.",
+        icon: "ruler",
+        href: HOME_DOCS.contract,
+        linkLabel: "Media checks",
+      },
     ],
   },
   {
@@ -271,7 +332,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       {
         title: "Public-repo mode",
-        body: "The Worker checks repo visibility live. It drops email, screenshot, and voice for public repos.",
+        body: "The Worker checks repo visibility live. It drops the email and every media file for public repos.",
         icon: "globe",
         href: HOME_DOCS.publicRepo,
         linkLabel: "Public repo docs",
@@ -291,8 +352,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         linkLabel: "Privacy page",
       },
       {
-        title: "180-day media expiry",
-        body: "Private-repo screenshots and voice notes sit in R2 under random keys. They expire after 180 days.",
+        title: "90-day media expiry",
+        body: "Private-repo screenshots, voice notes, and videos sit in R2 under random keys. They expire after 90 days.",
         icon: "timer",
         href: HOME_DOCS.privacy,
         linkLabel: "Privacy page",
@@ -366,7 +427,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 02",
     title: "Write and markup",
-    body: "Users pick a type, write or dictate the report, and paint black boxes over private areas. Each field is off, optional, or required.",
+    body: "Users pick a type, write or dictate the report, and paint black boxes over private areas. They can also record a 30 s screen video. Each field is off, optional, or required.",
     command: "FeedbackDuckConfig(appId: ...)",
     icon: "square-pen",
     image: "src/assets/shots/step-2-markup.png",
@@ -385,8 +446,8 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 03",
     title: "Preview",
-    body: "The preview shows every field and the marked-up screenshot before send. Public repositories show a warning banner and hide email, screenshot, and voice.",
-    command: "POST /v2/feedback",
+    body: "The preview shows every field and the marked-up screenshot before send. Files go straight to R2 through signed URLs. Public repositories show a warning and hide email and media.",
+    command: "POST /v2/uploads",
     icon: "scan-eye",
     image: "src/assets/shots/step-3-preview.png",
     imageAlt:
@@ -400,7 +461,7 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   {
     tag: "Step 04",
     title: "GitHub issue",
-    body: "Your Worker validates the report, files a labeled issue in your repository, and returns 201. Public repositories drop email, screenshot, and audio.",
+    body: "Your Worker checks the report and each uploaded file, files a labeled issue in your repository, and returns 201. Public repositories drop the email and every media file.",
     command: '201 {"ok":true,"reportId":"..."}',
     icon: "circle-dot",
     image: "src/assets/shots/step-4-issue.png",
@@ -436,7 +497,8 @@ let config = FeedbackDuckConfig(
     email: .off,
     screenshot: .off,
     markup: false,
-    voice: .off
+    voice: .off,
+    video: .off
   ),
   types: [
     FeedbackDuckTypeOption(kind: .bug, label: "Problem", icon: "exclamationmark.triangle"),
@@ -466,6 +528,7 @@ val config = FeedbackDuckConfig(
     screenshot = FeedbackDuckFieldMode.Off,
     markup = false,
     voice = FeedbackDuckVoiceMode.Off,
+    video = FeedbackDuckVideoMode.Off,
   ),
   types = listOf(
     FeedbackDuckTypeOption(FeedbackDuckTypeKind.Bug, label = "Problem", icon = Icons.Default.Warning),
@@ -492,12 +555,12 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
   },
   {
     title: "Public repo guard",
-    body: "The Worker checks the repository private flag live. It drops email, screenshot, and audio fields on public repos.",
+    body: "The Worker checks the repository private flag live. It drops the email, screenshots, voice notes, and videos on public repos.",
     icon: "shield-check",
   },
   {
-    title: "180-day R2 expiry",
-    body: "The SDK strips EXIF metadata on-device. Private-repo JPEGs and voice notes live in R2 under random hex keys and expire after 180 days.",
+    title: "90-day R2 expiry",
+    body: "The SDK strips EXIF metadata on-device. Private-repo screenshots, voice notes, and videos live in R2 under random hex keys and expire after 90 days.",
     icon: "timer",
   },
   {
@@ -507,25 +570,26 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
   },
 ] as const;
 
+/** "Talk, type, or record" section. Voice and video are both opt-in per app. */
 export const VOICE_FEATURES: readonly VoiceFeature[] = [
   {
-    title: "Tap the mic, see live text",
-    body: "The user taps the mic and talks once. The message field fills as they speak, so they can fix a word before send.",
+    title: "Live text, on the device",
+    body: "The user taps the mic and talks. The message field fills as they speak. iOS 26+ uses SpeechAnalyzer and Android 13+ the on-device SpeechRecognizer. No cloud speech API.",
     icon: "mic",
   },
   {
-    title: "Transcription on the device",
-    body: "iOS 26+ uses SpeechAnalyzer. Android 13+ uses the on-device SpeechRecognizer. No server and no cloud speech API.",
-    icon: "cloud-off",
-  },
-  {
     title: "Optional voice note",
-    body: "One recording gives the transcript and an AAC .m4a note, up to 2:00. The attach toggle starts off and works on private repos only. R2 keeps the note for 180 days.",
+    body: "One recording gives the transcript and an AAC .m4a note, up to 2:00. The attach toggle starts off and works on private repos only. R2 keeps the note for 90 days.",
     icon: "file-audio",
   },
   {
+    title: "30-second screen video",
+    body: "Tap Record screen or long-press the duck. A stop pill shows the timer. The clip is H.264 with no audio track, up to 30 s, and R2 keeps it for 90 days.",
+    icon: "video",
+  },
+  {
     title: "Opt in per app",
-    body: "Set fields.voice to off (the default) or optional. Public repos hide the mic. The issue adds a voice note link, Voice note (1:42).",
+    body: "Set fields.voice and fields.video to off (the default) or optional. Public repos hide the mic and Record screen. The issue adds a link such as Voice note (1:42).",
     icon: "sliders-horizontal",
   },
 ] as const;
@@ -534,7 +598,7 @@ export const SELF_HOST_CHECKLIST: readonly ChecklistStep[] = [
   {
     step: "1",
     title: "Deploy the Worker",
-    body: "Use Deploy to Cloudflare to copy FeedbackDuck/worker, create the SHOTS R2 bucket, and configure rate limits.",
+    body: "Use Deploy to Cloudflare to copy FeedbackDuck/worker. It creates the SHOTS R2 bucket and the rate limits.",
     command: "git clone https://github.com/FeedbackDuck/worker.git",
   },
   {
@@ -551,8 +615,8 @@ export const SELF_HOST_CHECKLIST: readonly ChecklistStep[] = [
   },
   {
     step: "4",
-    title: "Set secrets and custom domain",
-    body: "Add GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY via wrangler secret put. Then set routes and MEDIA_BASE_URL.",
+    title: "Set secrets, R2 token, and domain",
+    body: "Put the GitHub App key and an R2 API token with wrangler secret put. Then set routes, MEDIA_BASE_URL, and R2_ACCOUNT_ID.",
     command: "bunx wrangler deploy",
   },
 ] as const;

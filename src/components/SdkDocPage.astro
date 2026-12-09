@@ -15,7 +15,7 @@ import step2 from "../assets/shots/step-2-markup.png";
 import step3 from "../assets/shots/step-3-preview.png";
 import step4 from "../assets/shots/step-4-issue.png";
 import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
-import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
+import { editUrl, SDK_API_DOCS_URL, SDK_TAG, WORKER_TAG } from "../infrastructure/site-links";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CodeBlock from "./docs/CodeBlock.astro";
 import PlatformMark from "./docs/PlatformMark.astro";
@@ -35,6 +35,7 @@ const sections = [
   { id: "open-form", label: "Open the form" },
   { id: "triggers", label: "Bubble, shake, and overlay" },
   { id: "voice-input", label: "Voice input" },
+  { id: "screen-video", label: "Screen video" },
   { id: "permissions", label: "Permissions and privacy" },
   { id: "troubleshooting", label: "Troubleshooting" },
   { id: "next-steps", label: "Next steps" },
@@ -57,7 +58,10 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
   { id: "open-form", heading: "Open the feedback form", block: doc.open },
   { id: "triggers", heading: "Bubble, shake, and overlay", block: doc.triggers },
   { id: "voice-input", heading: "Voice input", block: doc.voice },
+  { id: "screen-video", heading: "Screen video", block: doc.video },
 ];
+
+const PAGE_SOURCE = editUrl("src/application/docs-content.ts");
 ---
 
 <BaseLayout
@@ -79,7 +83,12 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
         </h1>
       </div>
       <p class="m-0 mb-3 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">{doc.intro}</p>
-      <p class="m-0 mb-7 font-mono text-[14px] text-fd-ink-muted">SDK {SDK_TAG}</p>
+      <p class="m-0 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[14px] text-fd-ink-muted">
+        <span>SDK {SDK_TAG}</span>
+        <span>Worker {WORKER_TAG}</span>
+        <a href="/changelog/" {...trackAttrs("changelog_click", { location: `docs_${platform}` })} class="font-semibold text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill">What changed</a>
+        <a href={PAGE_SOURCE} {...githubAttrs(PAGE_SOURCE, "docs_edit")} class="text-fd-ink-muted underline decoration-fd-border underline-offset-4 hover:text-fd-ink">Edit this page</a>
+      </p>
 
       <nav aria-label="On this page">
         <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
@@ -157,7 +166,7 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
           )}
 
           {id === "voice-input" && (
-            <p class="m-0 text-[15.5px] text-fd-ink-secondary">
+            <p class="mx-0 mt-6 mb-0 text-[15.5px] text-fd-ink-secondary">
               Read the shared voice rules and the string keys in{" "}
               <a
                 href={`${routePath("docs")}#voice-input`}
@@ -165,6 +174,20 @@ const blocks: ReadonlyArray<{ id: string; heading: string; block: DocBlock }> = 
                 class="underline"
               >
                 voice input on the overview page
+              </a>
+              .
+            </p>
+          )}
+
+          {id === "screen-video" && (
+            <p class="mx-0 mt-6 mb-0 text-[15.5px] text-fd-ink-secondary">
+              Read the capture rules, the size guard, and the string keys in{" "}
+              <a
+                href={`${routePath("docs")}#screen-video`}
+                {...trackAttrs("docs_cta_click", { section: "screen_video", target: "screen-video" })}
+                class="underline"
+              >
+                screen video on the overview page
               </a>
               .
             </p>

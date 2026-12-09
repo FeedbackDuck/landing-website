@@ -132,62 +132,7 @@ const snippets = [
 </section>
 
 <script>
-  import { trackElement } from "../infrastructure/analytics-client";
+  import { initCopyTargets } from "../infrastructure/copy-client";
 
-  const RESET_MS = 2000;
-
-  async function copyText(text: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand("copy");
-      area.remove();
-      return ok;
-    }
-  }
-
-  document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((button) => {
-    const label = button.querySelector<HTMLElement>("[data-copy-text]");
-    const status = button.closest("section")?.querySelector<HTMLElement>("[data-copy-status]");
-    const defaultLabel = button.getAttribute("aria-label") ?? "Copy";
-    let timer: number | undefined;
-
-    button.addEventListener("click", async () => {
-      const targetId = button.dataset.copyTarget;
-      const text = targetId ? document.getElementById(targetId)?.textContent : null;
-      if (!text) {
-        return;
-      }
-      const ok = await copyText(text.trim());
-      const message = ok ? "Copied" : "Copy failed";
-      if (ok) {
-        trackElement(button);
-      }
-      if (label) {
-        label.textContent = message;
-      }
-      button.setAttribute("aria-label", message);
-      if (status) {
-        status.textContent = ok ? "Copied to clipboard" : "Copy failed. Select the text and copy it.";
-      }
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (label) {
-          label.textContent = "Copy";
-        }
-        button.setAttribute("aria-label", defaultLabel);
-        if (status) {
-          status.textContent = "";
-        }
-      }, RESET_MS);
-    });
-  });
+  initCopyTargets();
 </script>

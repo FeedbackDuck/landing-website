@@ -8,7 +8,11 @@ import {
   SDK_TAG,
   SDK_VERSION,
   SITE_ORIGIN,
+  UPLOADS_SCHEMA_PATH,
+  WORKER_MIN_FOR_SDK,
+  WORKER_TAG,
 } from "../infrastructure/site-links.ts";
+import { CHANGELOG_FEED_PATH, CHANGELOG_MD_PATH } from "./changelog-feed.ts";
 import {
   ANDROID_GRADLE_SNIPPET,
   ANDROID_INSTALL_CMD,
@@ -22,7 +26,7 @@ import {
   FLUTTER_INSTALL_SNIPPET,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
-  MULTIPART_PARTS,
+  MULTIPART_NOTE,
   OVERLAY_HOST_PATH_NOTE,
   OVERLAY_SNIPPETS,
   OVERLAY_SUMMARY,
@@ -30,11 +34,20 @@ import {
   type PlatformDoc,
   platformDoc,
   R2_LIFECYCLE_CMD,
+  R2_TOKEN_NOTE,
+  R2_TOKEN_STEPS,
   REACT_NATIVE_CONFIG_SNIPPET,
   REACT_NATIVE_INSTALL_CMD,
   REACT_NATIVE_PLUGIN_SNIPPET,
   SDK_CONFIG_FIELDS,
   SDK_NEXT_STEPS,
+  UPLOAD_FLOW,
+  UPLOAD_KINDS,
+  UPLOADS_REQUEST_SAMPLE,
+  UPLOADS_RESPONSE_SAMPLE,
+  VIDEO_ITEMS,
+  VIDEO_STRING_KEYS,
+  VIDEO_SUMMARY,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
   VOICE_STRING_KEYS,
@@ -43,7 +56,7 @@ import {
   WRANGLER_ROUTE_SNIPPET,
 } from "./docs-content.ts";
 import { SDK_PLATFORMS, SDK_SNIPPETS } from "./home-content.ts";
-import { SDK_MIGRATION_ROWS } from "./migration-content.ts";
+import { SDK_MIGRATION_ROWS, UPGRADE_32_ROWS, UPGRADE_32_STEPS } from "./migration-content.ts";
 import { routePath } from "./site-map.ts";
 
 export const SKILL_NAME = "feedback-duck";
@@ -71,6 +84,10 @@ export const AGENT_URLS = {
   docs: siteUrl(routePath("docs")),
   privacy: siteUrl(routePath("privacy")),
   contract: siteUrl(CONTRACT_SCHEMA_PATH),
+  uploadsContract: siteUrl(UPLOADS_SCHEMA_PATH),
+  changelog: siteUrl(routePath("changelog")),
+  changelogMarkdown: siteUrl(CHANGELOG_MD_PATH),
+  changelogFeed: siteUrl(CHANGELOG_FEED_PATH),
 } as const;
 
 /** The one line a user copies into Claude Code, Codex, or Cursor. */
@@ -89,6 +106,14 @@ const SDK_TAGS_CMD = `git ls-remote --tags ${REPO_LINKS.sdk}`;
 const SMOKE_CMD = "ENDPOINT=https://<your-domain>/v2/feedback APP_ID=<app-id> ./scripts/smoke.sh";
 const PRIVATE_FORK_CMD = `git remote rename origin upstream
 gh repo create <owner>/feedback-duck-worker --private --source=. --remote=origin`;
+
+// The agent runs the non-interactive lines. The user types the R2 token values into the
+// wrangler prompts in their own terminal (SKILL.md step A6), so the agent never sees them.
+const isR2SecretLine = (line: string) => line.includes("secret put R2_");
+const AGENT_SECRETS_DEPLOY_CMD = WORKER_SECRETS_DEPLOY_CMD.split("\n")
+  .filter((line) => !isR2SecretLine(line))
+  .join("\n");
+const R2_SECRET_CMD = WORKER_SECRETS_DEPLOY_CMD.split("\n").filter(isR2SecretLine).join("\n");
 
 const iosSnippet = SDK_SNIPPETS[0];
 const androidSnippet = SDK_SNIPPETS[1];
@@ -125,15 +150,35 @@ const STATUS_TABLE = table(
   API_STATUS_ROWS.map((row) => [row.status, `\`${row.body}\``, row.meaning]),
 );
 
-const MULTIPART_TABLE = table(
-  ["Part", "Required", "Content type", "Limit", "Notes"],
-  MULTIPART_PARTS.map((row) => [
-    `\`${row.part}\``,
-    row.required,
+const UPLOAD_KINDS_TABLE = table(
+  ["Kind", "Content type", "Size", "Checks", "R2 key"],
+  UPLOAD_KINDS.map((row) => [
+    `\`${row.kind}\``,
     `\`${row.contentType}\``,
-    row.limit,
-    row.notes,
+    row.size,
+    row.duration,
+    `\`${row.key}\``,
   ]),
+);
+
+const UPLOAD_FLOW_LIST = UPLOAD_FLOW.map(
+  (step) => `${step.step}. \`${step.request}\`: ${step.text}`,
+).join("\n");
+
+const UPGRADE_32_TABLE = table(
+  ["SDK 3.1", `SDK ${SDK_VERSION}`],
+  UPGRADE_32_ROWS.map((row) => [row.before, row.after]),
+);
+
+const UPGRADE_32_LIST = UPGRADE_32_STEPS.map((step, index) => `${index + 1}. ${step}`).join("\n");
+
+const R2_TOKEN_LIST = R2_TOKEN_STEPS.map((step, index) => `${index + 1}. ${step}`).join("\n");
+
+const VIDEO_LIST = VIDEO_ITEMS.map((item) => `- **${item.label}.** ${item.text}`).join("\n");
+
+const VIDEO_STRING_KEYS_TABLE = table(
+  ["Key", "English default"],
+  VIDEO_STRING_KEYS.map((row) => [`\`${row.key}\``, row.english]),
 );
 
 const MIGRATION_TABLE = table(
@@ -219,7 +264,8 @@ ${doc.intro}
 
 - HTML version: ${siteUrl(routePath(doc.routeId))}
 - Overview and shared setup: ${AGENT_URLS.docsMarkdown}
-- SDK version: ${SDK_TAG}
+- SDK version: ${SDK_TAG} (needs Worker ${WORKER_MIN_FOR_SDK} or later)
+- Changelog: ${AGENT_URLS.changelogMarkdown}
 
 ## Requirements
 
@@ -234,6 +280,8 @@ ${docBlockMd("Open the feedback form", doc.open)}
 ${docBlockMd("Bubble, shake, and overlay", doc.triggers)}
 
 ${docBlockMd("Voice input", doc.voice)}
+
+${docBlockMd("Screen video", doc.video)}
 
 ${permissionParts.join("\n\n")}
 
@@ -269,11 +317,12 @@ Feedback Duck runs inside your own Cloudflare account and writes directly to you
 
 - HTML version: ${AGENT_URLS.docs}
 - Agent skill: ${AGENT_URLS.skill}
-- Contract schema: ${AGENT_URLS.contract}
+- Contract schemas: ${AGENT_URLS.contract} and ${AGENT_URLS.uploadsContract}
+- Versions: SDK ${SDK_TAG}, Worker ${WORKER_TAG}. Changelog: ${AGENT_URLS.changelogMarkdown}
 
 ## SDK guides
 
-Pick your platform. Each guide has requirements, install, configure, voice input, permissions, and troubleshooting. [FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports ${SDK_PLATFORMS}. The Flutter and React Native / Expo wrappers open the same native UI. You must pass your own HTTPS Worker URL.
+Pick your platform. Each guide has requirements, install, configure, voice input, screen video, permissions, and troubleshooting. [FeedbackDuck/sdk](${REPO_LINKS.sdk}) supports ${SDK_PLATFORMS}. The Flutter and React Native / Expo wrappers open the same native UI. You must pass your own HTTPS Worker URL.
 
 ${PLATFORM_GUIDE_LIST}
 
@@ -281,7 +330,7 @@ ${AGENT_SETUP_MD}
 
 ## 1. Self-host the Cloudflare Worker
 
-Use [Deploy to Cloudflare](${REPO_LINKS.deployUrl}) or clone [FeedbackDuck/worker](${REPO_LINKS.worker}) directly. The Worker uses a \`SHOTS\` R2 bucket and Cloudflare rate limits. Keep \`workers_dev\` off and attach your own custom domain.
+Use [Deploy to Cloudflare](${REPO_LINKS.deployUrl}) or clone [FeedbackDuck/worker](${REPO_LINKS.worker}) directly. The Worker uses a \`SHOTS\` R2 bucket, an R2 API token for signed uploads, and Cloudflare rate limits. Keep \`workers_dev\` off and attach your own custom domain.
 
 Clone and install dependencies (Bun and Wrangler):
 
@@ -291,9 +340,17 @@ Attach a custom domain in \`wrangler.jsonc\` (\`workers_dev: false\`):
 
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
-Configure an R2 bucket lifecycle rule that covers \`shots/\` and \`voice/\` (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after steps 2 and 3.
+Configure R2 lifecycle rules that cover \`shots/\`, \`voice/\`, and \`video/\` (or the whole bucket) with a 90-day expiry. Upload secrets and deploy after steps 2 and 3.
 
 ${fence(R2_LIFECYCLE_CMD, "bash")}
+
+### Create the R2 API token (Worker ${WORKER_MIN_FOR_SDK} and later)
+
+SDK ${SDK_VERSION} puts media files straight into R2 through signed URLs. The Worker signs them with an R2 token that can only read and write your media bucket.
+
+${R2_TOKEN_LIST}
+
+${R2_TOKEN_NOTE}
 
 ## 2. Create your GitHub App
 
@@ -329,11 +386,11 @@ All four SDKs share one config. The names are the same on every platform. The pl
 
 ${CONFIG_TABLE}
 
-The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. Read every string key in ${SDK_API_DOCS_URL}.
+The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. \`voice\` and \`video\` accept \`off\` (default) or \`optional\`. Read every string key in ${SDK_API_DOCS_URL}.
 
 ### Public repositories
 
-Set \`publicRepo\` with an \`owner/name\` slug. The form hides email, screenshot, and voice. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an \`issueUrl\` with https and host \`github.com\`.
+Set \`publicRepo\` with an \`owner/name\` slug. The form hides email, screenshot, voice, and screen video. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an \`issueUrl\` with https and host \`github.com\`.
 
 ### Voice input
 
@@ -345,31 +402,65 @@ Voice string keys (Android replaces \`.\` with \`_\`):
 
 ${VOICE_STRING_KEYS_TABLE}
 
+### Screen video
+
+${VIDEO_SUMMARY}
+
+${VIDEO_LIST}
+
+Screen video string keys (Android replaces \`.\` with \`_\`):
+
+${VIDEO_STRING_KEYS_TABLE}
+
 ### Host-less overlay for UIKit and Android Views
 
 ${OVERLAY_SUMMARY}
 
 ${OVERLAY_HOST_PATH_NOTE}
 
-### Migrating from v2 to v3
+### Upgrade from 3.1 to ${SDK_VERSION}
 
-${SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change. v3.0.0 itself was a clean breaking release with no fallback aliases.
+The app config needs no change. The wire format changes, so the Worker must run ${WORKER_MIN_FOR_SDK} or later with the R2 token. Always upgrade the Worker first.
+
+${UPGRADE_32_LIST}
+
+${UPGRADE_32_TABLE}
+
+### Upgrade from 2.x to 3.0
+
+v3.0.0 was a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
 
 ${MIGRATION_TABLE}
 
 ## 4. API contract v2
 
-Clients send \`multipart/form-data\` (parts \`report\`, \`screenshot\`, and \`audio\`) to \`POST /v2/feedback\`. Total body cap is 1,200,000 bytes. Media routes are \`/v2/s/<hex>.jpg\` and \`/v2/a/<hex>.m4a\`. Schema: ${AGENT_URLS.contract}
+A report is JSON on \`POST /v2/feedback\`. Files never pass through the Worker. The client asks \`POST /v2/uploads\` for signed URLs and puts each file straight into R2. Media routes are \`/v2/s/\`, \`/v2/a/\`, and \`/v2/v/\`. Schemas: ${AGENT_URLS.contract} and ${AGENT_URLS.uploadsContract}
 
-${MULTIPART_TABLE}
+One report with media takes three calls:
 
-Sample \`report\` part (JSON):
+${UPLOAD_FLOW_LIST}
+
+File kinds for \`POST /v2/uploads\`:
+
+${UPLOAD_KINDS_TABLE}
+
+Upload request (\`POST /v2/uploads\`, JSON):
+
+${fence(UPLOADS_REQUEST_SAMPLE, "json")}
+
+Upload response (201, one signed PUT per file):
+
+${fence(UPLOADS_RESPONSE_SAMPLE, "json")}
+
+Report with media IDs (\`POST /v2/feedback\`, JSON):
 
 ${fence(API_REQUEST_SAMPLE, "json")}
 
 HTTP status responses:
 
 ${STATUS_TABLE}
+
+${MULTIPART_NOTE}
 `;
 
 export const SKILL_MD = `---
@@ -426,7 +517,7 @@ Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feed
 
 Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send the base Worker URL (https://<your-domain>) and the appId for this app."
 
-- **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Then skip Part A and go to the part for this platform: B (iOS), C (Android), D (Flutter), or E (React Native / Expo).
+- **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Ask which Worker version runs there. SDK ${SDK_VERSION} needs Worker ${WORKER_MIN_FOR_SDK} or later with the R2 token. For an older Worker, do steps A5 to A7 on the user's Worker copy first. Then skip the rest of Part A and go to the part for this platform: B (iOS), C (Android), D (Flutter), or E (React Native / Expo).
 - **No:** do Part A first.
 
 ## Rules
@@ -436,7 +527,7 @@ Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send
 - **Never commit secrets.** Do not commit \`.env\`, \`.dev.vars\`, or any \`.pem\` file.
 - **Keep the Worker fork private.** \`apps.json\` lists the user's repositories.
 - **The endpoint is required.** Pass the base Worker URL (\`https://<your-domain>\`), not a full path. The SDK posts to \`<endpoint>/v2/feedback\`. It must be an \`https\` URL with a host, no user info, and no whitespace. A bad endpoint disables the SDK and logs one error.
-- **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email, screenshot, and voice on the device and shows the public warning.
+- **Public repositories.** Set \`publicRepo\` with an \`owner/name\` slug. The SDK hides email, screenshot, voice, and screen video on the device and shows the public warning.
 - **Ask before each human step.** When a step says "STOP and ask the user", stop, tell the user exactly what to do, and wait for "done".
 - **Use one host path.** Add the SwiftUI modifier \`.feedbackDuck()\`, the Compose \`FeedbackDuckHost\`, or \`attachOverlay\`, never both. Two paths draw two bubbles. The Flutter and React Native wrappers call \`attachOverlay\` themselves, so do not add the root modifier in those apps.
 - **Install the wrappers from the SDK repository.** Flutter uses a Git dependency with \`path: flutter\`. React Native / Expo uses the GitHub release tarball. There is no pub.dev package and no npm registry package.
@@ -485,17 +576,27 @@ ${fence(APPS_JSON_SAMPLE, "json")}
 
 ### A5. Set the custom domain
 
-Ask the user for the domain. Add the route and set \`MEDIA_BASE_URL\` (origin only) in \`wrangler.jsonc\`:
+Ask the user for the domain. Add the route, set \`MEDIA_BASE_URL\` (origin only), and set \`R2_ACCOUNT_ID\` and \`R2_BUCKET_NAME\` in \`wrangler.jsonc\`. \`bunx wrangler whoami\` prints the account ID. The account ID is not a secret.
 
 ${fence(WRANGLER_ROUTE_SNIPPET, "jsonc")}
 
 Keep \`workers_dev\` and \`preview_urls\` false.
 
-### A6. Create the R2 bucket
+### A6. Create the R2 bucket and the R2 token
 
-The Deploy to Cloudflare button creates the bucket. For a manual clone, create it and add the 180-day expiry rule for \`shots/\` and \`voice/\` (or the whole bucket). Check the flags with \`bunx wrangler r2 bucket lifecycle add --help\` first.
+The Deploy to Cloudflare button creates the bucket. For a manual clone, create it and add the 90-day expiry rules for \`shots/\`, \`voice/\`, and \`video/\` (or the whole bucket). Check the flags with \`bunx wrangler r2 bucket lifecycle add --help\` first.
 
 ${fence(R2_LIFECYCLE_CMD, "bash")}
+
+STOP and ask the user to create the R2 API token. The Worker signs media upload URLs with it.
+
+${R2_TOKEN_LIST}
+
+Then the user runs these two commands in their own terminal and types each value at the prompt. Never ask for the values in the chat.
+
+${fence(R2_SECRET_CMD, "bash")}
+
+Wait for "done". ${R2_TOKEN_NOTE}
 
 ### A7. Set secrets, verify, and deploy
 
@@ -503,7 +604,7 @@ STOP and ask the user: save the key file \`.github-app.pkcs8.pem\` in a password
 
 Then run this. Replace \`<app-id>\` with the App ID that the helper printed. The App ID is not a secret.
 
-${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
+${fence(AGENT_SECRETS_DEPLOY_CMD, "bash")}
 
 STOP and ask the user: confirm that the key is in the password manager. Then delete the key file with \`rm .github-app.pkcs8.pem\`.
 
@@ -549,7 +650,7 @@ Call \`FeedbackDuck.configure\` once at launch, for example in the \`App\` initi
 
 ${fence(iosSnippet?.code ?? "", "swift")}
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`.optional\` on a private repo, add \`NSMicrophoneUsageDescription\` and \`NSSpeechRecognitionUsageDescription\` to \`Info.plist\`.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`.optional\` on a private repo, add \`NSMicrophoneUsageDescription\` and \`NSSpeechRecognitionUsageDescription\` to \`Info.plist\`. Screen video (\`fields.video: .optional\`) needs no Info.plist key. iOS shows its own consent alert on the first recording.
 
 ## Part C: Android SDK
 
@@ -575,7 +676,7 @@ ${fence(androidSnippet?.code ?? "", "kotlin")}
 
 Call \`enableEdgeToEdge()\` in the host Activity \`onCreate\` before \`setContent\`. The floating bubble needs it to track the keyboard.
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`. Screen video (\`FeedbackDuckVideoMode.Optional\`) needs no permission and no MediaProjection.
 
 ## Part D: Flutter wrapper
 
@@ -621,7 +722,7 @@ Read live state with \`useFeedbackDuckState()\`. Set \`"voice": true\` in the pl
 
 ### SDK options
 
-The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. Read every string key in ${SDK_API_DOCS_URL}.
+The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. \`fields.voice\` and \`fields.video\` stay \`off\` unless the user asks for them. Read every string key in ${SDK_API_DOCS_URL}.
 
 ${CONFIG_TABLE}
 
@@ -646,14 +747,16 @@ Tell the user to do these steps. You cannot do them.
 
 - When \`fields.screenshot\` is not \`off\` (the default is \`optional\`), add **Photos** (optional, user-initiated) to the App Store privacy form and to the Google Play Data safety form.
 - When \`fields.voice\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Audio Data** and Google Play **Voice or sound recordings** (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store privacy label.
-- State on the app privacy page that Feedback Duck stores attached screenshots and voice notes in Cloudflare R2 for 180 days (private repos only, when the user turns on the attach toggle).
+- When \`fields.video\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Photos or Videos** and Google Play **Videos** (optional, user-initiated, app functionality, not linked, no tracking).
+- State on the app privacy page that Feedback Duck stores attached screenshots, voice notes, and screen videos in Cloudflare R2 for 90 days (private repos only, when the user chooses to attach them).
 
 ## Fallback links
 
 - Docs: ${AGENT_URLS.docs} (Markdown: ${AGENT_URLS.docsMarkdown})
 - Index for agents: ${AGENT_URLS.llms}
 - Full text for agents: ${AGENT_URLS.llmsFull}
-- Contract schema: ${AGENT_URLS.contract}
+- Contract schemas: ${AGENT_URLS.contract} and ${AGENT_URLS.uploadsContract}
+- Changelog: ${AGENT_URLS.changelogMarkdown}
 
 ## Report
 
@@ -682,9 +785,10 @@ Feedback Duck has no central service. The user deploys the Worker to their own C
 
 ## Docs
 
-- [Documentation](${AGENT_URLS.docsMarkdown}): Overview and shared setup. Self-host the Worker, create the GitHub App, configure apps.json, and read contract v2 (Markdown).
-${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdownRouteId))}): ${doc.tagline} Install, configure, voice input, permissions, and troubleshooting (Markdown).`).join("\n")}
+- [Documentation](${AGENT_URLS.docsMarkdown}): Overview and shared setup. Self-host the Worker, create the GitHub App and the R2 token, configure apps.json, and read contract v2 (Markdown).
+${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdownRouteId))}): ${doc.tagline} Install, configure, voice input, screen video, permissions, and troubleshooting (Markdown).`).join("\n")}
 - [Home](${AGENT_URLS.homeMarkdown}): Product summary, how it works, SDK snippets, and privacy stance (Markdown).
+- [Changelog](${AGENT_URLS.changelogMarkdown}): Every SDK and Worker release with dates, breaking changes, upgrade notes, and the compatibility table (Markdown). Atom feed: ${AGENT_URLS.changelogFeed}
 
 ## Agent setup
 
@@ -693,7 +797,8 @@ ${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdo
 
 ## Contract
 
-- [feedback.v2.schema.json](${AGENT_URLS.contract}): JSON Schema 2020-12 for the \`report\` part of \`POST /v2/feedback\`.
+- [feedback.v2.schema.json](${AGENT_URLS.contract}): JSON Schema 2020-12 for the report body of \`POST /v2/feedback\`.
+- [uploads.v2.schema.json](${AGENT_URLS.uploadsContract}): JSON Schema 2020-12 for the \`POST /v2/uploads\` request (SDK ${SDK_VERSION}, Worker ${WORKER_MIN_FOR_SDK}+).
 
 ## Source repos
 

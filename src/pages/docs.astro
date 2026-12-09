@@ -7,12 +7,21 @@ import {
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   LEGACY_DOC_HASHES,
-  MULTIPART_PARTS,
+  MULTIPART_NOTE,
   OVERLAY_HOST_PATH_NOTE,
   OVERLAY_SUMMARY,
   PLATFORM_DOCS,
   R2_LIFECYCLE_CMD,
+  R2_TOKEN_NOTE,
+  R2_TOKEN_STEPS,
   SDK_CONFIG_FIELDS,
+  UPLOAD_FLOW,
+  UPLOAD_KINDS,
+  UPLOADS_REQUEST_SAMPLE,
+  UPLOADS_RESPONSE_SAMPLE,
+  VIDEO_ITEMS,
+  VIDEO_STRING_KEYS,
+  VIDEO_SUMMARY,
   VOICE_INPUT_ITEMS,
   VOICE_INPUT_SUMMARY,
   VOICE_STRING_KEYS,
@@ -20,7 +29,7 @@ import {
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
 } from "../application/docs-content";
-import { SDK_MIGRATION_ROWS } from "../application/migration-content";
+import { SDK_MIGRATION_ROWS, UPGRADE_32_ROWS, UPGRADE_32_STEPS } from "../application/migration-content";
 import { routePath } from "../application/site-map";
 import AgentLogos from "../components/AgentLogos.astro";
 import DeployBand from "../components/DeployBand.astro";
@@ -29,7 +38,15 @@ import CodeBlock from "../components/docs/CodeBlock.astro";
 import PlatformMark from "../components/docs/PlatformMark.astro";
 import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
-import { SDK_API_DOCS_URL, SDK_TAG } from "../infrastructure/site-links";
+import {
+  editUrl,
+  SDK_API_DOCS_URL,
+  SDK_TAG,
+  SDK_VERSION,
+  UPLOADS_SCHEMA_PATH,
+  WORKER_MIN_FOR_SDK,
+  WORKER_TAG,
+} from "../infrastructure/site-links";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const navLinks = [
@@ -39,9 +56,12 @@ const navLinks = [
   { href: "#github-app", label: "GitHub App" },
   { href: "#apps-json", label: "apps.json" },
   { href: "#config", label: "SDK config" },
+  { href: "#screen-video", label: "Screen video" },
   { href: "#contract", label: "Contract v2" },
   { href: "#migrate", label: "Migrate" },
 ] as const;
+
+const PAGE_SOURCE = editUrl("src/pages/docs.astro");
 ---
 
 <BaseLayout
@@ -50,13 +70,19 @@ const navLinks = [
 >
   <section class="border-b border-fd-hairline py-12 md:py-14">
     <div class="fd-container">
+      <p class="m-0 mb-4 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Documentation</p>
       <h1 class="m-0 mb-4 max-w-3xl text-[38px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[52px]">
         Install the SDK, self-host the Worker
       </h1>
       <p class="m-0 mb-3 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
         Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories. Pick your platform first. Then set up the shared parts.
       </p>
-      <p class="m-0 mb-7 font-mono text-[14px] text-fd-ink-muted">SDK {SDK_TAG}</p>
+      <p class="m-0 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[14px] text-fd-ink-muted">
+        <span>SDK {SDK_TAG}</span>
+        <span>Worker {WORKER_TAG}</span>
+        <a href="/changelog/" {...trackAttrs("changelog_click", { location: "docs_header" })} class="font-semibold text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill">What changed</a>
+        <a href={PAGE_SOURCE} {...githubAttrs(PAGE_SOURCE, "docs_edit")} class="inline-flex items-center gap-1.5 text-fd-ink-muted underline decoration-fd-border underline-offset-4 hover:text-fd-ink">Edit this page</a>
+      </p>
 
       <nav aria-label="Documentation sections">
         <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
@@ -156,7 +182,7 @@ const navLinks = [
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
           Use Deploy to Cloudflare or clone <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "docs")} class="underline">FeedbackDuck/worker</a> directly. The Worker uses a{" "}
-          <code class="text-[15px]">SHOTS</code> R2 bucket and Cloudflare rate limits. Keep <code class="text-[15px]">workers_dev</code> off and attach your own custom domain.
+          <code class="text-[15px]">SHOTS</code> R2 bucket, an R2 API token for signed uploads, and Cloudflare rate limits. Keep <code class="text-[15px]">workers_dev</code> off and attach your own custom domain.
         </p>
       </div>
 
@@ -178,15 +204,36 @@ const navLinks = [
       </div>
 
       <p class="m-0 text-[16px] text-fd-ink-secondary">
-        Configure an R2 bucket lifecycle rule that covers <code class="text-[14px]">shots/</code> and <code class="text-[14px]">voice/</code> (or the whole bucket) with a 180-day expiry. Upload secrets and deploy after steps 2 and 3.
+        Configure R2 lifecycle rules that cover <code class="text-[14px]">shots/</code>, <code class="text-[14px]">voice/</code>, and <code class="text-[14px]">video/</code> (or the whole bucket) with a 90-day expiry. Upload secrets and deploy after steps 2 and 3.
       </p>
 
       <CodeBlock
-        title="Create R2 bucket and 180-day lifecycle rules"
-        meta="shots/ + voice/"
+        title="Create R2 bucket and 90-day lifecycle rules"
+        meta="shots/ + voice/ + video/"
         lang="bash"
         code={R2_LIFECYCLE_CMD}
       />
+
+      <div class="grid grid-cols-1 gap-5 rounded-[4px] border border-fd-border bg-fd-surface p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:p-6" id="r2-token">
+        <div>
+          <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker {WORKER_MIN_FOR_SDK}+</span>
+          <h3 class="m-0 mb-2 text-[22px] font-bold text-fd-ink">Create the R2 API token</h3>
+          <p class="m-0 text-[16px] text-fd-ink-secondary">
+            SDK {SDK_VERSION} puts media files straight into R2 through signed URLs. The Worker signs them with an R2 token that can only read and write your media bucket.
+          </p>
+          <p class="m-0 mt-3 text-[15px] text-fd-ink-muted">{R2_TOKEN_NOTE}</p>
+        </div>
+        <ol class="m-0 grid list-none gap-3 p-0">
+          {
+            R2_TOKEN_STEPS.map((step, index) => (
+              <li class="flex items-start gap-3 text-[16px] text-fd-ink-secondary">
+                <span class="fd-touch-num" aria-hidden="true">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -334,7 +381,7 @@ const navLinks = [
       <div class="space-y-3">
         <h3 class="m-0 text-[22px] font-bold text-fd-ink">Customize</h3>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-          The config uses grouped options: <code class="text-[14px]">fields</code>, <code class="text-[14px]">types</code>, <code class="text-[14px]">sounds</code>, <code class="text-[14px]">strings</code>, and <code class="text-[14px]">publicRepo</code>. There are no flat flags. <code class="text-[14px]">title</code>, <code class="text-[14px]">email</code>, and <code class="text-[14px]">screenshot</code> accept <code class="text-[14px]">off</code>, <code class="text-[14px]">optional</code>, or <code class="text-[14px]">required</code>. <code class="text-[14px]">voice</code> accepts <code class="text-[14px]">off</code> (default) or <code class="text-[14px]">optional</code>. The message is required unless a voice note is attached.{" "}
+          The config uses grouped options: <code class="text-[14px]">fields</code>, <code class="text-[14px]">types</code>, <code class="text-[14px]">sounds</code>, <code class="text-[14px]">strings</code>, and <code class="text-[14px]">publicRepo</code>. There are no flat flags. <code class="text-[14px]">title</code>, <code class="text-[14px]">email</code>, and <code class="text-[14px]">screenshot</code> accept <code class="text-[14px]">off</code>, <code class="text-[14px]">optional</code>, or <code class="text-[14px]">required</code>. <code class="text-[14px]">voice</code> and <code class="text-[14px]">video</code> accept <code class="text-[14px]">off</code> (default) or <code class="text-[14px]">optional</code>. The message is required unless a voice note is attached.{" "}
           <a href={SDK_API_DOCS_URL} {...githubAttrs(SDK_API_DOCS_URL, "docs")} class="underline">Read every string key in docs/API.md</a>.
         </p>
       </div>
@@ -344,7 +391,7 @@ const navLinks = [
         <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-bill bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
           <strong class="mb-1 block text-fd-ink">This issue is public.</strong>
           <p class="m-0">
-            Set <code class="text-[14px]">publicRepo</code> with an <code class="text-[14px]">owner/name</code> slug. The form hides email, screenshot, and voice. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an <code class="text-[14px]">issueUrl</code> with https and host <code class="text-[14px]">github.com</code>.
+            Set <code class="text-[14px]">publicRepo</code> with an <code class="text-[14px]">owner/name</code> slug. The form hides email, screenshot, voice, and screen video. The preview shows a public warning. With a valid slug, it also shows a "Post with my GitHub account" link and notes that the screenshot is not included. After a delivered send, the thanks step shows "View on GitHub" only when the Worker returns an <code class="text-[14px]">issueUrl</code> with https and host <code class="text-[14px]">github.com</code>.
           </p>
         </div>
       </div>
@@ -404,6 +451,62 @@ const navLinks = [
         </div>
       </div>
 
+      <div class="space-y-4" id="screen-video">
+        <div class="space-y-2">
+          <span class="block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">New in SDK 3.2.0</span>
+          <h3 class="m-0 text-[22px] font-bold text-fd-ink">Screen video</h3>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{VIDEO_SUMMARY}</p>
+          <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+            Setup per platform:{" "}
+            {
+              PLATFORM_DOCS.map((doc, index) => (
+                <>
+                  {index > 0 && ", "}
+                  <a
+                    href={`${routePath(doc.routeId)}#screen-video`}
+                    {...sdkPlatformAttrs(doc.id, "docs_inline", { section: "screen-video" })}
+                    class="underline"
+                  >
+                    {doc.name}
+                  </a>
+                </>
+              ))
+            }.
+          </p>
+        </div>
+        <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 text-[15px] text-fd-ink-secondary md:grid-cols-2">
+          {
+            VIDEO_ITEMS.map((item) => (
+              <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+                <strong class="block text-fd-ink">{item.label}</strong>
+                <span class="mt-1 block">{item.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="fd-table-wrap">
+          <table class="fd-table">
+            <caption class="sr-only">Screen video string keys</caption>
+            <thead>
+              <tr>
+                <th scope="col">String key (Android uses _)</th>
+                <th scope="col">English default</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                VIDEO_STRING_KEYS.map((row) => (
+                  <tr>
+                    <th scope="row" class="font-mono text-[13.5px]">{row.key}</th>
+                    <td>{row.english}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="space-y-3" id="overlay">
         <h3 class="m-0 text-[22px] font-bold text-fd-ink">Host-less overlay for UIKit and Android Views</h3>
         <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">{OVERLAY_SUMMARY}</p>
@@ -439,39 +542,62 @@ const navLinks = [
             API contract v2
           </h2>
           <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
-            Clients send <code class="text-[15px]">multipart/form-data</code> (parts <code class="text-[15px]">report</code>, <code class="text-[15px]">screenshot</code>, and <code class="text-[15px]">audio</code>) to <code class="text-[15px]">POST /v2/feedback</code>. Total body cap is 1,200,000 bytes. Media routes are <code class="text-[15px]">/v2/s/&lt;hex&gt;.jpg</code> and <code class="text-[15px]">/v2/a/&lt;hex&gt;.m4a</code>.
+            A report is JSON on <code class="text-[15px]">POST /v2/feedback</code>. Files never pass through the Worker: the client asks <code class="text-[15px]">POST /v2/uploads</code> for signed URLs and puts each file straight into R2. Media routes are <code class="text-[15px]">/v2/s/</code>, <code class="text-[15px]">/v2/a/</code>, and <code class="text-[15px]">/v2/v/</code>.
           </p>
         </div>
-        <a
-          href={SITE_CONFIG.contractSchemaPath}
-          {...trackAttrs("contract_click", { location: "docs" })}
-          class="fd-btn-duck text-[15px]"
-        >
-          Open feedback.v2.schema.json
-        </a>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={SITE_CONFIG.contractSchemaPath}
+            {...trackAttrs("contract_click", { location: "docs" })}
+            class="fd-btn-duck text-[15px]"
+          >
+            feedback.v2.schema.json
+          </a>
+          <a
+            href={UPLOADS_SCHEMA_PATH}
+            {...trackAttrs("contract_click", { location: "docs_uploads" })}
+            class="fd-btn-outline text-[15px]"
+          >
+            uploads.v2.schema.json
+          </a>
+        </div>
       </div>
 
-      <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
-        <table class="w-full border-collapse text-start text-[14.5px]">
-          <caption class="sr-only">Multipart request parts for POST /v2/feedback</caption>
+      <ol class="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-3" aria-label="Calls of one report with media">
+        {
+          UPLOAD_FLOW.map((step) => (
+            <li class="rounded-[4px] border border-fd-border border-t-[3px] border-t-fd-ink bg-fd-surface p-4">
+              <div class="mb-2 flex items-center gap-2.5">
+                <span class="fd-touch-num" aria-hidden="true">{step.step}</span>
+                <code class="text-[14px] font-semibold text-fd-ink">{step.request}</code>
+              </div>
+              <p class="m-0 text-[15px] text-fd-ink-secondary">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="fd-table-wrap">
+        <table class="fd-table">
+          <caption class="sr-only">File kinds for POST /v2/uploads</caption>
           <thead>
-            <tr class="border-b border-fd-border bg-fd-inset text-start text-[12.5px] font-semibold uppercase tracking-wide text-fd-ink-muted">
-              <th class="px-4 py-2.5 text-start">Part</th>
-              <th class="px-4 py-2.5 text-start">Required</th>
-              <th class="px-4 py-2.5 text-start">Content type</th>
-              <th class="px-4 py-2.5 text-start">Limit</th>
-              <th class="px-4 py-2.5 text-start">Notes</th>
+            <tr>
+              <th scope="col">Kind</th>
+              <th scope="col">Content type</th>
+              <th scope="col">Size</th>
+              <th scope="col">Checks</th>
+              <th scope="col">R2 key</th>
             </tr>
           </thead>
           <tbody>
             {
-              MULTIPART_PARTS.map((item) => (
-                <tr class="border-b border-fd-hairline last:border-b-0">
-                  <td class="px-4 py-2.5 font-mono text-[13.5px] font-semibold text-fd-ink">{item.part}</td>
-                  <td class="px-4 py-2.5 font-mono text-[13px] text-fd-bill">{item.required}</td>
-                  <td class="px-4 py-2.5 font-mono text-[13px] text-fd-ink-secondary">{item.contentType}</td>
-                  <td class="px-4 py-2.5 font-mono text-[13px] text-fd-ink-secondary">{item.limit}</td>
-                  <td class="px-4 py-2.5 text-fd-ink-secondary">{item.notes}</td>
+              UPLOAD_KINDS.map((row) => (
+                <tr>
+                  <th scope="row" class="font-mono text-[13.5px]">{row.kind}</th>
+                  <td class="font-mono text-[13px]">{row.contentType}</td>
+                  <td class="font-mono text-[13px]">{row.size}</td>
+                  <td>{row.duration}</td>
+                  <td class="font-mono text-[13px]">{row.key}</td>
                 </tr>
               ))
             }
@@ -479,10 +605,15 @@ const navLinks = [
         </table>
       </div>
 
-      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
+        <CodeBlock title="Upload request" meta="POST /v2/uploads · application/json" lang="json" code={UPLOADS_REQUEST_SAMPLE} />
+        <CodeBlock title="Upload response" meta="201 · one signed PUT per file" lang="json" code={UPLOADS_RESPONSE_SAMPLE} />
+      </div>
+
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6">
         <CodeBlock
-          title="Sample report part (JSON)"
-          meta="POST /v2/feedback · multipart/form-data"
+          title="Report with media IDs"
+          meta="POST /v2/feedback · application/json"
           lang="json"
           code={API_REQUEST_SAMPLE}
         />
@@ -511,7 +642,7 @@ const navLinks = [
                 API_STATUS_ROWS.map((row) => (
                   <tr class="border-b border-fd-hairline align-top last:border-b-0">
                     <td class="px-3.5 py-2.5 font-mono font-bold text-fd-bill">{row.status}</td>
-                    <td class="px-3.5 py-2.5 font-mono text-[12.5px] text-fd-ink"><code>{row.body}</code></td>
+                    <td class="px-3.5 py-2.5 font-mono text-[12.5px] text-fd-ink"><code class="whitespace-nowrap">{row.body}</code></td>
                     <td class="px-3.5 py-2.5 text-fd-ink-secondary">{row.meaning}</td>
                   </tr>
                 ))
@@ -520,20 +651,67 @@ const navLinks = [
           </table>
         </div>
       </div>
+
+      <div class="rounded-[4px] border border-fd-border border-s-[3px] border-s-fd-ink-muted bg-fd-inset p-5 text-[15px] text-fd-ink-secondary">
+        <strong class="mb-1 block text-fd-ink">Multipart still works for SDK 3.0 and 3.1</strong>
+        <p class="m-0">{MULTIPART_NOTE}</p>
+      </div>
     </div>
   </section>
 
   <section class="border-b border-fd-hairline py-12" id="migrate" aria-labelledby="migrate-heading">
     <div class="fd-container space-y-4">
       <h2 id="migrate-heading" class="m-0 text-[28px] font-bold text-fd-ink md:text-[34px]">
-        Migrating from v2 to v3
+        Upgrade guides
       </h2>
       <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-        v3.0.0 is a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
+        Each release and its notes are on the{" "}
+        <a href="/changelog/" {...trackAttrs("changelog_click", { location: "docs_migrate" })} class="underline">changelog</a>. Always upgrade the Worker first.
       </p>
-      <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
-        {SDK_TAG} adds the Flutter and React Native / Expo wrappers and the host-less attachOverlay API. It has no breaking change. An app on 3.0.0 needs no config change.
-      </p>
+
+      <div class="space-y-4 pt-2" id="migrate-3-2">
+        <h3 class="m-0 text-[22px] font-bold text-fd-ink">From 3.1 to {SDK_VERSION}</h3>
+        <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+          The app config needs no change. The wire format changes, so the Worker must run {WORKER_MIN_FOR_SDK} or later with the R2 token.
+        </p>
+        <ol class="m-0 grid list-none gap-3 p-0">
+          {
+            UPGRADE_32_STEPS.map((step, index) => (
+              <li class="flex items-start gap-3 text-[16px] text-fd-ink-secondary">
+                <span class="fd-touch-num" aria-hidden="true">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="fd-table-wrap">
+          <table class="fd-table">
+            <caption class="sr-only">Changes from SDK 3.1 to {SDK_VERSION}</caption>
+            <thead>
+              <tr>
+                <th scope="col">SDK 3.1</th>
+                <th scope="col">SDK {SDK_VERSION}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                UPGRADE_32_ROWS.map((row) => (
+                  <tr>
+                    <td>{row.before}</td>
+                    <td class="text-fd-ink">{row.after}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-6" id="migrate-3-0">
+        <h3 class="m-0 text-[22px] font-bold text-fd-ink">From 2.x to 3.0</h3>
+        <p class="m-0 max-w-3xl text-[16px] text-fd-ink-secondary">
+          v3.0.0 is a clean breaking release with no fallback aliases. Update your Worker and SDK config together.
+        </p>
       <div class="overflow-x-auto rounded-[4px] border border-fd-border bg-fd-surface">
         <table class="w-full border-collapse text-start text-[15px]">
           <caption class="sr-only">Migration from v2 to v3</caption>
@@ -554,6 +732,7 @@ const navLinks = [
             }
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   </section>

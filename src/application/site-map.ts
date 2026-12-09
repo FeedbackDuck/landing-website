@@ -9,7 +9,11 @@ export type SiteRouteId =
   | "docsFlutter"
   | "docsReactNative"
   | "privacy"
+  | "changelog"
+  | "changelogMarkdown"
+  | "changelogFeed"
   | "contract"
+  | "uploadsContract"
   | "skill"
   | "llms"
   | "llmsFull"
@@ -35,7 +39,11 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
   { id: "docsFlutter", path: "/docs/flutter/" },
   { id: "docsReactNative", path: "/docs/react-native/" },
   { id: "privacy", path: "/privacy/" },
+  { id: "changelog", path: "/changelog/" },
+  { id: "changelogMarkdown", path: "/changelog.md" },
+  { id: "changelogFeed", path: "/changelog.xml" },
   { id: "contract", path: "/contract/feedback.v2.schema.json" },
+  { id: "uploadsContract", path: "/contract/uploads.v2.schema.json" },
   { id: "skill", path: "/SKILL.md" },
   { id: "llms", path: "/llms.txt" },
   { id: "llmsFull", path: "/llms-full.txt" },
