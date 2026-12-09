@@ -3,7 +3,7 @@
  * Platform band under the hero: official marks in an infinite marquee (rule ux.landing-page-defaults).
  * Files and provenance: src/brand/SOURCES.md. Each mark renders through <img>, unchanged.
  * The second copy of the track only closes the loop: screen readers and the Tab key skip it.
- * Hover or focus pauses the band. Reduced motion shows one static, wrapped row.
+ * Hover, focus, or scrolling off screen pauses the band. Reduced motion shows one static, wrapped row.
  */
 import android from "../brand/android.svg?url";
 import cloudflare from "../brand/cloudflare.svg?url";
@@ -81,3 +81,9 @@ const copies = [false, true] as const;
     </div>
   </div>
 </section>
+
+<script>
+  import { pauseWhenOffscreen } from "../infrastructure/offscreen-client";
+
+  pauseWhenOffscreen("[data-marquee]");
+</script>

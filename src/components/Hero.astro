@@ -162,6 +162,8 @@ const releaseHref = `/changelog/#${releaseId(release)}`;
 
 <script>
   import { initCopyTargets } from "../infrastructure/copy-client";
+  import { pauseWhenOffscreen } from "../infrastructure/offscreen-client";
 
   initCopyTargets();
+  pauseWhenOffscreen(".fd-stage");
 </script>
