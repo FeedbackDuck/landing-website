@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import { latestRelease, releaseId } from "../application/changelog-content";
 import {
   type Breadcrumb,
   breadcrumbJsonLd,
@@ -18,6 +19,7 @@ import { isValidUmamiWebsiteId } from "../domain/umami";
 import { t } from "../i18n/ui";
 import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
 import { SITE_CONFIG } from "../infrastructure/config";
+import { SDK_TAG, WORKER_TAG } from "../infrastructure/site-links";
 
 interface Props {
   /** Optional. Defaults to the title in seo-content for this route. */
@@ -25,7 +27,7 @@ interface Props {
   /** Optional. Defaults to the description in seo-content for this route. */
   description?: string;
   locale?: Locale;
-  activeRoute?: "home" | "docs" | "privacy";
+  activeRoute?: "home" | "docs" | "privacy" | "changelog";
   /** Path of the Markdown version of this page, for agents. */
   markdownPath?: string;
   /** Path used for the canonical URL and og:url. Defaults to the current path. */
@@ -87,6 +89,22 @@ const pageKind = isNotFound ? "not-found" : activeRoute;
 // Click tracking: see src/infrastructure/analytics.ts. One data-track element fires one event.
 const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer") =>
   trackAttrs("nav_click", { target, location });
+const changelogTrack = (location: string) => trackAttrs("changelog_click", { location });
+const primaryLinks = [
+  { id: "docs", href: localizedHref(locale, "/docs"), label: t("navDocs", locale), attrs: nav("docs", "header") },
+  {
+    id: "changelog",
+    href: localizedHref(locale, "/changelog"),
+    label: t("navChangelog", locale),
+    attrs: changelogTrack("header"),
+  },
+  {
+    id: "privacy",
+    href: localizedHref(locale, "/privacy"),
+    label: t("navPrivacy", locale),
+    attrs: nav("privacy", "header"),
+  },
+] as const;
 ---
 
 <!doctype html>
@@ -107,6 +125,7 @@ const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer")
     {!isNotFound && <link rel="canonical" href={canonicalUrl} />}
     {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
     <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <link rel="alternate" type="application/atom+xml" title="Feedback Duck releases" href="/changelog.xml" />
     <meta property="og:type" content={pageOgType} />
     <meta property="og:site_name" content={SITE_CONFIG.productName} />
     <meta property="og:locale" content={OG_LOCALES[locale]} />
@@ -159,52 +178,42 @@ const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer")
       {t("skipToContent", locale)}
     </a>
 
-    <header class="border-b-2 border-fd-rule bg-fd-canvas">
-      <div class="fd-container flex h-[70px] items-center justify-between gap-4">
-        <a
-          href={localizedHref(locale, "/")}
-          data-testid="nav.brand"
-          {...nav("home", "header")}
-          class="inline-flex shrink-0 items-center gap-3 text-[21px] font-extrabold tracking-tight text-fd-ink no-underline"
-        >
-          <BrandMark class="h-[34px] w-[34px] shrink-0" />
-          <span>{t("siteName", locale)}</span>
-        </a>
-
-        <nav class="hidden items-center gap-6 text-[16px] font-medium text-fd-ink-secondary md:flex" aria-label="Primary">
+    <header class="fd-header">
+      <div class="fd-container fd-container--wide flex h-[68px] items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
           <a
             href={localizedHref(locale, "/")}
+            data-testid="nav.brand"
             {...nav("home", "header")}
-            aria-current={activeRoute === "home" ? "page" : undefined}
-            class:list={[
-              "no-underline transition-colors hover:text-fd-ink",
-              activeRoute === "home" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
-            ]}
+            class="inline-flex shrink-0 items-center gap-2.5 text-[20px] font-extrabold tracking-tight text-fd-ink no-underline"
           >
-            {t("navHome", locale)}
+            <BrandMark class="h-[32px] w-[32px] shrink-0" />
+            <span>{t("siteName", locale)}</span>
           </a>
           <a
-            href={localizedHref(locale, "/docs")}
-            {...nav("docs", "header")}
-            aria-current={activeRoute === "docs" ? "page" : undefined}
-            class:list={[
-              "no-underline transition-colors hover:text-fd-ink",
-              activeRoute === "docs" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
-            ]}
+            href={localizedHref(locale, "/changelog")}
+            data-testid="nav.version"
+            {...changelogTrack("header_version")}
+            class="fd-version-tag hidden sm:inline-flex"
+            title={`Latest SDK ${SDK_TAG}. Read the changelog.`}
           >
-            {t("navDocs", locale)}
+            {SDK_TAG}
           </a>
-          <a
-            href={localizedHref(locale, "/privacy")}
-            {...nav("privacy", "header")}
-            aria-current={activeRoute === "privacy" ? "page" : undefined}
-            class:list={[
-              "no-underline transition-colors hover:text-fd-ink",
-              activeRoute === "privacy" ? "font-bold text-fd-ink underline decoration-2 underline-offset-8" : "",
-            ]}
-          >
-            {t("navPrivacy", locale)}
-          </a>
+        </div>
+
+        <nav class="hidden items-center gap-7 text-[16px] font-medium text-fd-ink-secondary md:flex" aria-label="Primary">
+          {
+            primaryLinks.map((link) => (
+              <a
+                href={link.href}
+                {...link.attrs}
+                aria-current={activeRoute === link.id ? "page" : undefined}
+                class:list={["fd-nav-link", activeRoute === link.id && "is-active"]}
+              >
+                {link.label}
+              </a>
+            ))
+          }
         </nav>
 
         <div class="flex items-center gap-2.5">
@@ -222,11 +231,11 @@ const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer")
             <ThemeIcon name="sun" class="theme-icon-dark h-5 w-5" />
           </button>
           <a
-            href={SITE_CONFIG.repos.worker}
+            href={SITE_CONFIG.repos.org}
             data-testid="nav.github"
-            {...githubAttrs(SITE_CONFIG.repos.worker, "header_icon")}
-            aria-label="FeedbackDuck/worker on GitHub"
-            title="FeedbackDuck/worker on GitHub"
+            {...githubAttrs(SITE_CONFIG.repos.org, "header_icon")}
+            aria-label="FeedbackDuck on GitHub"
+            title="FeedbackDuck on GitHub"
             class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[3px] border border-fd-border bg-fd-surface text-fd-ink no-underline hover:bg-fd-inset"
           >
             <GitHubIcon class="h-[19px] w-[19px]" />
@@ -241,31 +250,19 @@ const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer")
         class="border-t border-fd-hairline bg-fd-inset md:hidden"
         aria-label="Mobile primary"
       >
-        <div class="fd-container flex items-center justify-between gap-3 py-2 text-[14px] font-medium text-fd-ink-secondary">
-          <a
-            href={localizedHref(locale, "/")}
-            {...nav("home", "header")}
-            aria-current={activeRoute === "home" ? "page" : undefined}
-            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "home" ? "font-bold text-fd-ink" : ""]}
-          >
-            {t("navHome", locale)}
-          </a>
-          <a
-            href={localizedHref(locale, "/docs")}
-            {...nav("docs", "header")}
-            aria-current={activeRoute === "docs" ? "page" : undefined}
-            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "docs" ? "font-bold text-fd-ink" : ""]}
-          >
-            {t("navDocs", locale)}
-          </a>
-          <a
-            href={localizedHref(locale, "/privacy")}
-            {...nav("privacy", "header")}
-            aria-current={activeRoute === "privacy" ? "page" : undefined}
-            class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === "privacy" ? "font-bold text-fd-ink" : ""]}
-          >
-            {t("navPrivacy", locale)}
-          </a>
+        <div class="fd-container fd-container--wide flex items-center justify-between gap-3 py-2 text-[14px] font-medium text-fd-ink-secondary">
+          {
+            primaryLinks.map((link) => (
+              <a
+                href={link.href}
+                {...link.attrs}
+                aria-current={activeRoute === link.id ? "page" : undefined}
+                class:list={["py-1 no-underline hover:text-fd-ink", activeRoute === link.id && "font-bold text-fd-ink"]}
+              >
+                {link.label}
+              </a>
+            ))
+          }
           <GitHubStarButton />
         </div>
       </nav>
@@ -275,61 +272,81 @@ const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer")
       <slot />
     </main>
 
-    <footer class="border-t border-fd-hairline py-10 text-[15px] text-fd-ink-muted">
-      <div class="fd-container grid gap-8 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <footer class="border-t-2 border-fd-rule pt-12 pb-10 text-[15px] text-fd-ink-muted">
+      <div class="fd-container fd-container--wide grid gap-9 sm:grid-cols-2 md:grid-cols-[1.7fr_1fr_1fr_1fr]">
         <div>
-          <p class="m-0 mb-2 text-[17px] font-bold text-fd-ink">Feedback Duck</p>
-          <p class="m-0 mb-4 max-w-xs">{t("footerTagline", locale)}</p>
-          <p class="m-0">
-            © {new Date().getFullYear()} <a
-              href="https://eslamx.com"
-              class="font-semibold text-fd-ink no-underline hover:underline"
-              >Eslam Hamouda</a
-            ><span aria-hidden="true">{" · "}</span><a href={LICENSE_URL} {...githubAttrs(LICENSE_URL, "footer")} class="text-fd-ink-muted underline hover:text-fd-ink"
-              >{t("footerLicense", locale)}</a
-            >
-          </p>
+          <a href={localizedHref(locale, "/")} {...nav("home", "footer")} class="mb-3 inline-flex items-center gap-2.5 text-[18px] font-extrabold text-fd-ink no-underline">
+            <BrandMark class="h-7 w-7 shrink-0" />
+            Feedback Duck
+          </a>
+          <p class="m-0 mb-5 max-w-sm">{t("footerTagline", locale)}</p>
+          <dl class="fd-footer-versions">
+            <div>
+              <dt>SDK</dt>
+              <dd><a href={localizedHref(locale, `/changelog/#${releaseId(latestRelease("sdk"))}`)} {...changelogTrack("footer_sdk")}>{SDK_TAG}</a></dd>
+            </div>
+            <div>
+              <dt>Worker</dt>
+              <dd><a href={localizedHref(locale, `/changelog/#${releaseId(latestRelease("worker"))}`)} {...changelogTrack("footer_worker")}>{WORKER_TAG}</a></dd>
+            </div>
+          </dl>
         </div>
         <nav aria-label={t("footerSdkHeading", locale)}>
-          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
-            {t("footerSdkHeading", locale)}
-          </p>
-          <ul class="m-0 flex list-none flex-col gap-2 p-0">
-            <li><a href={localizedHref(locale, "/docs/ios/")} {...sdkPlatformAttrs("ios", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">iOS (Swift)</a></li>
-            <li><a href={localizedHref(locale, "/docs/android/")} {...sdkPlatformAttrs("android", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Android (Kotlin)</a></li>
-            <li><a href={localizedHref(locale, "/docs/flutter/")} {...sdkPlatformAttrs("flutter", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">Flutter</a></li>
-            <li><a href={localizedHref(locale, "/docs/react-native/")} {...sdkPlatformAttrs("react-native", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">React Native</a></li>
+          <p class="fd-footer-heading">{t("footerSdkHeading", locale)}</p>
+          <ul class="fd-footer-list">
+            <li><a href={localizedHref(locale, "/docs/ios/")} {...sdkPlatformAttrs("ios", "footer")}>iOS (Swift)</a></li>
+            <li><a href={localizedHref(locale, "/docs/android/")} {...sdkPlatformAttrs("android", "footer")}>Android (Kotlin)</a></li>
+            <li><a href={localizedHref(locale, "/docs/flutter/")} {...sdkPlatformAttrs("flutter", "footer")}>Flutter</a></li>
+            <li><a href={localizedHref(locale, "/docs/react-native/")} {...sdkPlatformAttrs("react-native", "footer")}>React Native and Expo</a></li>
           </ul>
         </nav>
         <nav aria-label={t("footerProjectHeading", locale)}>
-          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
-            {t("footerProjectHeading", locale)}
-          </p>
-          <ul class="m-0 flex list-none flex-col gap-2 p-0">
-            <li><a href={localizedHref(locale, "/docs")} {...nav("docs", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerDocsLink", locale)}</a></li>
-            <li><a href={localizedHref(locale, "/privacy")} {...nav("privacy", "footer")} class="text-fd-ink-muted no-underline hover:text-fd-ink">{t("footerPrivacyLink", locale)}</a></li>
-            <li><a href="/llms.txt" data-track="llms_txt_click" data-track-location="footer" class="text-fd-ink-muted no-underline hover:text-fd-ink">llms.txt</a></li>
+          <p class="fd-footer-heading">{t("footerProjectHeading", locale)}</p>
+          <ul class="fd-footer-list">
+            <li><a href={localizedHref(locale, "/docs")} {...nav("docs", "footer")}>{t("footerDocsLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/changelog")} {...changelogTrack("footer")}>{t("footerChangelogLink", locale)}</a></li>
+            <li><a href="/changelog.xml" {...trackAttrs("feed_click", { location: "footer" })}>{t("footerFeedLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/privacy")} {...nav("privacy", "footer")}>{t("footerPrivacyLink", locale)}</a></li>
+            <li><a href="/llms.txt" data-track="llms_txt_click" data-track-location="footer">llms.txt</a></li>
           </ul>
         </nav>
         <nav aria-label={t("footerCodeHeading", locale)}>
-          <p class="m-0 mb-3 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-ink">
-            {t("footerCodeHeading", locale)}
-          </p>
-          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+          <p class="fd-footer-heading">{t("footerCodeHeading", locale)}</p>
+          <ul class="fd-footer-list">
             <li>
-              <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "footer")} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+              <a href={SITE_CONFIG.repos.sdk} {...githubAttrs(SITE_CONFIG.repos.sdk, "footer")} class="inline-flex items-center gap-1.5">
                 <GitHubIcon class="h-4 w-4" />
-                Worker
+                FeedbackDuck/sdk
               </a>
             </li>
             <li>
-              <a href={SITE_CONFIG.repos.sdk} {...githubAttrs(SITE_CONFIG.repos.sdk, "footer")} class="inline-flex items-center gap-1.5 text-fd-ink-muted no-underline hover:text-fd-ink">
+              <a href={SITE_CONFIG.repos.worker} {...githubAttrs(SITE_CONFIG.repos.worker, "footer")} class="inline-flex items-center gap-1.5">
                 <GitHubIcon class="h-4 w-4" />
-                SDK
+                FeedbackDuck/worker
+              </a>
+            </li>
+            <li>
+              <a href={SITE_CONFIG.repos.web} {...githubAttrs(SITE_CONFIG.repos.web, "footer")} class="inline-flex items-center gap-1.5">
+                <GitHubIcon class="h-4 w-4" />
+                This website
               </a>
             </li>
           </ul>
         </nav>
+      </div>
+      <div class="fd-container fd-container--wide mt-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-fd-hairline pt-6 text-[14px]">
+        <p class="m-0">
+          © {new Date().getFullYear()} <a
+            href="https://eslamx.com"
+            class="font-semibold text-fd-ink no-underline hover:underline"
+            >Eslam Hamouda</a
+          ><span aria-hidden="true">{" · "}</span><a href={LICENSE_URL} {...githubAttrs(LICENSE_URL, "footer")} class="text-fd-ink-muted underline hover:text-fd-ink"
+            >{t("footerLicense", locale)}</a
+          >
+        </p>
+        <p class="m-0">Built in the open. Issues and pull requests are welcome.</p>
+        </div>
       </div>
     </footer>
 

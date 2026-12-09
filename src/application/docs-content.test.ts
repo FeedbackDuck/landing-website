@@ -30,7 +30,15 @@ const ROUTE_PATHS = new Map(SITE_ROUTES.map((route) => [route.id, route.path]));
 
 function allBlocks(id: PlatformId): readonly DocBlock[] {
   const doc = platformDoc(id);
-  return [doc.install, doc.configure, doc.open, doc.triggers, doc.voice, doc.permissions];
+  return [
+    doc.install,
+    doc.configure,
+    doc.open,
+    doc.triggers,
+    doc.voice,
+    doc.video,
+    doc.permissions,
+  ];
 }
 
 function allCode(id: PlatformId): readonly DocCode[] {
@@ -76,6 +84,8 @@ describe("platform docs data", () => {
       assert.ok(doc.open.code.length > 0, `${doc.id} open code`);
       assert.ok(doc.triggers.code.length > 0, `${doc.id} trigger code`);
       assert.ok(doc.voice.code.length > 0, `${doc.id} voice code`);
+      assert.ok(doc.video.code.length > 0, `${doc.id} video code`);
+      assert.ok(JSON.stringify(doc.video).includes("90 days"), `${doc.id} video states 90 days`);
       assert.ok(doc.permissions.items.length > 0, `${doc.id} permission items`);
     }
   });

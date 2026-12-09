@@ -11,6 +11,7 @@ const EXPECTED_ROUTES = [
   "/docs/android/",
   "/docs/flutter/",
   "/docs/react-native/",
+  "/changelog/",
   "/privacy/",
 ];
 

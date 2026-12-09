@@ -19,7 +19,7 @@
   >
     <title id="flow-mobile-title">Data flow from the app to your Worker to a GitHub issue</title>
     <desc id="flow-mobile-desc">
-      The app sends a report to your Worker. The Worker keeps nothing. Private-repo screenshots and voice notes stay in your R2 bucket for 180 days. The report becomes a GitHub issue in your repository.
+      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. The Worker keeps nothing. Private-repo screenshots, voice notes, and screen videos stay in your R2 bucket for 90 days. The report becomes a GitHub issue in your repository.
     </desc>
 
     <rect x="40" y="8" width="240" height="58" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
@@ -44,7 +44,7 @@
     <text x="160" y="273" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">inside your repository</text>
 
     <text x="160" y="316" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
-      R2 media (shots &amp; voice): 180-day expiry
+      R2 media (shot, voice, video): 90 days
     </text>
     <text x="160" y="336" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
       No central collector
@@ -60,7 +60,7 @@
   >
     <title id="flow-desktop-title">Data flow from the app to your Worker to a GitHub issue</title>
     <desc id="flow-desktop-desc">
-      The app sends a report to your Worker. The Worker keeps nothing. Private-repo screenshots and voice notes stay in your R2 bucket for 180 days. The report becomes a GitHub issue in your repository.
+      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. The Worker keeps nothing. Private-repo screenshots, voice notes, and screen videos stay in your R2 bucket for 90 days. The report becomes a GitHub issue in your repository.
     </desc>
 
     <rect x="4" y="34" width="180" height="72" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
@@ -85,7 +85,7 @@
     <text x="624" y="82" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">inside your repository</text>
 
     <text x="358" y="152" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
-      Screenshots &amp; voice notes: your R2 bucket, 180 days
+      Screenshots, voice notes, and videos: your R2 bucket, 90 days
     </text>
     <text x="358" y="174" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
       No central collector. No report database.

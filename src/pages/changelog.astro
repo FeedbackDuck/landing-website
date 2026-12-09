@@ -1,0 +1,233 @@
+---
+/**
+ * /changelog/: every SDK and Worker release. Data: application/changelog-content.ts.
+ * The same data builds /changelog.md and the Atom feed /changelog.xml.
+ * The filter is three radio inputs and CSS :has(). It works without JavaScript.
+ */
+import {
+  COMPATIBILITY,
+  COMPONENT_LABELS,
+  type Component,
+  codeParts,
+  compareUrl,
+  formatDate,
+  latestRelease,
+  previousRelease,
+  RELEASES,
+  releaseId,
+  releasesByDay,
+  releaseTag,
+  releaseUrl,
+} from "../application/changelog-content";
+import { CHANGELOG_FEED_PATH, CHANGELOG_MD_PATH } from "../application/changelog-feed";
+import GitHubIcon from "../components/GitHubIcon.astro";
+import LucideIcon from "../components/LucideIcon.astro";
+import { githubAttrs, trackAttrs } from "../infrastructure/analytics";
+import { REPO_LINKS } from "../infrastructure/site-links";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const COMPONENTS: readonly Component[] = ["sdk", "worker"];
+const latest = COMPONENTS.map((component) => latestRelease(component));
+const latestIds = new Set(latest.map((release) => releaseId(release)));
+const days = releasesByDay();
+
+const FILTERS = [
+  { id: "all", label: "All", count: RELEASES.length },
+  ...COMPONENTS.map((component) => ({
+    id: component,
+    label: COMPONENT_LABELS[component],
+    count: RELEASES.filter((release) => release.component === component).length,
+  })),
+] as const;
+
+const COMPONENT_NOTES: Readonly<Record<Component, string>> = {
+  sdk: "iOS, Android, Flutter, React Native",
+  worker: "Cloudflare Worker that you deploy",
+};
+
+const releasesPage = `${REPO_LINKS.sdk}/releases`;
+---
+
+<BaseLayout activeRoute="changelog" markdownPath={CHANGELOG_MD_PATH}>
+  <section class="border-b border-fd-hairline py-12 md:py-14" aria-labelledby="changelog-heading">
+    <div class="fd-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end">
+      <div class="min-w-0">
+        <p class="m-0 mb-4 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Changelog</p>
+        <h1 id="changelog-heading" class="m-0 mb-4 max-w-3xl text-[38px] font-extrabold leading-[1.06] tracking-tight text-fd-ink md:text-[52px]">
+          Every release, in the open.
+        </h1>
+        <p class="m-0 max-w-2xl text-[19px] text-fd-ink-secondary md:text-[20px]">
+          SDK and Worker releases with dates, breaking changes, and upgrade notes. Each entry links to its GitHub release and the full diff.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href={CHANGELOG_FEED_PATH} {...trackAttrs("feed_click", { location: "changelog_header" })} class="fd-btn-outline text-[15px]">
+            <LucideIcon name="rss" class="h-[18px] w-[18px]" />
+            Atom feed
+          </a>
+          <a href={releasesPage} {...githubAttrs(releasesPage, "changelog_header")} class="fd-btn-outline text-[15px]">
+            <GitHubIcon class="h-[18px] w-[18px]" />
+            GitHub releases
+          </a>
+        </div>
+      </div>
+
+      <ul class="m-0 grid list-none gap-3 p-0" aria-label="Latest versions">
+        {
+          latest.map((release) => (
+            <li>
+              <a href={`#${releaseId(release)}`} {...trackAttrs("changelog_click", { location: `latest_${release.component}` })} class="fd-cl-latest">
+                <span class="fd-cl-latest-label">
+                  Latest {COMPONENT_LABELS[release.component]}
+                  <span class="fd-cl-latest-note">{COMPONENT_NOTES[release.component]}</span>
+                </span>
+                <span class="fd-cl-latest-version">{releaseTag(release)}</span>
+                <time class="fd-cl-latest-date" datetime={release.date}>{formatDate(release.date)}</time>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="compatibility" aria-labelledby="compat-heading">
+    <div class="fd-container">
+      <h2 id="compat-heading" class="m-0 mb-2.5 text-[28px] font-bold leading-tight text-fd-ink md:text-[34px]">Version compatibility</h2>
+      <p class="m-0 mb-6 max-w-3xl text-[17px] text-fd-ink-secondary md:text-[18px]">
+        Upgrade the Worker before the SDK. A newer Worker keeps serving the SDK lines it still supports.
+      </p>
+      <div class="fd-table-wrap">
+        <table class="fd-table">
+          <caption class="sr-only">SDK and Worker version compatibility</caption>
+          <thead>
+            <tr>
+              <th scope="col">SDK</th>
+              <th scope="col">Worker</th>
+              <th scope="col">Transport</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMPATIBILITY.map((row) => (
+                <tr>
+                  <th scope="row" class="font-mono">{row.sdk}</th>
+                  <td class="font-mono">{row.worker}</td>
+                  <td><code>{row.transport}</code></td>
+                  <td>
+                    <span class:list={["fd-cl-status", row.status === "Current" && "is-current", row.status.startsWith("Removed") && "is-removed"]}>
+                      {row.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 md:py-14" id="releases" aria-labelledby="releases-heading">
+    <div class="fd-container fd-cl">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h2 id="releases-heading" class="m-0 text-[28px] font-bold leading-tight text-fd-ink md:text-[34px]">Release history</h2>
+        <fieldset class="fd-cl-filter">
+          <legend class="sr-only">Show releases of</legend>
+          {
+            FILTERS.map((filter) => (
+              <label class="fd-cl-filter-option">
+                <input
+                  type="radio"
+                  name="changelog-filter"
+                  id={`cl-filter-${filter.id}`}
+                  value={filter.id}
+                  checked={filter.id === "all"}
+                  {...trackAttrs("changelog_filter", { component: filter.id })}
+                />
+                <span>{filter.label}</span>
+                <span class="fd-cl-filter-count">{filter.count}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+      </div>
+
+      <ol class="fd-cl-days">
+        {
+          days.map((day) => (
+            <li class="fd-cl-day" data-components={[...new Set(day.releases.map((release) => release.component))].join(" ")}>
+              <h3 class="fd-cl-date">
+                <time datetime={day.date}>{formatDate(day.date)}</time>
+              </h3>
+              <div class="fd-cl-entries">
+                {day.releases.map((release) => {
+                  const id = releaseId(release);
+                  const compare = compareUrl(release);
+                  const previous = previousRelease(release);
+                  const notes = releaseUrl(release);
+                  return (
+                    <article id={id} class="fd-release" data-component={release.component} aria-labelledby={`${id}-heading`}>
+                      <header class="fd-release-head">
+                        <span class:list={["fd-release-kind", `fd-release-kind--${release.component}`]}>
+                          <LucideIcon name={release.component === "sdk" ? "package" : "cloud"} class="h-[15px] w-[15px]" />
+                          {COMPONENT_LABELS[release.component]}
+                        </span>
+                        <h4 id={`${id}-heading`} class="fd-release-version">
+                          <a href={`#${id}`} class="fd-release-anchor" aria-label={`${COMPONENT_LABELS[release.component]} ${release.version}, link to this release`}>
+                            {releaseTag(release)}
+                          </a>
+                        </h4>
+                        {latestIds.has(id) && <span class="fd-release-flag fd-release-flag--latest">Latest</span>}
+                        {release.breaking && <span class="fd-release-flag fd-release-flag--breaking">Breaking</span>}
+                      </header>
+                      <p class="fd-release-title">{release.title}</p>
+                      <p class="fd-release-summary">
+                        {codeParts(release.summary).map((part) => (part.code ? <code>{part.text}</code> : part.text))}
+                      </p>
+                      <ul class="fd-release-list">
+                        {release.highlights.map((item) => (
+                          <li>{codeParts(item).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</li>
+                        ))}
+                      </ul>
+                      {release.upgrade && (
+                        <div class="fd-release-upgrade">
+                          <LucideIcon name="arrow-up-right" class="h-[18px] w-[18px]" />
+                          <p>
+                            <strong>Upgrade:</strong>{" "}
+                            {codeParts(release.upgrade).map((part) => (part.code ? <code>{part.text}</code> : part.text))}
+                          </p>
+                        </div>
+                      )}
+                      <footer class="fd-release-links">
+                        <a href={notes} {...githubAttrs(notes, "changelog_release")}>
+                          <GitHubIcon class="h-4 w-4" />
+                          Release notes
+                        </a>
+                        {compare && previous && (
+                          <a href={compare} {...githubAttrs(compare, "changelog_compare")}>
+                            <LucideIcon name="history" class="h-4 w-4" />
+                            Diff from {releaseTag(previous)}
+                          </a>
+                        )}
+                      </footer>
+                    </article>
+                  );
+                })}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="mt-10 mb-0 text-[16px] text-fd-ink-muted">
+        The full notes live in{" "}
+        <a href={`${REPO_LINKS.sdk}/blob/main/CHANGELOG.md`} {...githubAttrs(REPO_LINKS.sdk, "changelog_footer")} class="font-semibold text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill">sdk/CHANGELOG.md</a>{" "}
+        and{" "}
+        <a href={`${REPO_LINKS.worker}/blob/main/CHANGELOG.md`} {...githubAttrs(REPO_LINKS.worker, "changelog_footer")} class="font-semibold text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill">worker/CHANGELOG.md</a>.{" "}
+        Agents can read{" "}
+        <a href={CHANGELOG_MD_PATH} data-track="docs_markdown_click" class="font-semibold text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill">changelog.md</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

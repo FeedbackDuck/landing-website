@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { SDK_TAG, SDK_VERSION, SITE_ORIGIN } from "../infrastructure/site-links.ts";
+import {
+  SDK_TAG,
+  SDK_VERSION,
+  SITE_ORIGIN,
+  WORKER_MIN_FOR_SDK,
+  WORKER_TAG,
+  WORKER_VERSION,
+} from "../infrastructure/site-links.ts";
 import {
   AGENT_INSTALL_LABELS,
   AGENT_PROMPT,
   AGENT_SKILLS_DISCOVERY_SCHEMA,
+  AGENT_URLS,
   ANDROID_DOCS_MD,
   buildAgentSkillsIndex,
   DOCS_MD,
@@ -18,6 +26,7 @@ import {
   SKILL_NAME,
   SKILLS_ADD_CMD,
 } from "./agent-content.ts";
+import { versionsInSync } from "./changelog-content.ts";
 import {
   ANDROID_GRADLE_SNIPPET,
   ANDROID_INSTALL_CMD,
@@ -60,7 +69,6 @@ const SHARED_COMMANDS: Record<string, string> = {
   GITHUB_APP_CMD,
   APPS_JSON_SAMPLE,
   WRANGLER_ROUTE_SNIPPET,
-  WORKER_SECRETS_DEPLOY_CMD,
   OVERLAY_SUMMARY,
   OVERLAY_HOST_PATH_NOTE,
 };
@@ -96,6 +104,23 @@ describe("agent content", () => {
       assert.ok(SKILL_MD.includes(command), `SKILL_MD is missing ${name}`);
       assert.ok(DOCS_MD.includes(command), `DOCS_MD is missing ${name}`);
     }
+    assert.ok(
+      DOCS_MD.includes(WORKER_SECRETS_DEPLOY_CMD),
+      "DOCS_MD is missing WORKER_SECRETS_DEPLOY_CMD",
+    );
+  });
+
+  it("SKILL.md splits the secrets: the agent runs the GitHub lines, the user types the R2 token", () => {
+    for (const line of WORKER_SECRETS_DEPLOY_CMD.split("\n")) {
+      assert.ok(SKILL_MD.includes(line), `SKILL_MD is missing ${line}`);
+    }
+    const userStep = SKILL_MD.slice(SKILL_MD.indexOf("### A6."), SKILL_MD.indexOf("### A7."));
+    const agentStep = SKILL_MD.slice(SKILL_MD.indexOf("### A7."), SKILL_MD.indexOf("### A8."));
+    assert.match(userStep, /STOP and ask the user/);
+    assert.match(userStep, /secret put R2_ACCESS_KEY_ID/);
+    assert.match(userStep, /secret put R2_SECRET_ACCESS_KEY/);
+    assert.match(userStep, /Never ask for the values in the chat/);
+    assert.doesNotMatch(agentStep, /R2_/);
   });
 
   it("SKILL.md and llms-full.txt contain every SDK command", () => {
@@ -222,9 +247,17 @@ describe("SDK v3 content", () => {
     REACT_NATIVE_DOCS_MD,
   };
 
-  it("uses the SDK 3.1.0 version constant", () => {
-    assert.equal(SDK_VERSION, "3.1.0");
-    assert.equal(SDK_TAG, "v3.1.0");
+  it("uses the version constants of the newest changelog entries", () => {
+    assert.ok(versionsInSync(), "site-links.ts and changelog-content.ts disagree on a version");
+    assert.match(SDK_VERSION, /^\d+\.\d+\.\d+$/);
+    assert.equal(SDK_TAG, `v${SDK_VERSION}`);
+    assert.equal(WORKER_TAG, `v${WORKER_VERSION}`);
+    for (const text of [DOCS_MD, IOS_DOCS_MD]) {
+      assert.ok(
+        text.includes(WORKER_TAG) || text.includes(WORKER_MIN_FOR_SDK),
+        "agent file names the Worker version",
+      );
+    }
   });
 
   it("keeps no v1 SDK API string in the built agent files", () => {
@@ -248,16 +281,25 @@ describe("SDK v3 content", () => {
     }
   });
 
-  it("uses v3 base URL and multipart contract in docs and skill files", () => {
+  it("uses the v2 base URL and the upload contract in docs and skill files", () => {
     for (const token of [
       "POST /v2/feedback",
+      "POST /v2/uploads",
       "multipart/form-data",
+      "1,050,624",
       "MEDIA_BASE_URL",
+      "R2_ACCOUNT_ID",
+      "R2_ACCESS_KEY_ID",
+      "uploads_not_configured",
       "feedback.v2.schema.json",
+      "uploads.v2.schema.json",
       "fields.voice",
+      "fields.video",
       "voice/",
-      "1,200,000",
-      "invalid:audio",
+      "video/",
+      "90-day",
+      "invalid:message",
+      "missing:video",
       "415",
       "SpeechAnalyzer",
       "SpeechRecognizer",
@@ -279,9 +321,44 @@ describe("SDK v3 content", () => {
       "RECORD_AUDIO",
       "Audio Data",
       "Voice or sound recordings",
+      "Photos or Videos",
       "/v2/feedback",
+      "R2_ACCOUNT_ID",
+      "fields.video",
+      "video/",
+      "90 days",
     ]) {
       assert.ok(SKILL_MD.includes(token), `SKILL_MD is missing ${token}`);
+    }
+    // The upgrade table names the old 180-day retention on purpose. Skip that section.
+    const upgradeStart = DOCS_MD.indexOf("### Upgrade from 3.1");
+    const docsOutsideUpgrade =
+      DOCS_MD.slice(0, upgradeStart) + DOCS_MD.slice(DOCS_MD.indexOf("### Upgrade from 2.x"));
+    for (const [name, text] of Object.entries({
+      DOCS_MD: docsOutsideUpgrade,
+      SKILL_MD,
+      LLMS_TXT,
+    })) {
+      assert.ok(
+        !text.includes("180-day") && !text.includes("180 days"),
+        `${name} still states 180 days`,
+      );
+      assert.ok(!text.includes("1,200,000"), `${name} still states the old multipart cap`);
+    }
+  });
+
+  it("links the changelog and the uploads schema for agents", () => {
+    for (const url of [
+      AGENT_URLS.changelogMarkdown,
+      AGENT_URLS.changelogFeed,
+      AGENT_URLS.uploadsContract,
+    ]) {
+      assert.ok(LLMS_TXT.includes(url), `LLMS_TXT is missing ${url}`);
+    }
+    assert.ok(SKILL_MD.includes(AGENT_URLS.changelogMarkdown));
+    assert.ok(DOCS_MD.includes(AGENT_URLS.uploadsContract));
+    for (const text of [IOS_DOCS_MD, ANDROID_DOCS_MD, FLUTTER_DOCS_MD, REACT_NATIVE_DOCS_MD]) {
+      assert.ok(text.includes("## Screen video"), "platform guide has the screen video section");
     }
   });
 
@@ -318,7 +395,7 @@ describe("SDK v3 content", () => {
     }
   });
 
-  it("documents the 3.1.0 Flutter and React Native wrappers", () => {
+  it("documents the Flutter and React Native wrappers", () => {
     assert.ok(REACT_NATIVE_INSTALL_CMD.includes(`feedback-duck-react-native-${SDK_VERSION}.tgz`));
     assert.ok(REACT_NATIVE_INSTALL_CMD.includes(SDK_TAG));
     assert.ok(FLUTTER_INSTALL_SNIPPET.includes("path: flutter"));

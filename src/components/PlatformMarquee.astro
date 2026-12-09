@@ -1,0 +1,83 @@
+---
+/**
+ * Platform band under the hero: official marks in an infinite marquee (rule ux.landing-page-defaults).
+ * Files and provenance: src/brand/SOURCES.md. Each mark renders through <img>, unchanged.
+ * The second copy of the track only closes the loop: screen readers and the Tab key skip it.
+ * Hover or focus pauses the band. Reduced motion shows one static, wrapped row.
+ */
+import android from "../brand/android.svg?url";
+import cloudflare from "../brand/cloudflare.svg?url";
+import expo from "../brand/expo.svg?url";
+import flutter from "../brand/flutter.svg?url";
+import github from "../brand/github.svg?url";
+import kotlin from "../brand/kotlin.svg?url";
+import react from "../brand/react.svg?url";
+import swift from "../brand/swift.svg?url";
+import { sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
+
+interface Mark {
+  readonly name: string;
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  /** False when the mark already spells the name. */
+  readonly showLabel: boolean;
+  readonly href: string;
+  readonly track: Record<string, string>;
+  /** "lockup" marks are wide. "icon" marks are square-ish. */
+  readonly kind: "lockup" | "icon";
+}
+
+const MARKS: readonly Mark[] = [
+  { name: "Swift", src: swift, width: 191, height: 59, showLabel: false, href: "/docs/ios/", track: sdkPlatformAttrs("ios", "marquee"), kind: "lockup" },
+  { name: "Kotlin", src: kotlin, width: 48, height: 48, showLabel: true, href: "/docs/android/", track: sdkPlatformAttrs("android", "marquee"), kind: "icon" },
+  { name: "Android", src: android, width: 152, height: 89, showLabel: true, href: "/docs/android/", track: sdkPlatformAttrs("android", "marquee"), kind: "icon" },
+  { name: "Flutter", src: flutter, width: 839, height: 1039, showLabel: true, href: "/docs/flutter/", track: sdkPlatformAttrs("flutter", "marquee"), kind: "icon" },
+  { name: "React Native", src: react, width: 569, height: 512, showLabel: true, href: "/docs/react-native/", track: sdkPlatformAttrs("react-native", "marquee"), kind: "icon" },
+  { name: "Expo", src: expo, width: 114, height: 32, showLabel: false, href: "/docs/react-native/", track: sdkPlatformAttrs("react-native", "marquee", { variant: "expo" }), kind: "lockup" },
+  { name: "Cloudflare Workers", src: cloudflare, width: 341, height: 156, showLabel: true, href: "/docs/#self-host", track: trackAttrs("docs_cta_click", { section: "marquee", target: "self-host" }), kind: "icon" },
+  { name: "GitHub Issues", src: github, width: 98, height: 96, showLabel: true, href: "/docs/#github-app", track: trackAttrs("docs_cta_click", { section: "marquee", target: "github-app" }), kind: "icon" },
+];
+
+const copies = [false, true] as const;
+---
+
+<section class="fd-band-wrap" aria-labelledby="platform-band-label">
+  <div class="fd-container fd-container--wide">
+    <div class="fd-band">
+      <p id="platform-band-label" class="fd-band-label">Native SDKs and a Worker for</p>
+      <div class="fd-marquee" data-marquee>
+        <div class="fd-marquee-track">
+          {
+            copies.map((duplicate) => (
+              <ul class="fd-marquee-list" aria-hidden={duplicate ? "true" : undefined} data-duplicate={duplicate ? "" : undefined}>
+                {MARKS.map((mark) => (
+                  <li>
+                    <a
+                      href={mark.href}
+                      {...mark.track}
+                      class="fd-mark"
+                      tabindex={duplicate ? -1 : undefined}
+                      aria-label={mark.showLabel ? undefined : mark.name}
+                    >
+                      <img
+                        src={mark.src}
+                        alt=""
+                        width={mark.width}
+                        height={mark.height}
+                        class:list={["fd-mark-img", `fd-mark-img--${mark.kind}`]}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {mark.showLabel && <span>{mark.name}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

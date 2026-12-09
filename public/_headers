@@ -35,12 +35,33 @@
 /docs/react-native/
   Link: </docs/react-native.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 
+/changelog
+  Link: </changelog.md>; rel="alternate"; type="text/markdown", </changelog.xml>; rel="alternate"; type="application/atom+xml", </llms.txt>; rel="describedby"; type="text/plain"
+
+/changelog/
+  Link: </changelog.md>; rel="alternate"; type="text/markdown", </changelog.xml>; rel="alternate"; type="application/atom+xml", </llms.txt>; rel="describedby"; type="text/plain"
+
+/changelog.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/changelog.xml
+  Content-Type: application/atom+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
 /docs/*.md
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600
 
 /contract/feedback.v2.schema.json
+  Content-Type: application/schema+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/contract/uploads.v2.schema.json
   Content-Type: application/schema+json; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600

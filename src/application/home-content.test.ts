@@ -62,7 +62,7 @@ describe("home content", () => {
 
   it("lists four voice features with supported icons", () => {
     assert.equal(VOICE_FEATURES.length, 4);
-    const allowed = ["mic", "cloud-off", "file-audio", "sliders-horizontal"];
+    const allowed = ["mic", "file-audio", "video", "sliders-horizontal"];
     for (const feature of VOICE_FEATURES) {
       assert.ok(allowed.includes(feature.icon), `${feature.icon} is a supported icon`);
       assert.ok(feature.title.trim().length > 0);
@@ -78,8 +78,10 @@ describe("home content", () => {
       "on-device",
       "2:00",
       ".m4a",
-      "180 days",
+      "90 days",
+      "30 s",
       "fields.voice",
+      "fields.video",
       "off (the default)",
       "Public repos",
       "Voice note (1:42)",

@@ -13,8 +13,9 @@ import AgentInstall from "../components/AgentInstall.astro";
 import BrandLogo from "../components/BrandLogo.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
 import DeployBand from "../components/DeployBand.astro";
-import HeroFlow from "../components/HeroFlow.astro";
+import Hero from "../components/Hero.astro";
 import LucideIcon from "../components/LucideIcon.astro";
+import PlatformMarquee from "../components/PlatformMarquee.astro";
 import PrivacyFlow from "../components/PrivacyFlow.astro";
 import WorkflowSteps from "../components/WorkflowSteps.astro";
 import { platformFromPath, sdkPlatformAttrs, slugify, trackAttrs } from "../infrastructure/analytics";
@@ -33,40 +34,8 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
   activeRoute="home"
   markdownPath="/index.md"
 >
-  <section class="border-b border-fd-hairline py-10 md:py-14" aria-labelledby="hero-heading">
-    <div class="fd-container fd-hero">
-      <div class="fd-hero-copy">
-        <h1
-          id="hero-heading"
-          class="m-0 mb-5 text-balance text-[40px] font-extrabold leading-[1.03] tracking-[-0.03em] text-fd-ink md:text-[60px]"
-        >
-          In-app bug reports, delivered as GitHub issues.
-        </h1>
-
-        <p class="m-0 text-balance text-[18px] leading-[1.5] text-fd-ink-secondary md:text-[21px]">
-          Open source SDKs for four platforms. Users talk or type. One stateless Worker that you host opens the issue in your own repository.
-        </p>
-
-        <nav aria-label="SDK platforms">
-          <ul class="fd-platforms">
-            {
-              PLATFORM_LINKS.map((platform) => (
-                <li>
-                  <a href={platform.href} {...sdkPlatformAttrs(platform.id, "hero")} class="fd-platform" aria-label={platform.label}>
-                    <BrandLogo name={platform.brand} class="h-7 w-7" />
-                    <span>{platform.name}</span>
-                  </a>
-                  {platform.note && <span class="fd-platform-note">{platform.note}</span>}
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-      </div>
-
-      <HeroFlow />
-    </div>
-  </section>
+  <Hero />
+  <PlatformMarquee />
 
   <section class="border-b border-fd-hairline py-[68px]" id="features" data-section-view="features" aria-labelledby="features-heading">
     <div class="fd-container">
@@ -158,10 +127,10 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
       <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div class="min-w-0">
           <h2 id="voice-heading" class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]">
-            Talk instead of typing
+            Talk, type, or record the screen
           </h2>
           <p class="m-0 mb-8 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
-            Voice input and voice notes are optional. Both stay off until your app opts in.
+            Voice and screen video are optional. Each one stays off until your app opts in.
           </p>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -179,14 +148,19 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
           </div>
 
           <p class="m-0 mt-6 max-w-3xl text-[16px] text-fd-ink-secondary">
-            The issue shows a link to the audio file, labeled <strong class="font-semibold text-fd-ink">Voice note (1:42)</strong>. The Worker reads the duration from the file. The client does not set it.
+            The issue links each file by kind and length: <strong class="font-semibold text-fd-ink">Voice note (1:42)</strong> or <strong class="font-semibold text-fd-ink">Screen video (0:24)</strong>. The Worker reads the length from the file. The client does not set it.
           </p>
 
-          <div class="mt-7">
+          <div class="mt-7 flex flex-wrap gap-3">
             <a
               href={HOME_DOCS.voice}
               {...trackAttrs("docs_cta_click", { section: "voice", target: "voice-input" })}
               class="fd-btn-outline text-[15px]">Voice input docs</a
+            >
+            <a
+              href={HOME_DOCS.video}
+              {...trackAttrs("docs_cta_click", { section: "voice", target: "screen-video" })}
+              class="fd-btn-outline text-[15px]">Screen video docs</a
             >
           </div>
         </div>

@@ -8,14 +8,6 @@ export interface ConfigOptionRow {
   readonly notes: string;
 }
 
-export interface MultipartPartRow {
-  readonly part: string;
-  readonly required: string;
-  readonly contentType: string;
-  readonly limit: string;
-  readonly notes: string;
-}
-
 export interface VoiceInputItem {
   readonly label: string;
   readonly text: string;
@@ -58,7 +50,9 @@ export interface ApiStatusRow {
 
 export const WRANGLER_ROUTE_SNIPPET = `{
   "vars": {
-    "MEDIA_BASE_URL": "https://feedback.example.com"
+    "MEDIA_BASE_URL": "https://feedback.example.com",
+    "R2_ACCOUNT_ID": "<your-account-id>",
+    "R2_BUCKET_NAME": "feedback-duck-screenshots"
   },
   "routes": [
     { "pattern": "feedback.example.com", "custom_domain": true }
@@ -66,12 +60,26 @@ export const WRANGLER_ROUTE_SNIPPET = `{
 }`;
 
 export const R2_LIFECYCLE_CMD = `bunx wrangler r2 bucket create feedback-duck-screenshots
-bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 180
-bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-voice voice/ --expire-days 180`;
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-shots shots/ --expire-days 90
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-voice voice/ --expire-days 90
+bunx wrangler r2 bucket lifecycle add feedback-duck-screenshots expire-video video/ --expire-days 90`;
 
 export const WORKER_SECRETS_DEPLOY_CMD = `echo <app-id> | bunx wrangler secret put GITHUB_APP_ID
 bunx wrangler secret put GITHUB_APP_PRIVATE_KEY < .github-app.pkcs8.pem
+bunx wrangler secret put R2_ACCESS_KEY_ID
+bunx wrangler secret put R2_SECRET_ACCESS_KEY
 ./scripts/verify.sh && bunx wrangler deploy`;
+
+/** Dashboard steps for the R2 API token. The Worker signs upload URLs with it. */
+export const R2_TOKEN_STEPS = [
+  "Open R2, then Manage API Tokens, in the Cloudflare dashboard.",
+  "Choose Create Account API token with the Object Read & Write permission.",
+  "Limit the token to your media bucket only.",
+  "Copy the access key ID and the secret access key. Cloudflare shows the secret once.",
+] as const;
+
+export const R2_TOKEN_NOTE =
+  "Without the token, POST /v2/uploads returns 503 uploads_not_configured and SDK 3.2.0 cannot send media. Apps that pin hosts must also allow <account-id>.r2.cloudflarestorage.com, the signed upload host.";
 
 export const ANDROID_INSTALL_CMD = `git submodule add https://github.com/FeedbackDuck/sdk feedback-duck-sdk
 git -C feedback-duck-sdk checkout ${SDK_TAG}`;
@@ -227,14 +235,14 @@ export const SDK_CONFIG_FIELDS: readonly ConfigOptionRow[] = [
     type: "FeedbackDuckPublicRepo?",
     defaultValue: "nil",
     notes:
-      "An owner/name slug for a public repository. Hides email, screenshot, and voice, shows the public warning, and offers the GitHub link.",
+      "An owner/name slug for a public repository. Hides email, screenshot, voice, and video, shows the public warning, and offers the GitHub link.",
   },
   {
     field: "fields",
     type: "FeedbackDuckFields",
     defaultValue: ".default",
     notes:
-      "Sets title, email, and screenshot to off, optional, or required. Sets markup (bool) and voice (off default, or optional).",
+      "Sets title, email, and screenshot to off, optional, or required. Sets markup (bool), voice, and video (off default, or optional).",
   },
   {
     field: "types",
@@ -327,7 +335,7 @@ export const VOICE_INPUT_ITEMS: readonly VoiceInputItem[] = [
   },
   {
     label: "Optional voice note",
-    text: "One recording makes an AAC .m4a file (max 2:00, max 524,288 bytes). The attach toggle starts off by default. Audio leaves the device only when the user turns on the toggle. Voice notes go to private repositories only and stay in R2 under voice/ for 180 days. With an attached voice note, the message may stay empty.",
+    text: "One recording makes an AAC .m4a file (max 2:00, max 524,288 bytes). The attach toggle starts off by default. Audio leaves the device only when the user turns on the toggle. Voice notes go to private repositories only and stay in R2 under voice/ for 90 days. With an attached voice note, the message may stay empty.",
   },
   {
     label: "Host permission strings",
@@ -351,7 +359,7 @@ export const VOICE_STRING_KEYS: readonly VoiceStringKeyRow[] = [
   { key: "feedback.form.voice.delete", english: "Delete" },
   {
     key: "feedback.preview.voice_note",
-    english: "The voice note is kept for 180 days.",
+    english: "The voice note is kept for 90 days.",
   },
   {
     key: "feedback.form.error.audio_invalid",
@@ -359,30 +367,146 @@ export const VOICE_STRING_KEYS: readonly VoiceStringKeyRow[] = [
   },
 ] as const;
 
-export const MULTIPART_PARTS: readonly MultipartPartRow[] = [
+export const VIDEO_SUMMARY =
+  "Set fields.video to optional (default is off) to let users record the app screen on private repositories. Public repositories force video off. No permission is needed.";
+
+export const VIDEO_ITEMS: readonly VoiceInputItem[] = [
   {
-    part: "report",
-    required: "yes",
-    contentType: "application/json",
-    limit: "16,384 bytes",
-    notes:
-      'JSON matching feedback.v2.schema.json ("v": 2, optional "dictated": true). Empty message is valid only with audio.',
+    label: "Two ways to start",
+    text: "The form shows Record screen. A still long-press on the floating duck also starts a recording, and the bubble offers the accessibility action Record screen.",
   },
   {
-    part: "screenshot",
-    required: "no",
-    contentType: "image/jpeg",
-    limit: "460,800 bytes",
-    notes: "Raw JPEG, 1 to 2048 px per side. Stored under shots/ for private repositories only.",
+    label: "What the clip holds",
+    text: "H.264 .mp4, 720 px on the short side, 1 Mbps, no audio track, up to 30 s. Only the app windows are recorded. The bubble hides while recording.",
   },
   {
-    part: "audio",
-    required: "no",
-    contentType: "audio/mp4",
-    limit: "524,288 bytes",
-    notes: "AAC .m4a voice note, 1 to 125 s. Stored under voice/ for private repositories only.",
+    label: "Stop and keep",
+    text: "Background, a call, screen lock, rotation, or three capture errors in a row stop the recording and keep the clip. A clip under 1 s is dropped with a notice.",
+  },
+  {
+    label: "Size guard",
+    text: "Over 4 MiB, the SDK encodes the clip once more at 700 kbps. Still too large, it offers Trim to the last 20 s. R2 keeps the video for 90 days.",
+  },
+  {
+    label: "iOS capture",
+    text: "ReplayKit writes into AVAssetWriter. The first recording shows the system consent alert. Record screen hides when ReplayKit is not available, for example on the simulator.",
+  },
+  {
+    label: "Android capture",
+    text: "A 10 fps PixelCopy compositor feeds a MediaCodec H.264 encoder. It needs no MediaProjection and no new permission, and it includes SurfaceView content.",
   },
 ] as const;
+
+export const VIDEO_STRING_KEYS: readonly VoiceStringKeyRow[] = [
+  { key: "feedback.video.record", english: "Record screen" },
+  { key: "feedback.video.stop", english: "Stop recording" },
+  { key: "feedback.video.title", english: "Screen video" },
+  {
+    key: "feedback.video.note",
+    english: "The video shows everything on the screen. It is kept for 90 days.",
+  },
+  { key: "feedback.video.trim", english: "Trim to the last 20 s" },
+  {
+    key: "feedback.video.error.declined",
+    english: "Screen recording was not allowed. You can try again.",
+  },
+  {
+    key: "feedback.video.error.too_short",
+    english: "The video was too short. Record at least 1 second.",
+  },
+] as const;
+
+export interface UploadKindRow {
+  readonly kind: string;
+  readonly contentType: string;
+  readonly size: string;
+  readonly duration: string;
+  readonly key: string;
+}
+
+/** POST /v2/uploads file kinds. Source: FeedbackDuck/worker contract/README.md (v4.0.2). */
+export const UPLOAD_KINDS: readonly UploadKindRow[] = [
+  {
+    kind: "screenshot",
+    contentType: "image/jpeg",
+    size: "1 to 460,800 bytes",
+    duration: "1 to 2048 px per side",
+    key: "shots/<id>.jpg",
+  },
+  {
+    kind: "audio",
+    contentType: "audio/mp4",
+    size: "1 to 524,288 bytes",
+    duration: "1 to 125 s",
+    key: "voice/<id>.m4a",
+  },
+  {
+    kind: "video",
+    contentType: "video/mp4",
+    size: "1 to 4,194,304 bytes",
+    duration: "1 to 32 s, H.264 avc1",
+    key: "video/<id>.mp4",
+  },
+] as const;
+
+export interface FlowStep {
+  readonly step: string;
+  readonly request: string;
+  readonly text: string;
+}
+
+/** The three calls of one report with media. */
+export const UPLOAD_FLOW: readonly FlowStep[] = [
+  {
+    step: "1",
+    request: "POST /v2/uploads",
+    text: "Send the kind, exact size, and type of each file. The Worker returns one write-once signed PUT URL and one ID per file. Each URL lives for 15 minutes.",
+  },
+  {
+    step: "2",
+    request: "PUT <signed R2 URL>",
+    text: "Send each file straight to R2 with the exact headers from step 1. The bytes never pass through the Worker. A second PUT returns 412, which counts as done.",
+  },
+  {
+    step: "3",
+    request: "POST /v2/feedback",
+    text: "Send the JSON report with the media IDs. The Worker checks each object with small range reads, deletes a bad file, and opens the issue.",
+  },
+] as const;
+
+export const UPLOADS_REQUEST_SAMPLE = `{
+  "v": 2,
+  "appId": "my-app-ios",
+  "installId": "kM3nQ7pR2sT8vW1xY4zA6B",
+  "reportId": "3f0c9a5e-6b21-4c0d-9e77-2a4b8d1c5e90",
+  "files": [
+    { "kind": "screenshot", "size": 182430, "type": "image/jpeg" },
+    { "kind": "video", "size": 3900000, "type": "video/mp4" }
+  ]
+}`;
+
+export const UPLOADS_RESPONSE_SAMPLE = `{
+  "ok": true,
+  "uploads": [
+    {
+      "kind": "screenshot",
+      "id": "8f14e45fceea167a5a36dedd4bea2543",
+      "url": "https://<account-id>.r2.cloudflarestorage.com/...",
+      "method": "PUT",
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-length": "182430",
+        "if-none-match": "*",
+        "x-amz-meta-app-id": "my-app-ios",
+        "x-amz-meta-report-id": "3f0c9a5e-6b21-4c0d-9e77-2a4b8d1c5e90"
+      },
+      "expiresAt": "2026-12-08T10:15:00.000Z"
+    }
+  ]
+}`;
+
+export const MULTIPART_NOTE =
+  "Worker 4.x still accepts multipart/form-data on POST /v2/feedback for SDK 3.0 and 3.1. The total body cap is 1,050,624 bytes. A video part returns 400 unknown_part. Send video with the upload flow.";
 
 export const API_REQUEST_SAMPLE = `{
   "v": 2,
@@ -399,57 +523,74 @@ export const API_REQUEST_SAMPLE = `{
     "appVersion": "1.4.0",
     "build": "241",
     "locale": "en-US"
+  },
+  "media": {
+    "screenshot": "8f14e45fceea167a5a36dedd4bea2543",
+    "video": "45c48cce2e2d7fbdea1afc51c7c6ad26"
   }
 }`;
 
+/** Responses of POST /v2/uploads and POST /v2/feedback. Source: worker contract/README.md. */
 export const API_STATUS_ROWS: readonly ApiStatusRow[] = [
   {
     status: "201",
     body: '{"ok":true,"reportId":"...","issueUrl":"..."}',
-    meaning: "Issue created. issueUrl returns only for public repositories.",
+    meaning:
+      "Issue created. issueUrl returns only for public repositories. /v2/uploads returns the uploads list.",
   },
   {
     status: "400",
     body: '{"ok":false,"error":"invalid:message"}',
     meaning:
-      "Bad report JSON, schema violation, unknown or duplicate part, invalid:screenshot, or invalid:audio.",
+      "Bad JSON, schema violation, unknown key, or unknown part. invalid:<kind> means a media file failed its checks and the Worker deleted it.",
+  },
+  {
+    status: "400",
+    body: '{"ok":false,"error":"missing:video"}',
+    meaning: "A media ID names an object that is not in R2. The SDK uploads that file again once.",
   },
   {
     status: "403",
     body: '{"ok":false,"error":"app_not_allowed"}',
     meaning:
-      "Unknown or disabled appId (app_not_allowed), or a browser Origin not in the app's origins list (origin_not_allowed).",
+      "Unknown or disabled appId, a browser Origin not in the app's origins (origin_not_allowed), or an upload for a public repository (private_repo_only).",
   },
   {
     status: "404",
     body: '{"ok":false,"error":"not_found"}',
-    meaning: "Path is not /v2/feedback, /v2/s/<hex>.jpg, or /v2/a/<hex>.m4a.",
+    meaning: "Path is not /v2/feedback, /v2/uploads, or a /v2/s/, /v2/a/, or /v2/v/ media route.",
   },
   {
     status: "405",
     body: '{"ok":false,"error":"method_not_allowed"}',
     meaning:
-      "Method is not POST or OPTIONS on /v2/feedback, or not GET or HEAD on /v2/s/ or /v2/a/ (Allow lists valid methods).",
+      "Method is not POST or OPTIONS on the API routes, or not GET or HEAD on a media route.",
   },
   {
     status: "413",
     body: '{"ok":false,"error":"payload_too_large"}',
-    meaning: "Total request body exceeds 1,200,000 bytes, or the report part exceeds 16,384 bytes.",
+    meaning: "A JSON body over 16,384 bytes, or a multipart body over 1,050,624 bytes.",
   },
   {
     status: "415",
     body: '{"ok":false,"error":"unsupported_media_type"}',
-    meaning: "Content-Type is not multipart/form-data.",
+    meaning: "Content-Type is not application/json or multipart/form-data.",
   },
   {
     status: "429",
     body: '{"ok":false,"error":"rate_limited"}',
-    meaning: "Limit hit (3 per 60s per installId or 20 per 60s per appId). Includes Retry-After.",
+    meaning:
+      "Limit hit: 3 reports per 60 s per install, 20 per 60 s per app, or 3 upload requests per 60 s per install. Includes Retry-After.",
   },
   {
     status: "502",
     body: '{"ok":false,"error":"upstream_failed"}',
-    meaning: "GitHub API call failed. Clients keep the local draft and retry later.",
+    meaning: "GitHub or R2 failed. Clients keep the local draft and retry later.",
+  },
+  {
+    status: "503",
+    body: '{"ok":false,"error":"uploads_not_configured"}',
+    meaning: "/v2/uploads only. The Worker has no R2 API token. Set the R2 values and redeploy.",
   },
 ] as const;
 
@@ -509,6 +650,7 @@ export interface PlatformDoc {
   readonly open: DocBlock;
   readonly triggers: DocBlock;
   readonly voice: DocBlock;
+  readonly video: DocBlock;
   readonly permissions: DocBlock & { readonly items: readonly VoiceInputItem[] };
   readonly troubleshooting: readonly TroubleRow[];
 }
@@ -568,7 +710,8 @@ const IOS_OPTIONS_SNIPPET = `FeedbackDuckConfig(
     email: .optional,
     screenshot: .optional,
     markup: true,
-    voice: .off
+    voice: .off,
+    video: .off
   ),
   types: [
     FeedbackDuckTypeOption(kind: .bug, label: "Problem", icon: "exclamationmark.triangle"),
@@ -596,6 +739,13 @@ const IOS_VOICE_SNIPPET = `FeedbackDuckConfig(
   appName: "My App",
   endpoint: URL(string: "${WORKER_URL}")!,
   fields: FeedbackDuckFields(voice: .optional)
+)`;
+
+const IOS_VIDEO_SNIPPET = `FeedbackDuckConfig(
+  appId: "my-app-ios",
+  appName: "My App",
+  endpoint: URL(string: "${WORKER_URL}")!,
+  fields: FeedbackDuckFields(video: .optional)
 )`;
 
 const IOS_INFO_PLIST_SNIPPET = `<key>NSMicrophoneUsageDescription</key>
@@ -641,6 +791,7 @@ const ANDROID_OPTIONS_SNIPPET = `FeedbackDuckConfig(
     screenshot = FeedbackDuckFieldMode.Optional,
     markup = true,
     voice = FeedbackDuckVoiceMode.Off,
+    video = FeedbackDuckVideoMode.Off,
   ),
   types = listOf(
     // icon takes any Compose ImageVector
@@ -674,6 +825,13 @@ const ANDROID_VOICE_SNIPPET = `FeedbackDuckConfig(
   appName = "My App",
   endpoint = "${WORKER_URL}",
   fields = FeedbackDuckFields(voice = FeedbackDuckVoiceMode.Optional),
+)`;
+
+const ANDROID_VIDEO_SNIPPET = `FeedbackDuckConfig(
+  appId = "my-app-android",
+  appName = "My App",
+  endpoint = "${WORKER_URL}",
+  fields = FeedbackDuckFields(video = FeedbackDuckVideoMode.Optional),
 )`;
 
 const ANDROID_RECORD_AUDIO_SNIPPET = `<uses-permission android:name="android.permission.RECORD_AUDIO" />`;
@@ -711,6 +869,7 @@ const FLUTTER_OPTIONS_SNIPPET = `const FeedbackDuckConfig(
     screenshot: FeedbackDuckFieldMode.optional,
     markup: true,
     voice: FeedbackDuckVoiceMode.off,
+    video: FeedbackDuckVideoMode.off,
   ),
   types: [
     FeedbackDuckTypeOption(
@@ -751,6 +910,13 @@ const FLUTTER_VOICE_SNIPPET = `const FeedbackDuckConfig(
   fields: FeedbackDuckFields(voice: FeedbackDuckVoiceMode.optional),
 )`;
 
+const FLUTTER_VIDEO_SNIPPET = `const FeedbackDuckConfig(
+  appId: 'my-app-flutter',
+  appName: 'My App',
+  endpoint: '${WORKER_URL}',
+  fields: FeedbackDuckFields(video: FeedbackDuckVideoMode.optional),
+)`;
+
 const RN_RUN_CMD = `npx expo prebuild --clean
 npx expo run:ios
 npx expo run:android`;
@@ -773,7 +939,7 @@ export function App() {
       endpoint: '${WORKER_URL}',
       bubble: 'beta',
       shake: 'beta',
-      fields: { title: 'optional', email: 'optional', screenshot: 'optional', markup: true, voice: 'off' },
+      fields: { title: 'optional', email: 'optional', screenshot: 'optional', markup: true, voice: 'off', video: 'off' },
       types: [
         { kind: 'bug', label: 'Problem', icon: { ios: 'exclamationmark.triangle', android: 'warning' } },
         { kind: 'idea', label: 'Request' },
@@ -821,6 +987,18 @@ const RN_VOICE_CONFIG_SNIPPET = `FeedbackDuck.configure({
   fields: { voice: 'optional' },
 });`;
 
+const RN_VIDEO_CONFIG_SNIPPET = `FeedbackDuck.configure({
+  appId: 'my-app-expo',
+  appName: 'My App',
+  endpoint: '${WORKER_URL}',
+  fields: { video: 'optional' },
+});`;
+
+const VIDEO_COMMON_NOTES = [
+  "Up to 30 s of H.264 video with no audio track. Over 4 MiB, the SDK re-encodes once, then offers Trim to the last 20 s.",
+  "A report with a video may have an empty message. R2 keeps the clip for 90 days. Needs Worker 4.0.0 or later.",
+] as const;
+
 const STORE_LABEL_ITEMS: readonly VoiceInputItem[] = [
   {
     label: "Photos",
@@ -831,8 +1009,12 @@ const STORE_LABEL_ITEMS: readonly VoiceInputItem[] = [
     text: 'When fields.voice is optional on a private repository, add Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store label.',
   },
   {
+    label: "Video",
+    text: 'When fields.video is optional, add Apple "Photos or Videos" and Google Play "Videos" (optional, user-initiated, app functionality, no tracking). The clip carries no microphone audio.',
+  },
+  {
     label: "Privacy page",
-    text: "Tell your users that Feedback Duck stores attached screenshots and voice notes in Cloudflare R2 for 180 days. This applies to private repositories only, and voice notes only when the user turns on the attach toggle.",
+    text: "Tell your users that Feedback Duck stores attached screenshots, voice notes, and videos in Cloudflare R2 for 90 days. This applies to private repositories only.",
   },
 ] as const;
 
@@ -848,6 +1030,10 @@ const COMMON_TROUBLE: readonly TroubleRow[] = [
   {
     problem: "I see two floating bubbles.",
     fix: "Use one host path only. Use the root modifier or attachOverlay, never both.",
+  },
+  {
+    problem: "Reports with media fail, or the form says the app can't receive attachments.",
+    fix: "SDK 3.2.0 needs Worker 4.0.0 or later with the R2 API token set. A 503 uploads_not_configured means the token is missing. Upgrade the Worker first.",
   },
 ] as const;
 
@@ -882,8 +1068,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       "Live voice text needs iOS 26 or later. Older versions record audio only.",
     ],
     install: {
-      intro:
-        "In Xcode, choose File, then Add Package Dependencies. Paste the package URL, pick the rule Up to Next Major Version from 3.1.0, and add the FeedbackDuck product to your app target. Or edit the manifest by hand.",
+      intro: `In Xcode, choose File, then Add Package Dependencies. Paste the package URL, pick the rule Up to Next Major Version from ${SDK_VERSION}, and add the FeedbackDuck product to your app target. Or edit the manifest by hand.`,
       code: [
         {
           title: "Swift Package Manager",
@@ -968,6 +1153,21 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
         "One voice note is an AAC .m4a file, up to 2:00 and 524,288 bytes. The user must turn on Attach my voice note before audio leaves the phone.",
       ],
     },
+    video: {
+      intro: `${VIDEO_SUMMARY} iOS records with ReplayKit. The first recording shows the system consent alert.`,
+      code: [
+        {
+          title: "Turn on screen video",
+          meta: "fields.video",
+          lang: "swift",
+          code: IOS_VIDEO_SNIPPET,
+        },
+      ],
+      notes: [
+        ...VIDEO_COMMON_NOTES,
+        "Record screen hides when ReplayKit is not available, for example on the iOS simulator. Test on a device.",
+      ],
+    },
     permissions: {
       intro:
         "Add both keys to Info.plist when fields.voice is optional. The SDK asks for access on the first mic tap. If the user says no, the form shows a hint and the user can still type.",
@@ -991,6 +1191,10 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       {
         problem: "The mic button is missing.",
         fix: "Set fields.voice to optional. A public repository forces voice off. Check that both Info.plist keys exist.",
+      },
+      {
+        problem: "Record screen is missing.",
+        fix: "Set fields.video to optional on a private repository. ReplayKit is not available on the simulator, so test on a device.",
       },
     ],
   },
@@ -1113,6 +1317,21 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
         "One voice note is an AAC .m4a file, up to 2:00 and 524,288 bytes. The user must turn on Attach my voice note before audio leaves the phone.",
       ],
     },
+    video: {
+      intro: `${VIDEO_SUMMARY} Android composites the app windows with PixelCopy, so it needs no MediaProjection prompt.`,
+      code: [
+        {
+          title: "Turn on screen video",
+          meta: "fields.video",
+          lang: "kotlin",
+          code: ANDROID_VIDEO_SNIPPET,
+        },
+      ],
+      notes: [
+        ...VIDEO_COMMON_NOTES,
+        "The clip includes SurfaceView content such as maps, video players, and Flutter views.",
+      ],
+    },
     permissions: {
       intro:
         "Declare RECORD_AUDIO in your app manifest when fields.voice is optional. Without it the form hides the mic button. The SDK manifest already merges INTERNET, the speech service queries entry, and FeedbackDuckActivity into your app.",
@@ -1140,6 +1359,10 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       {
         problem: "The mic button is missing.",
         fix: "Set fields.voice to Optional and declare RECORD_AUDIO. A public repository forces voice off.",
+      },
+      {
+        problem: "Record screen is missing.",
+        fix: "Set fields.video to FeedbackDuckVideoMode.Optional. A public repository forces video off.",
       },
       {
         problem: "Gradle sync fails on a version check.",
@@ -1252,6 +1475,21 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       ],
       notes: [
         "iOS 26 or later and Android 13 or later stream live text on the device. Older versions record audio only.",
+      ],
+    },
+    video: {
+      intro: `${VIDEO_SUMMARY} The recorder runs in the native SDK, not in Dart.`,
+      code: [
+        {
+          title: "Turn on screen video",
+          meta: "FeedbackDuckVideoMode.optional",
+          lang: "dart",
+          code: FLUTTER_VIDEO_SNIPPET,
+        },
+      ],
+      notes: [
+        ...VIDEO_COMMON_NOTES,
+        "iOS hides Record screen when ReplayKit is not available, for example on the simulator.",
       ],
     },
     permissions: {
@@ -1406,6 +1644,21 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       notes: [
         "Run npx expo prebuild --clean again after you change plugin options.",
         "iOS 26 or later and Android 13 or later stream live text on the device. Older versions record audio only.",
+      ],
+    },
+    video: {
+      intro: `${VIDEO_SUMMARY} The recorder runs in the native SDK, not in JavaScript. No config plugin option is needed.`,
+      code: [
+        {
+          title: "Config field",
+          meta: "fields.video",
+          lang: "tsx",
+          code: RN_VIDEO_CONFIG_SNIPPET,
+        },
+      ],
+      notes: [
+        ...VIDEO_COMMON_NOTES,
+        "iOS hides Record screen when ReplayKit is not available, for example on the simulator.",
       ],
     },
     permissions: {
