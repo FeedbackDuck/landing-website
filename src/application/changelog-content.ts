@@ -32,6 +32,20 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 export const RELEASES: readonly Release[] = [
   {
     component: "sdk",
+    version: "3.2.1",
+    date: "2026-12-09",
+    title: "iOS screen recording crash fix",
+    summary:
+      "iOS screen recording no longer crashes after the user allows the ReplayKit alert. Android is unaffected.",
+    breaking: false,
+    highlights: [
+      "The ReplayKit sample handler, the start and stop completions, and the KVO handlers are now nonisolated @Sendable closures. This fixes the Swift 6 runtime isolation trap in FeedbackDuck/sdk#14.",
+      "The start() continuation always resumes if the recorder deallocates before it starts.",
+      "Flutter and React Native wrappers ship the fixed iOS sources.",
+    ],
+  },
+  {
+    component: "sdk",
     version: "3.2.0",
     date: "2026-12-08",
     title: "Screen video and direct R2 uploads",

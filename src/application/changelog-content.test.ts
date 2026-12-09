@@ -58,7 +58,10 @@ describe("changelog content", () => {
   });
 
   it("states that SDK 3.2.0 needs the Worker floor", () => {
-    const sdk = latestRelease("sdk");
+    const sdk = RELEASES.find(
+      (release) => release.component === "sdk" && release.version === "3.2.0",
+    );
+    assert.ok(sdk, "SDK 3.2.0 is listed");
     assert.ok(sdk.breaking);
     assert.ok(sdk.upgrade?.includes(WORKER_MIN_FOR_SDK));
     assert.ok(
@@ -70,9 +73,9 @@ describe("changelog content", () => {
 
   it("builds GitHub release and compare links", () => {
     const sdk = latestRelease("sdk");
-    assert.equal(releaseUrl(sdk), "https://github.com/FeedbackDuck/sdk/releases/tag/v3.2.0");
-    assert.equal(previousRelease(sdk)?.version, "3.1.0");
-    assert.equal(compareUrl(sdk), "https://github.com/FeedbackDuck/sdk/compare/v3.1.0...v3.2.0");
+    assert.equal(releaseUrl(sdk), "https://github.com/FeedbackDuck/sdk/releases/tag/v3.2.1");
+    assert.equal(previousRelease(sdk)?.version, "3.2.0");
+    assert.equal(compareUrl(sdk), "https://github.com/FeedbackDuck/sdk/compare/v3.2.0...v3.2.1");
     const first = RELEASES.at(-1);
     assert.ok(first && compareUrl(first) === undefined, "the first release has no diff link");
   });
