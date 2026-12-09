@@ -1281,6 +1281,10 @@ html:has(.fd-lightbox[open]) {
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+.fd-stage[data-offscreen] .fd-stage-path {
+  animation-play-state: paused;
+}
+
 @keyframes fd-dash-x {
   to {
     background-position-x: 11px;
@@ -1384,7 +1388,8 @@ html:has(.fd-lightbox[open]) {
 }
 
 .fd-marquee:hover .fd-marquee-track,
-.fd-marquee:focus-within .fd-marquee-track {
+.fd-marquee:focus-within .fd-marquee-track,
+.fd-marquee[data-offscreen] .fd-marquee-track {
   animation-play-state: paused;
 }
 
