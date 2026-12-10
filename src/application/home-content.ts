@@ -248,7 +248,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       },
       {
         title: "Screen video",
-        body: "Record up to 30 s of the app screen as H.264 video, with no audio track. Private repos only.",
+        body: "Record up to 30 s of the app screen as H.264 video, with opt-in mic audio. Private repos only.",
         icon: "video",
         href: HOME_DOCS.video,
         linkLabel: "Screen video docs",
@@ -584,7 +584,7 @@ export const VOICE_FEATURES: readonly VoiceFeature[] = [
   },
   {
     title: "30-second screen video",
-    body: "Tap Record screen or long-press the duck. A stop pill shows the timer. The clip is H.264 with no audio track, up to 30 s, and R2 keeps it for 90 days.",
+    body: "Tap Record screen or long-press the duck. A stop pill shows the timer. The clip is H.264 (muted by default, or with opt-in mic voice via fields.videoAudio), up to 30 s, and R2 keeps it for 90 days.",
     icon: "video",
   },
   {

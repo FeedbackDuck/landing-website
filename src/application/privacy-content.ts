@@ -71,10 +71,10 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
   {
     id: "r2-screen-videos",
     title: "Screen videos",
-    summary: "Videos are opt-in, silent, and expire after 90 days.",
+    summary: "Videos are opt-in, muted by default, and expire after 90 days.",
     details: [
       "When fields.video is optional on a private repository, the user can record up to 30 seconds of the app screen. The recording starts only after a tap on Record screen or a long-press on the bubble.",
-      "The clip is H.264 video with no audio track. Only the app windows are recorded, and the bubble hides while recording. The user can play or delete the clip before send.",
+      "The clip is H.264 video, muted by default. When the host opts into fields.videoAudio = true and the user grants microphone permission, the clip also includes device microphone voice (never app playback audio) and shows a live mic indicator on the stop pill. Only the app windows are recorded, and the bubble hides while recording. The user can play or delete the clip before send.",
       "The Worker stores the clip under video/<32-hex>.mp4 and serves GET/HEAD /v2/v/<32-hex>.mp4 with nosniff, noindex, sandbox CSP, and byte-range headers. A 90-day R2 lifecycle rule deletes it.",
     ],
   },
