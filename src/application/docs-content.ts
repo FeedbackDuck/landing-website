@@ -368,7 +368,7 @@ export const VOICE_STRING_KEYS: readonly VoiceStringKeyRow[] = [
 ] as const;
 
 export const VIDEO_SUMMARY =
-  "Set fields.video to optional (default is off) to let users record the app screen on private repositories. Public repositories force video off. No permission is needed.";
+  "Set fields.video to optional (default is off) to let users record the app screen on private repositories. Public repositories force video and videoAudio off. Muted video needs no permission; set fields.videoAudio to true to record microphone voice in the same video.";
 
 export const VIDEO_ITEMS: readonly VoiceInputItem[] = [
   {
@@ -377,7 +377,11 @@ export const VIDEO_ITEMS: readonly VoiceInputItem[] = [
   },
   {
     label: "What the clip holds",
-    text: "H.264 .mp4, 720 px on the short side, 1 Mbps, no audio track, up to 30 s. Only the app windows are recorded. The bubble hides while recording.",
+    text: "H.264 .mp4, 720 px on the short side, 1 Mbps, up to 30 s. Video-only by default. When fields.videoAudio is true, mono AAC-LC microphone audio (64 kbps) is muxed into the same .mp4 (no app playback audio). Only the app windows are recorded, and the bubble hides while recording.",
+  },
+  {
+    label: "Opt-in microphone audio",
+    text: "fields.videoAudio defaults to false so muted hosts need zero microphone permissions and zero Audio Data store labels. When true, declare NSMicrophoneUsageDescription (iOS) or RECORD_AUDIO (Android). Missing permissions or denial fall back to muted video without crashing.",
   },
   {
     label: "Stop and keep",
@@ -385,15 +389,15 @@ export const VIDEO_ITEMS: readonly VoiceInputItem[] = [
   },
   {
     label: "Size guard",
-    text: "Over 4 MiB, the SDK encodes the clip once more at 700 kbps. Still too large, it offers Trim to the last 20 s. R2 keeps the video for 90 days.",
+    text: "Over 4 MiB, the SDK encodes the clip once more at 700 kbps. Still too large, it offers Trim to the last 20 s (preserving any microphone audio track). R2 keeps the video for 90 days.",
   },
   {
     label: "iOS capture",
-    text: "ReplayKit writes into AVAssetWriter. The first recording shows the system consent alert. Record screen hides when ReplayKit is not available, for example on the simulator.",
+    text: "ReplayKit writes into AVAssetWriter. The first recording shows the system consent alert (and chains the microphone alert when fields.videoAudio is true). Record screen hides when ReplayKit is not available, for example on the simulator.",
   },
   {
     label: "Android capture",
-    text: "A 10 fps PixelCopy compositor feeds a MediaCodec H.264 encoder. It needs no MediaProjection and no new permission, and it includes SurfaceView content.",
+    text: "A 10 fps PixelCopy compositor feeds a MediaCodec H.264 encoder, with optional AudioRecord AAC muxing when fields.videoAudio is true. It needs no MediaProjection and includes SurfaceView content.",
   },
 ] as const;
 
@@ -404,6 +408,16 @@ export const VIDEO_STRING_KEYS: readonly VoiceStringKeyRow[] = [
   {
     key: "feedback.video.note",
     english: "The video shows everything on the screen. It is kept for 90 days.",
+  },
+  {
+    key: "feedback.video.note_audio",
+    english:
+      "The video shows everything on the screen and includes your microphone audio. It is kept for 90 days.",
+  },
+  { key: "feedback.video.mic_active", english: "Microphone on" },
+  {
+    key: "feedback.video.mic_muted_notice",
+    english: "Microphone access is off. Recorded without sound.",
   },
   { key: "feedback.video.trim", english: "Trim to the last 20 s" },
   {
@@ -995,7 +1009,7 @@ const RN_VIDEO_CONFIG_SNIPPET = `FeedbackDuck.configure({
 });`;
 
 const VIDEO_COMMON_NOTES = [
-  "Up to 30 s of H.264 video with no audio track. Over 4 MiB, the SDK re-encodes once, then offers Trim to the last 20 s.",
+  "Up to 30 s of H.264 video (muted by default; set fields.videoAudio to true for opt-in mono AAC microphone narration). Over 4 MiB, the SDK re-encodes once, then offers Trim to the last 20 s.",
   "A report with a video may have an empty message. R2 keeps the clip for 90 days. Needs Worker 4.0.0 or later.",
 ] as const;
 
@@ -1006,11 +1020,11 @@ const STORE_LABEL_ITEMS: readonly VoiceInputItem[] = [
   },
   {
     label: "Audio",
-    text: 'When fields.voice is optional on a private repository, add Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store label.',
+    text: 'When fields.voice is optional or fields.videoAudio is true on a private repository, add Apple "Audio Data" and Google Play "Voice or sound recordings" (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store label.',
   },
   {
     label: "Video",
-    text: 'When fields.video is optional, add Apple "Photos or Videos" and Google Play "Videos" (optional, user-initiated, app functionality, no tracking). The clip carries no microphone audio.',
+    text: 'When fields.video is optional, add Apple "Photos or Videos" and Google Play "Videos" (optional, user-initiated, app functionality, no tracking). With fields.videoAudio left false (default), the clip carries no microphone audio and needs no Audio Data label.',
   },
   {
     label: "Privacy page",
@@ -1170,7 +1184,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     },
     permissions: {
       intro:
-        "Add both keys to Info.plist when fields.voice is optional. The SDK asks for access on the first mic tap. If the user says no, the form shows a hint and the user can still type.",
+        "Add both keys to Info.plist when fields.voice is optional, or NSMicrophoneUsageDescription when fields.videoAudio is true. Muted screen video needs no Info.plist key. The SDK asks for access on the first mic tap or audio-enabled recording. If the user says no, the form falls back cleanly without crashing.",
       code: [
         {
           title: "Info.plist keys",
@@ -1334,7 +1348,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     },
     permissions: {
       intro:
-        "Declare RECORD_AUDIO in your app manifest when fields.voice is optional. Without it the form hides the mic button. The SDK manifest already merges INTERNET, the speech service queries entry, and FeedbackDuckActivity into your app.",
+        "Declare RECORD_AUDIO in your app manifest when fields.voice is optional or fields.videoAudio is true. Muted screen video needs no permission. Without RECORD_AUDIO the form hides the voice mic button and records screen video muted. The SDK manifest already merges INTERNET, the speech service queries entry, and FeedbackDuckActivity into your app.",
       code: [
         {
           title: "AndroidManifest.xml",
@@ -1494,7 +1508,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     },
     permissions: {
       intro:
-        "Add the iOS keys to ios/Runner/Info.plist and RECORD_AUDIO to android/app/src/main/AndroidManifest.xml when voice is optional. The plugin merges INTERNET, the speech queries entry, and FeedbackDuckActivity on Android for you. Without RECORD_AUDIO the Android form hides the mic button.",
+        "Add the iOS keys to ios/Runner/Info.plist and RECORD_AUDIO to android/app/src/main/AndroidManifest.xml when voice is optional (or NSMicrophoneUsageDescription and RECORD_AUDIO when videoAudio is true). Muted screen video needs no microphone permission. The plugin merges INTERNET, the speech queries entry, and FeedbackDuckActivity on Android for you.",
       code: [
         {
           title: "ios/Runner/Info.plist",
@@ -1647,7 +1661,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
       ],
     },
     video: {
-      intro: `${VIDEO_SUMMARY} The recorder runs in the native SDK, not in JavaScript. No config plugin option is needed.`,
+      intro: `${VIDEO_SUMMARY} The recorder runs in the native SDK, not in JavaScript. Muted video needs no config plugin option; set "videoAudio": true in the plugin options if you enable microphone narration.`,
       code: [
         {
           title: "Config field",
@@ -1663,7 +1677,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     },
     permissions: {
       intro:
-        'Set "voice": true in the plugin options only when you turn on voice notes. The plugin then adds NSMicrophoneUsageDescription and NSSpeechRecognitionUsageDescription on iOS and android.permission.RECORD_AUDIO on Android. Use microphonePermission and speechRecognitionPermission to change the iOS text.',
+        'Set "voice": true in the plugin options when you turn on voice notes, or "videoAudio": true when you turn on microphone audio inside screen video (adds only NSMicrophoneUsageDescription on iOS and android.permission.RECORD_AUDIO on Android). Muted screen video needs neither option. Use microphonePermission and speechRecognitionPermission to change the iOS text.',
       code: [],
       items: STORE_LABEL_ITEMS,
     },

@@ -650,7 +650,7 @@ Call \`FeedbackDuck.configure\` once at launch, for example in the \`App\` initi
 
 ${fence(iosSnippet?.code ?? "", "swift")}
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`.optional\` on a private repo, add \`NSMicrophoneUsageDescription\` and \`NSSpeechRecognitionUsageDescription\` to \`Info.plist\`. Screen video (\`fields.video: .optional\`) needs no Info.plist key. iOS shows its own consent alert on the first recording.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`.optional\` on a private repo, add \`NSMicrophoneUsageDescription\` and \`NSSpeechRecognitionUsageDescription\` to \`Info.plist\`. Muted screen video (\`fields.video: .optional\`, \`fields.videoAudio: false\`) needs no Info.plist key; iOS shows its own consent alert on the first recording. If you enable \`fields.videoAudio: true\`, add \`NSMicrophoneUsageDescription\` to \`Info.plist\`.
 
 ## Part C: Android SDK
 
@@ -676,7 +676,7 @@ ${fence(androidSnippet?.code ?? "", "kotlin")}
 
 Call \`enableEdgeToEdge()\` in the host Activity \`onCreate\` before \`setContent\`. The floating bubble needs it to track the keyboard.
 
-Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`. Screen video (\`FeedbackDuckVideoMode.Optional\`) needs no permission and no MediaProjection.
+Optional: add a "Send feedback" row in Settings that calls \`FeedbackDuck.present(context)\`. If you set \`fields.voice\` to \`FeedbackDuckVoiceMode.Optional\` on a private repo, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`. Muted screen video (\`FeedbackDuckVideoMode.Optional\`, \`videoAudio = false\`) needs no permission and no MediaProjection. If you enable \`videoAudio = true\`, declare \`android.permission.RECORD_AUDIO\` in \`AndroidManifest.xml\`.
 
 ## Part D: Flutter wrapper
 
@@ -696,7 +696,7 @@ Call \`FeedbackDuck.configure\` once at app start. It attaches the bubble and th
 
 ${fence(FLUTTER_CONFIG_SNIPPET, "dart")}
 
-Open the form from any button with \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`optional\` on a private repo, add \`NSMicrophoneUsageDescription\`, \`NSSpeechRecognitionUsageDescription\`, and \`RECORD_AUDIO\` as Part B and Part C describe.
+Open the form from any button with \`FeedbackDuck.present()\`. If you set \`fields.voice\` to \`optional\` on a private repo, add \`NSMicrophoneUsageDescription\`, \`NSSpeechRecognitionUsageDescription\`, and \`RECORD_AUDIO\` as Part B and Part C describe. If you enable \`fields.videoAudio: true\` without voice notes, add \`NSMicrophoneUsageDescription\` and \`RECORD_AUDIO\`.
 
 ## Part E: React Native / Expo wrapper
 
@@ -718,11 +718,11 @@ Call \`FeedbackDuck.configure\` at app launch. It attaches the overlay. Do not a
 
 ${fence(REACT_NATIVE_CONFIG_SNIPPET, "tsx")}
 
-Read live state with \`useFeedbackDuckState()\`. Set \`"voice": true\` in the plugin options only when the app turns on voice notes.
+Read live state with \`useFeedbackDuckState()\`. Set \`"voice": true\` in the plugin options when the app turns on voice notes, or \`"videoAudio": true\` when it turns on microphone audio inside screen video.
 
 ### SDK options
 
-The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. \`fields.voice\` and \`fields.video\` stay \`off\` unless the user asks for them. Read every string key in ${SDK_API_DOCS_URL}.
+The config uses grouped options: \`fields\`, \`types\`, \`sounds\`, \`strings\`, and \`publicRepo\`. There are no flat flags. \`fields.voice\` and \`fields.video\` stay \`off\` and \`fields.videoAudio\` stays \`false\` unless the user asks for them. Read every string key in ${SDK_API_DOCS_URL}.
 
 ${CONFIG_TABLE}
 
@@ -746,8 +746,8 @@ ${OVERLAY_HOST_PATH_NOTE}
 Tell the user to do these steps. You cannot do them.
 
 - When \`fields.screenshot\` is not \`off\` (the default is \`optional\`), add **Photos** (optional, user-initiated) to the App Store privacy form and to the Google Play Data safety form.
-- When \`fields.voice\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Audio Data** and Google Play **Voice or sound recordings** (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store privacy label.
-- When \`fields.video\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Photos or Videos** and Google Play **Videos** (optional, user-initiated, app functionality, not linked, no tracking).
+- When \`fields.voice\` is \`optional\` (the default is \`off\`) or \`fields.videoAudio\` is \`true\` (the default is \`false\`) on a private repo, add Apple **Audio Data** and Google Play **Voice or sound recordings** (optional, user-initiated, app functionality, not linked, no tracking). On-device transcription alone adds no store privacy label.
+- When \`fields.video\` is \`optional\` (the default is \`off\`) on a private repo, add Apple **Photos or Videos** and Google Play **Videos** (optional, user-initiated, app functionality, not linked, no tracking). Muted screen video (\`fields.videoAudio: false\`) needs no Audio Data declaration.
 - State on the app privacy page that Feedback Duck stores attached screenshots, voice notes, and screen videos in Cloudflare R2 for 90 days (private repos only, when the user chooses to attach them).
 
 ## Fallback links
