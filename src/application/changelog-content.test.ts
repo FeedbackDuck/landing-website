@@ -73,9 +73,9 @@ describe("changelog content", () => {
 
   it("builds GitHub release and compare links", () => {
     const sdk = latestRelease("sdk");
-    assert.equal(releaseUrl(sdk), "https://github.com/FeedbackDuck/sdk/releases/tag/v3.2.1");
-    assert.equal(previousRelease(sdk)?.version, "3.2.0");
-    assert.equal(compareUrl(sdk), "https://github.com/FeedbackDuck/sdk/compare/v3.2.0...v3.2.1");
+    assert.equal(releaseUrl(sdk), "https://github.com/FeedbackDuck/sdk/releases/tag/v3.3.0");
+    assert.equal(previousRelease(sdk)?.version, "3.2.2");
+    assert.equal(compareUrl(sdk), "https://github.com/FeedbackDuck/sdk/compare/v3.2.2...v3.3.0");
     const first = RELEASES.at(-1);
     assert.ok(first && compareUrl(first) === undefined, "the first release has no diff link");
   });

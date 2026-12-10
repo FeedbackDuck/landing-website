@@ -32,6 +32,37 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 export const RELEASES: readonly Release[] = [
   {
     component: "sdk",
+    version: "3.3.0",
+    date: "2026-12-10",
+    title: "Opt-in microphone audio in screen video",
+    summary:
+      "Hosts can record microphone narration inside screen video clips on private repos. Muted video stays the default and needs zero microphone permissions.",
+    breaking: false,
+    highlights: [
+      "Opt-in microphone audio inside screen video with fields.videoAudio (default false). Activates only when fields.video is optional on a private repo. Public repos force fields.videoAudio off (FeedbackDuck/sdk#25).",
+      "Muted hosts need zero microphone permissions and zero Audio Data store labels. Missing permissions or denied consent fall back cleanly to muted video.",
+      "The stop pill shows a live microphone indicator while recording, and the preview notes when a clip carries audio. Size-guard re-encode and 20 s trim preserve the audio track on iOS and Android.",
+      "The Android stop pill now renders a stop icon button matching iOS instead of the text Stop.",
+      "iOS fix: long-pressing the floating bubble with feedbackDuck() now starts screen video when fields.video is optional (FeedbackDuck/sdk#23).",
+      "Flutter and React Native / Expo wrappers add fields.videoAudio and Expo plugin videoAudio: true, and ship the 3.3.0 native sources.",
+    ],
+  },
+  {
+    component: "sdk",
+    version: "3.2.2",
+    date: "2026-12-09",
+    title: "Android screen recording stop pill crash fix",
+    summary:
+      "Android screen recording no longer crashes when the stop pill opens. iOS is unaffected.",
+    breaking: false,
+    highlights: [
+      "The Android stop pill now puts ViewTreeLifecycleOwner and ViewTreeSavedStateRegistryOwner on the popup root view before Compose builds its recomposer (FeedbackDuck/sdk#19).",
+      "Dismiss removes the owners that the stop pill installed.",
+      "Flutter and React Native wrappers ship the fixed Android sources.",
+    ],
+  },
+  {
+    component: "sdk",
     version: "3.2.1",
     date: "2026-12-09",
     title: "iOS screen recording crash fix",
@@ -227,7 +258,7 @@ export interface CompatRow {
 
 export const COMPATIBILITY: readonly CompatRow[] = [
   {
-    sdk: "3.2.x",
+    sdk: "3.2.x and 3.3.x",
     worker: "4.0.0 or later",
     transport: "POST /v2/uploads, R2 PUT, JSON report",
     status: "Current",
