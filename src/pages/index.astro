@@ -223,6 +223,57 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
   </section>
 
   <ChecklistSection items={SELF_HOST_CHECKLIST} />
+
+  <section class="border-b border-fd-hairline bg-fd-inset py-12" id="resources" aria-labelledby="resources-heading">
+    <div class="fd-container">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="resources-heading" class="m-0 mb-1.5 text-[28px] font-bold leading-tight tracking-tight text-fd-ink md:text-[34px]">
+            Guides, comparisons, and use cases
+          </h2>
+          <p class="m-0 text-[17px] text-fd-ink-secondary">
+            See how Feedback Duck compares with SaaS bug reporters and fits TestFlight, Google Play, and indie apps.
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <a
+          href="/compare/"
+          {...trackAttrs("nav_click", { target: "compare", location: "home_resources" })}
+          class="group block rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-rule bg-fd-surface p-5 no-underline hover:bg-fd-canvas"
+        >
+          <p class="m-0 mb-1 text-[12px] font-bold uppercase tracking-wider text-fd-bill">Compare</p>
+          <h3 class="m-0 mb-1.5 text-[19px] font-bold text-fd-ink group-hover:underline">Feedback Duck vs SaaS tools</h3>
+          <p class="m-0 text-[15px] text-fd-ink-secondary">
+            Sourced comparisons with Luciq (Instabug), Shake, Sentry User Feedback, Gleap, and Wiredash.
+          </p>
+        </a>
+        <a
+          href="/guides/"
+          {...trackAttrs("nav_click", { target: "guides", location: "home_resources" })}
+          class="group block rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-rule bg-fd-surface p-5 no-underline hover:bg-fd-canvas"
+        >
+          <p class="m-0 mb-1 text-[12px] font-bold uppercase tracking-wider text-fd-bill">Guides</p>
+          <h3 class="m-0 mb-1.5 text-[19px] font-bold text-fd-ink group-hover:underline">Beta testing and privacy guides</h3>
+          <p class="m-0 text-[15px] text-fd-ink-secondary">
+            TestFlight to GitHub Issues, Google Play testing, shake-to-report setup, and App Privacy labels.
+          </p>
+        </a>
+        <a
+          href="/use-cases/"
+          {...trackAttrs("nav_click", { target: "use-cases", location: "home_resources" })}
+          class="group block rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-rule bg-fd-surface p-5 no-underline hover:bg-fd-canvas"
+        >
+          <p class="m-0 mb-1 text-[12px] font-bold uppercase tracking-wider text-fd-bill">Use cases</p>
+          <h3 class="m-0 mb-1.5 text-[19px] font-bold text-fd-ink group-hover:underline">Indie and privacy-first apps</h3>
+          <p class="m-0 text-[15px] text-fd-ink-secondary">
+            Run one free Cloudflare Worker for every app you ship, with zero database and zero tracking.
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <DeployBand />
 
   <AgentInstall variant="compact" idPrefix="home-agent" />

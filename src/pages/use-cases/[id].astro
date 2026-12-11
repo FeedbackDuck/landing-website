@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from "astro:content";
+import { articleJsonLd } from "../../domain/seo-articles";
+import ArticleLayout, { type RelatedLink } from "../../layouts/ArticleLayout.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("useCases");
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allUseCases = await getCollection("useCases");
+const allGuides = await getCollection("guides");
+const useCaseById = new Map(allUseCases.map((item) => [item.id, item]));
+const guideById = new Map(allGuides.map((item) => [item.id, item]));
+
+const relatedLinks: RelatedLink[] = [];
+for (const slug of entry.data.related) {
+  const target = useCaseById.get(slug);
+  if (target) {
+    relatedLinks.push({
+      title: target.data.title,
+      description: target.data.description,
+      href: `/use-cases/${target.id}/`,
+      badge: "Use case",
+    });
+  }
+}
+for (const slug of entry.data.relatedGuides) {
+  const target = guideById.get(slug);
+  if (target) {
+    relatedLinks.push({
+      title: target.data.title,
+      description: target.data.description,
+      href: `/guides/${target.id}/`,
+      badge: "Guide",
+    });
+  }
+}
+
+const path = `/use-cases/${entry.id}/`;
+const ogImage = `/og/use-cases/${entry.id}.png`;
+const breadcrumbs = [
+  { name: "Feedback Duck", path: "/" },
+  { name: "Use cases", path: "/use-cases/" },
+  { name: entry.data.audience, path },
+];
+const jsonLd = [
+  articleJsonLd({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    updatedAt: entry.data.updatedAt,
+    ogImage,
+  }),
+];
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  activeRoute="use-cases"
+  eyebrow="Use case"
+  updatedAt={entry.data.updatedAt}
+  verificationLine={`Verified hands-on with Feedback Duck Worker and SDK on ${entry.data.updatedAt}`}
+  badges={entry.data.platforms}
+  headings={headings}
+  sources={entry.data.sources}
+  relatedLinks={relatedLinks}
+  breadcrumbs={breadcrumbs}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <Content />
+</ArticleLayout>

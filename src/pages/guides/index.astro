@@ -1,0 +1,105 @@
+---
+import { getCollection } from "astro:content";
+import LucideIcon from "../../components/LucideIcon.astro";
+import { collectionPageJsonLd } from "../../domain/seo-articles";
+import { trackAttrs } from "../../infrastructure/analytics";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const entries = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+
+const title = "Mobile In-App Feedback and GitHub Issues Guides";
+const description =
+  "Step-by-step guides for routing TestFlight, Google Play beta, and shake-to-report mobile bug reports into GitHub Issues with store privacy labels.";
+const breadcrumbs = [
+  { name: "Feedback Duck", path: "/" },
+  { name: "Guides", path: "/guides/" },
+];
+const jsonLd = [
+  collectionPageJsonLd({
+    path: "/guides/",
+    name: title,
+    description,
+    items: entries.map((entry) => ({
+      name: entry.data.title,
+      path: `/guides/${entry.id}/`,
+    })),
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  activeRoute="guides"
+  ogImage="/og/guides.png"
+  ogImageAlt={title}
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="border-b-2 border-fd-rule bg-fd-inset py-12">
+    <div class="fd-container">
+      <p class="m-0 mb-3 text-[13px] font-bold uppercase tracking-wider text-fd-bill">Guides</p>
+      <h1 class="m-0 mb-3 max-w-3xl text-[34px] font-extrabold leading-[1.1] tracking-tight text-fd-ink md:text-[44px]">
+        In-app mobile feedback guides
+      </h1>
+      <p class="m-0 max-w-3xl text-[18px] leading-[1.55] text-fd-ink-secondary md:text-[20px]">
+        Practical workflows for TestFlight, Google Play testing, shake-to-report capture, Cloudflare Worker architecture, and App Store privacy labels.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="fd-container">
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {
+          entries.map((entry) => (
+            <a
+              href={`/guides/${entry.id}/`}
+              {...trackAttrs("nav_click", { target: "guides", location: "hub_card" })}
+              class="group flex flex-col justify-between rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-rule bg-fd-surface p-6 no-underline transition-colors hover:bg-fd-inset"
+            >
+              <div>
+                <div class="mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-fd-ink-muted">
+                  <span class="rounded-[3px] border border-fd-border bg-fd-inset px-2 py-0.5 text-fd-ink">
+                    {entry.data.topic}
+                  </span>
+                  <span>Updated {entry.data.updatedAt}</span>
+                </div>
+                <h2 class="m-0 mb-2 text-[22px] font-bold leading-snug text-fd-ink group-hover:underline">
+                  {entry.data.title}
+                </h2>
+                <p class="m-0 mb-4 text-[16px] leading-[1.5] text-fd-ink-secondary">
+                  {entry.data.description}
+                </p>
+              </div>
+              <div class="flex items-center justify-between border-t border-fd-hairline pt-3 text-[14px] text-fd-ink-muted">
+                <span>{entry.data.platforms.join(", ")}</span>
+                <span class="inline-flex items-center gap-1 font-semibold text-fd-ink">
+                  Read guide
+                  <LucideIcon name="arrow-right" class="h-4 w-4" />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="mt-10 flex flex-wrap gap-3 border-t border-fd-hairline pt-8">
+        <a
+          href="/compare/"
+          {...trackAttrs("nav_click", { target: "compare", location: "guides_hub" })}
+          class="fd-btn-outline text-[15px]"
+        >
+          Compare with SaaS tools
+        </a>
+        <a
+          href="/docs/"
+          {...trackAttrs("docs_cta_click", { section: "guides_hub", target: "overview" })}
+          class="fd-btn-duck text-[15px]"
+        >
+          Open SDK and Worker docs
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
