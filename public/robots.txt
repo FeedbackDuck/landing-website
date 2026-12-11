@@ -14,4 +14,4 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
-Sitemap: https://feedbackduck.eslamx.com/sitemap.xml
+Sitemap: https://feedbackduck.eslamx.com/sitemap-index.xml

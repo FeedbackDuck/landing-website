@@ -15,6 +15,7 @@ import GitHubIcon from "../components/GitHubIcon.astro";
 import GitHubStarButton from "../components/GitHubStarButton.astro";
 import ThemeIcon from "../components/ThemeIcon.astro";
 import { getTextDirection, type Locale, localizedHref } from "../domain/locale";
+import { serializeJsonLd } from "../domain/seo-articles";
 import { isValidUmamiWebsiteId } from "../domain/umami";
 import { t } from "../i18n/ui";
 import { githubAttrs, sdkPlatformAttrs, trackAttrs } from "../infrastructure/analytics";
@@ -27,7 +28,7 @@ interface Props {
   /** Optional. Defaults to the description in seo-content for this route. */
   description?: string;
   locale?: Locale;
-  activeRoute?: "home" | "docs" | "privacy" | "changelog";
+  activeRoute?: "home" | "docs" | "guides" | "compare" | "use-cases" | "privacy" | "changelog";
   /** Path of the Markdown version of this page, for agents. */
   markdownPath?: string;
   /** Path used for the canonical URL and og:url. Defaults to the current path. */
@@ -83,15 +84,27 @@ const hideFromSearch = noindex ?? isNotFound;
 const explicitJsonLd = jsonLd === undefined ? undefined : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 const breadcrumbNode = breadcrumbJsonLd(breadcrumbs ?? seo?.breadcrumbs ?? []);
 const jsonLdBlocks = [...(explicitJsonLd ?? seo?.jsonLd ?? []), ...(breadcrumbNode ? [breadcrumbNode] : [])];
-// "<" is escaped so no value can close the script tag early.
-const jsonLdHtml = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, "\\u003c");
 const pageKind = isNotFound ? "not-found" : activeRoute;
 // Click tracking: see src/infrastructure/analytics.ts. One data-track element fires one event.
-const nav = (target: "home" | "docs" | "privacy", location: "header" | "footer") =>
-  trackAttrs("nav_click", { target, location });
+const nav = (
+  target: "home" | "docs" | "guides" | "compare" | "use-cases" | "privacy",
+  location: "header" | "footer",
+) => trackAttrs("nav_click", { target, location });
 const changelogTrack = (location: string) => trackAttrs("changelog_click", { location });
 const primaryLinks = [
   { id: "docs", href: localizedHref(locale, "/docs"), label: t("navDocs", locale), attrs: nav("docs", "header") },
+  {
+    id: "guides",
+    href: localizedHref(locale, "/guides/"),
+    label: t("navGuides", locale),
+    attrs: nav("guides", "header"),
+  },
+  {
+    id: "compare",
+    href: localizedHref(locale, "/compare/"),
+    label: t("navCompare", locale),
+    attrs: nav("compare", "header"),
+  },
   {
     id: "changelog",
     href: localizedHref(locale, "/changelog"),
@@ -142,7 +155,7 @@ const primaryLinks = [
     <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    {jsonLdBlocks.map((node) => <script type="application/ld+json" set:html={jsonLdHtml(node)} />)}
+    {jsonLdBlocks.map((node) => <script type="application/ld+json" set:html={serializeJsonLd(node)} />)}
     <Font cssVariable="--font-bricolage" preload />
     <Font cssVariable="--font-tajawal" />
     <script is:inline>
@@ -304,6 +317,9 @@ const primaryLinks = [
           <p class="fd-footer-heading">{t("footerProjectHeading", locale)}</p>
           <ul class="fd-footer-list">
             <li><a href={localizedHref(locale, "/docs")} {...nav("docs", "footer")}>{t("footerDocsLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/guides/")} {...nav("guides", "footer")}>{t("footerGuidesLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/compare/")} {...nav("compare", "footer")}>{t("footerCompareLink", locale)}</a></li>
+            <li><a href={localizedHref(locale, "/use-cases/")} {...nav("use-cases", "footer")}>{t("footerUseCasesLink", locale)}</a></li>
             <li><a href={localizedHref(locale, "/changelog")} {...changelogTrack("footer")}>{t("footerChangelogLink", locale)}</a></li>
             <li><a href="/changelog.xml" {...trackAttrs("feed_click", { location: "footer" })}>{t("footerFeedLink", locale)}</a></li>
             <li><a href={localizedHref(locale, "/privacy")} {...nav("privacy", "footer")}>{t("footerPrivacyLink", locale)}</a></li>

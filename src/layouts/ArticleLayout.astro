@@ -1,0 +1,280 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { Breadcrumb, JsonLdNode } from "../application/seo-content";
+import GitHubIcon from "../components/GitHubIcon.astro";
+import LucideIcon from "../components/LucideIcon.astro";
+import { githubAttrs, trackAttrs } from "../infrastructure/analytics";
+import { REPO_LINKS, SDK_TAG, WORKER_TAG } from "../infrastructure/site-links";
+import { addTrackingToArticleHtml } from "../infrastructure/track-article-html";
+import BaseLayout from "./BaseLayout.astro";
+
+export interface ArticleSource {
+  readonly label: string;
+  readonly url: string;
+  readonly checkedOn: string;
+}
+
+export interface RelatedLink {
+  readonly title: string;
+  readonly description: string;
+  readonly href: string;
+  readonly badge: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  activeRoute: "compare" | "guides" | "use-cases";
+  eyebrow: string;
+  updatedAt: string;
+  verificationLine: string;
+  badges?: readonly string[];
+  headings: readonly MarkdownHeading[];
+  sources: readonly ArticleSource[];
+  relatedLinks?: readonly RelatedLink[];
+  breadcrumbs: readonly Breadcrumb[];
+  ogImage: string;
+  jsonLd: readonly JsonLdNode[];
+}
+
+const {
+  title,
+  description,
+  activeRoute,
+  eyebrow,
+  updatedAt,
+  verificationLine,
+  badges = [],
+  headings,
+  sources,
+  relatedLinks = [],
+  breadcrumbs,
+  ogImage,
+  jsonLd,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2);
+const bodyHtml = addTrackingToArticleHtml(await Astro.slots.render("default"));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  activeRoute={activeRoute}
+  ogImage={ogImage}
+  ogImageAlt={title}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <article class="pb-16">
+    <header class="border-b-2 border-fd-rule bg-fd-inset py-10 md:py-12">
+      <div class="fd-container">
+        <nav aria-label="Breadcrumb" class="mb-5">
+          <ol class="m-0 flex flex-wrap items-center gap-2 p-0 list-none text-[14px] text-fd-ink-muted">
+            {
+              breadcrumbs.map((crumb, index) => (
+                <li class="inline-flex items-center gap-2">
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  {index < breadcrumbs.length - 1 ? (
+                    <a
+                      href={crumb.path}
+                      {...trackAttrs("nav_click", {
+                        target: crumb.path === "/" ? "home" : activeRoute,
+                        location: "breadcrumb",
+                      })}
+                      class="text-fd-ink-muted no-underline hover:text-fd-ink hover:underline"
+                    >
+                      {crumb.name}
+                    </a>
+                  ) : (
+                    <span class="font-medium text-fd-ink" aria-current="page">
+                      {crumb.name}
+                    </span>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+
+        <div class="mb-3 flex flex-wrap items-center gap-2 text-[13px] font-bold uppercase tracking-wider">
+          <span class="inline-flex items-center rounded-[3px] border border-fd-accent-border bg-fd-accent px-2.5 py-0.5 text-fd-on-accent">
+            {eyebrow}
+          </span>
+          {
+            badges.map((badge) => (
+              <span class="inline-flex items-center rounded-[3px] border border-fd-border bg-fd-surface px-2.5 py-0.5 font-semibold normal-case tracking-normal text-fd-ink-secondary">
+                {badge}
+              </span>
+            ))
+          }
+        </div>
+
+        <h1 class="m-0 mb-4 max-w-4xl text-[32px] font-extrabold leading-[1.12] tracking-tight text-fd-ink md:text-[42px]">
+          {title}
+        </h1>
+        <p class="m-0 mb-5 max-w-3xl text-[18px] leading-[1.55] text-fd-ink-secondary md:text-[20px]">
+          {description}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-fd-hairline pt-4 text-[14px] text-fd-ink-muted">
+          <span>
+            Last updated: <time datetime={updatedAt} class="font-semibold text-fd-ink">{updatedAt}</time>
+          </span>
+          <span>{verificationLine}</span>
+          <span>Shipped baseline: SDK {SDK_TAG}, Worker {WORKER_TAG}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="fd-container pt-10">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div class="min-w-0">
+          {
+            tocHeadings.length > 0 && (
+              <details class="mb-8 rounded-[3px] border border-fd-border bg-fd-inset p-4 lg:hidden">
+                <summary class="cursor-pointer text-[15px] font-bold text-fd-ink">
+                  On this page
+                </summary>
+                <ol class="m-0 mt-3 space-y-1.5 pl-5 text-[15px] text-fd-ink-secondary">
+                  {
+                    tocHeadings.map((heading) => (
+                      <li>
+                        <a href={`#${heading.slug}`} class="text-fd-ink-secondary no-underline hover:text-fd-ink hover:underline">
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ol>
+              </details>
+            )
+          }
+
+          <div class="fd-prose">
+            <Fragment set:html={bodyHtml} />
+          </div>
+
+          <section
+            aria-labelledby="sources-heading"
+            class="mt-12 rounded-[3px] border border-fd-border bg-fd-inset p-6"
+          >
+            <h2 id="sources-heading" class="m-0 mb-3 text-[20px] font-bold text-fd-ink">
+              Sources and verification
+            </h2>
+            <p class="m-0 mb-4 text-[15px] text-fd-ink-secondary">
+              Every product claim in this page matches Feedback Duck SDK {SDK_TAG} and Worker {WORKER_TAG}. External claims link to official vendor pages below.
+            </p>
+            <ul class="m-0 space-y-2 pl-5 text-[15px] text-fd-ink-secondary">
+              {
+                sources.map((source) => (
+                  <li>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      {...(/^https?:\/\/github\.com(\/|$)/.test(source.url) ? githubAttrs(source.url, "sources") : {})}
+                      class="font-medium text-fd-ink underline decoration-fd-border underline-offset-4 hover:decoration-fd-bill"
+                    >
+                      {source.label}
+                    </a>
+                    <span class="text-fd-ink-muted"> (checked {source.checkedOn})</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          {
+            relatedLinks.length > 0 && (
+              <section aria-labelledby="related-heading" class="mt-12 border-t-2 border-fd-rule pt-8">
+                <h2 id="related-heading" class="m-0 mb-5 text-[24px] font-bold text-fd-ink">
+                  Related reading
+                </h2>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {
+                    relatedLinks.map((item) => (
+                      <a
+                        href={item.href}
+                        {...trackAttrs("nav_click", { target: activeRoute, location: "related" })}
+                        class="group block rounded-[3px] border border-fd-border bg-fd-surface p-5 no-underline transition-colors hover:border-fd-rule hover:bg-fd-inset"
+                      >
+                        <span class="mb-2 inline-block text-[12px] font-bold uppercase tracking-wider text-fd-bill">
+                          {item.badge}
+                        </span>
+                        <h3 class="m-0 mb-1.5 text-[18px] font-bold leading-snug text-fd-ink group-hover:underline">
+                          {item.title}
+                        </h3>
+                        <p class="m-0 text-[15px] leading-[1.45] text-fd-ink-secondary">
+                          {item.description}
+                        </p>
+                      </a>
+                    ))
+                  }
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        {
+          tocHeadings.length > 0 && (
+            <aside class="hidden lg:block" aria-label="Table of contents">
+              <div class="sticky top-24 rounded-[3px] border border-fd-border bg-fd-surface p-5">
+                <p class="m-0 mb-3 text-[13px] font-bold uppercase tracking-wider text-fd-ink-muted">
+                  On this page
+                </p>
+                <ol class="m-0 space-y-2 list-none p-0 text-[14px] leading-snug">
+                  {
+                    tocHeadings.map((heading) => (
+                      <li>
+                        <a
+                          href={`#${heading.slug}`}
+                          class="block text-fd-ink-secondary no-underline hover:text-fd-ink hover:underline"
+                        >
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ol>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+    </div>
+
+    <section class="fd-cta-band mt-14 border-y-2 border-fd-rule bg-fd-cta-bg py-12 text-fd-cta-ink">
+      <div class="fd-container flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div class="max-w-2xl">
+          <h2 class="m-0 mb-2 text-[26px] font-extrabold leading-tight text-fd-cta-ink md:text-[32px]">
+            Deploy your own feedback relay in 5 minutes
+          </h2>
+          <p class="m-0 text-[17px] text-fd-cta-muted">
+            MIT-licensed Cloudflare Worker plus native iOS, Android, Flutter, and React Native SDKs. Zero database, zero SaaS subscription.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="/docs/"
+            {...trackAttrs("docs_cta_click", { section: "article_cta", target: "overview" })}
+            class="fd-btn-duck"
+          >
+            Read the docs
+            <LucideIcon name="arrow-right" class="h-4 w-4" />
+          </a>
+          <a
+            href={REPO_LINKS.sdk}
+            {...githubAttrs(REPO_LINKS.sdk, "article_cta")}
+            class="fd-btn-outline"
+          >
+            <GitHubIcon class="h-4 w-4" />
+            View SDK on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+import { getCollection, render } from "astro:content";
+import { articleJsonLd } from "../../domain/seo-articles";
+import ArticleLayout, { type RelatedLink } from "../../layouts/ArticleLayout.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("guides");
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allGuides = await getCollection("guides");
+const allCompare = await getCollection("compare");
+const guideById = new Map(allGuides.map((item) => [item.id, item]));
+const compareById = new Map(allCompare.map((item) => [item.id, item]));
+
+const relatedLinks: RelatedLink[] = [];
+for (const slug of entry.data.related) {
+  const guide = guideById.get(slug);
+  if (guide) {
+    relatedLinks.push({
+      title: guide.data.title,
+      description: guide.data.description,
+      href: `/guides/${guide.id}/`,
+      badge: "Guide",
+    });
+    continue;
+  }
+  const comp = compareById.get(slug);
+  if (comp) {
+    relatedLinks.push({
+      title: comp.data.title,
+      description: comp.data.description,
+      href: `/compare/${comp.id}/`,
+      badge: "Compare",
+    });
+  }
+}
+
+const path = `/guides/${entry.id}/`;
+const ogImage = `/og/guides/${entry.id}.png`;
+const breadcrumbs = [
+  { name: "Feedback Duck", path: "/" },
+  { name: "Guides", path: "/guides/" },
+  { name: entry.data.topic, path },
+];
+const verificationLine =
+  entry.data.sourceNote ??
+  (entry.data.sourceType === "hands-on"
+    ? `Verified hands-on against live Feedback Duck Worker and SDK on ${entry.data.updatedAt}`
+    : `Checked against official Apple, Google, and Cloudflare docs on ${entry.data.updatedAt}`);
+
+const jsonLd = [
+  articleJsonLd({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    updatedAt: entry.data.updatedAt,
+    ogImage,
+  }),
+];
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  activeRoute="guides"
+  eyebrow="Guide"
+  updatedAt={entry.data.updatedAt}
+  verificationLine={verificationLine}
+  badges={entry.data.platforms}
+  headings={headings}
+  sources={entry.data.sources}
+  relatedLinks={relatedLinks}
+  breadcrumbs={breadcrumbs}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <Content />
+</ArticleLayout>
