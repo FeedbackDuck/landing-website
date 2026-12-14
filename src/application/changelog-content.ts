@@ -31,6 +31,24 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 
 export const RELEASES: readonly Release[] = [
   {
+    component: "worker",
+    version: "5.0.0",
+    date: "2026-12-14",
+    title: "Built-in Dashboard SPA, D1 inbox, and multi-channel integrations",
+    summary:
+      "One Cloudflare Worker now hosts both the ingest API and a Preact triage Dashboard backed by D1, with one-way fan-out to GitHub, Linear, Jira Cloud, GitLab, and HMAC webhooks.",
+    breaking: true,
+    highlights: [
+      "Built-in Preact + Vite + Tailwind v4 Dashboard SPA served from Workers Static Assets (zero Worker CPU for UI navigation and assets), with SQLite FTS5 search, triage statuses, bulk actions, internal notes, CSV/JSON export, and inline media players with 90-day expiry fallback.",
+      "Cloudflare D1 storage (migrations/0001_init.sql) with AES-256-GCM encrypted reusable Connections under ENCRYPTION_KEY and per-app Channel routing.",
+      "Dual-mode Dashboard auth: Cloudflare Access RS256 JWKS verification, DASHBOARD_PASSWORD signed HttpOnly cookie with RL_AUTH rate limiting, and one-time browser /setup locking permanently to 404.",
+      "Wave 1 channel adapters with D1 Delivery Outbox, ctx.waitUntil() fan-out, and 5-minute Cron exponential-backoff retries: GitHub Issues, Linear GraphQL, Jira Cloud REST v3 (ADF), GitLab REST v4 (cloud and self-hosted), and SSRF-checked HMAC Generic Webhook.",
+      "100% wire-compatible with SDK 3.x (POST /v2/uploads and POST /v2/feedback). Public-repo PII and media stripping stays isolated to outbound public GitHub issues.",
+    ],
+    upgrade:
+      "Create a D1 database, run bun run db:migrate:remote and bun run migrate:apps-json, set ENCRYPTION_KEY plus DASHBOARD_PASSWORD or Cloudflare Access, and deploy. Stateless GitHub-only setups can stay on 4.0.2.",
+  },
+  {
     component: "sdk",
     version: "3.3.0",
     date: "2026-12-10",
