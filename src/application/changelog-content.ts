@@ -32,6 +32,20 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 export const RELEASES: readonly Release[] = [
   {
     component: "sdk",
+    version: "3.3.1",
+    date: "2026-12-14",
+    title: "No empty reports from Google Play test robots",
+    summary:
+      "On Android, Google Play pre-launch report robots can no longer open the form or send reports. Real devices are not affected.",
+    breaking: false,
+    highlights: [
+      "On a Firebase Test Lab device (Settings.System firebase.test.lab is true), the bubble and shake stay off, setBubbleEnabled and setShakeEnabled cannot turn them on, present() does nothing, and bubble screen recording never starts (FeedbackDuck/sdk#31).",
+      "Before, the pre-launch robot long-pressed the bubble on each new Play upload and sent a 2-second video-only report.",
+      "Flutter and React Native / Expo wrappers ship the 3.3.1 Android sources and align their native package versions to 3.3.1.",
+    ],
+  },
+  {
+    component: "sdk",
     version: "3.3.0",
     date: "2026-12-10",
     title: "Opt-in microphone audio in screen video",

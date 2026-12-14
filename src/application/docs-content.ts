@@ -1302,7 +1302,7 @@ export const PLATFORM_DOCS: readonly PlatformDoc[] = [
     },
     triggers: {
       intro:
-        "bubble and shake each take Off, Beta, or On. The default Beta turns the trigger ON in debuggable builds and OFF in release builds. The choice of the user always wins. Shake uses the accelerometer and runs only while your Activity is resumed. A Views app has no Compose root. Call attachOverlay in Activity.onCreate instead of FeedbackDuckHost.",
+        "bubble and shake each take Off, Beta, or On. The default Beta turns the trigger ON in debuggable builds and OFF in release builds. The choice of the user always wins. On a Firebase Test Lab device, where Google Play pre-launch reports run, bubble, shake, and present() stay off, so the robot crawler sends no reports. Shake uses the accelerometer and runs only while your Activity is resumed. A Views app has no Compose root. Call attachOverlay in Activity.onCreate instead of FeedbackDuckHost.",
       code: [
         {
           title: "Trigger defaults",
