@@ -18,13 +18,13 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
   },
   {
     id: "worker-zero-logs",
-    title: "No Worker logs or report database",
-    summary: "The Cloudflare Worker holds zero report text at rest.",
+    title: "Zero Worker logs, your own D1 database",
+    summary: "Reports stay inside your own Cloudflare account with optional auto-purge.",
     details: [
       "wrangler.jsonc keeps workers_dev off, preview_urls off, observability.enabled set to false, and Logpush disabled.",
-      "The Worker reads the JSON report in memory and checks contract v2 rules. It then opens a GitHub issue with the installation token.",
+      "Worker v5.0 stores validated reports, triage notes, and delivery status inside your own Cloudflare D1 database, with optional retention_days auto-purge.",
+      "Channel API tokens and webhook secrets are encrypted in D1 with AES-256-GCM under your ENCRYPTION_KEY Worker secret and never returned in plaintext.",
       "Screenshots, voice notes, and videos never pass through the Worker. The app sends them straight to R2 with a write-once signed URL that lives for 15 minutes.",
-      "GitHub stores the created issue inside your configured repository.",
     ],
   },
   {

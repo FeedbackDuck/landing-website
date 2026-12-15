@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
+  DASHBOARD_HIGHLIGHTS,
+  DASHBOARD_VIEWS,
   FEATURE_GROUPS,
   HERO_FLOW,
   HERO_SHOTS,
   HOME_DOCS,
+  INTEGRATION_CHANNELS,
   PLATFORM_LINKS,
   PRIVACY_TILES,
   SDK_SNIPPETS,
@@ -145,9 +148,24 @@ describe("home content", () => {
     );
   });
 
-  it("describes the Worker as a stateless proxy", () => {
-    assert.equal(HERO_FLOW.worker.note, "stateless proxy");
-    assert.ok(HERO_FLOW.worker.body.includes("Stores nothing"));
+  it("includes Light and Dark Dashboard screenshots and 5 integration channels", () => {
+    assert.equal(DASHBOARD_VIEWS.length, 2);
+    for (const view of DASHBOARD_VIEWS) {
+      assert.ok(existsSync(view.lightPath), `${view.lightPath} exists`);
+      assert.ok(existsSync(view.darkPath), `${view.darkPath} exists`);
+      assert.ok(view.alt.length > 20);
+      assert.ok(view.caption.length > 20);
+    }
+    assert.equal(DASHBOARD_HIGHLIGHTS.length, 4);
+    assert.deepEqual(
+      INTEGRATION_CHANNELS.map((ch) => ch.id),
+      ["github", "linear", "jira", "gitlab", "webhook"],
+    );
+  });
+
+  it("describes the Worker as a D1 inbox with multi-channel fan-out", () => {
+    assert.equal(HERO_FLOW.worker.note, "D1 inbox + fan-out");
+    assert.ok(HERO_FLOW.worker.body.includes("D1"));
   });
 
   it("keeps MIT and pill copy off the home page", () => {

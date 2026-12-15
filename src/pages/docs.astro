@@ -29,6 +29,7 @@ import {
   WORKER_SECRETS_DEPLOY_CMD,
   WRANGLER_ROUTE_SNIPPET,
 } from "../application/docs-content";
+import { INTEGRATION_CHANNELS } from "../application/home-content";
 import { SDK_MIGRATION_ROWS, UPGRADE_32_ROWS, UPGRADE_32_STEPS } from "../application/migration-content";
 import { routePath } from "../application/site-map";
 import AgentLogos from "../components/AgentLogos.astro";
@@ -53,6 +54,8 @@ const navLinks = [
   { href: "#platforms", label: "SDK guides" },
   { href: "#agent", label: "AI agent install" },
   { href: "#self-host", label: "Self-host Worker" },
+  { href: "#dashboard", label: "Dashboard & D1" },
+  { href: "#channels", label: "Channels" },
   { href: "#github-app", label: "GitHub App" },
   { href: "#apps-json", label: "apps.json" },
   { href: "#config", label: "SDK config" },
@@ -75,7 +78,7 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
         Install the SDK, self-host the Worker
       </h1>
       <p class="m-0 mb-3 max-w-3xl text-[19px] text-fd-ink-secondary md:text-[20px]">
-        Feedback Duck runs inside your own Cloudflare account and writes directly to your GitHub repositories. Pick your platform first. Then set up the shared parts.
+        Feedback Duck runs inside your own Cloudflare account with a built-in D1 triage Dashboard and fans reports out to GitHub, Linear, Jira Cloud, GitLab, or webhooks. Pick your platform first. Then set up the Worker.
       </p>
       <p class="m-0 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[14px] text-fd-ink-muted">
         <span>SDK {SDK_TAG}</span>
@@ -322,6 +325,80 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
         <code class="text-[14px]">.github-app.pkcs8.pem</code> in your password manager, then delete it. Verify your route with{" "}
         <code class="text-[14px]">scripts/smoke.sh</code>.
       </p>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="dashboard" aria-labelledby="dashboard-docs-heading">
+    <div class="fd-container space-y-6">
+      <div>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker v5.0</span>
+        <h2 id="dashboard-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          Triage Dashboard and D1 setup
+        </h2>
+        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+          Worker {WORKER_TAG} serves a Preact Dashboard SPA on Workers Static Assets at zero Worker CPU and stores reports, FTS5 search indexes, internal notes, and encrypted channel tokens inside your Cloudflare D1 database.
+        </p>
+      </div>
+
+      <CodeBlock
+        title="Provision D1, migrate, and set Dashboard secrets"
+        meta="Worker v5.0"
+        lang="bash"
+        code={`bunx wrangler d1 create feedback-duck
+# Paste the returned database_id into wrangler.jsonc under d1_databases[0]
+bun run db:migrate:remote
+
+# Optional: import existing v4 apps.json into D1 apps + GitHub channels
+bun run migrate:apps-json
+
+# Set 32-byte base64 ENCRYPTION_KEY and Dashboard password (or Cloudflare Access vars)
+openssl rand -base64 32 | bunx wrangler secret put ENCRYPTION_KEY
+bunx wrangler secret put DASHBOARD_PASSWORD
+bunx wrangler deploy`}
+      />
+
+      <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 text-[15.5px] text-fd-ink-secondary md:grid-cols-3">
+        <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+          <strong class="block text-fd-ink">Dual authentication</strong>
+          <span class="mt-1 block">Use <code class="text-[13.5px]">DASHBOARD_PASSWORD</code> (rate-limited <code class="text-[13.5px]">HttpOnly</code> cookie) or Cloudflare Access JWT (<code class="text-[13.5px]">CF_ACCESS_TEAM_DOMAIN</code> + <code class="text-[13.5px]">CF_ACCESS_AUD</code>).</span>
+        </li>
+        <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+          <strong class="block text-fd-ink">AES-256-GCM vault</strong>
+          <span class="mt-1 block">Channel tokens encrypt with WebCrypto under <code class="text-[13.5px]">ENCRYPTION_KEY</code> before writing to D1. Plaintext secrets never leave the Worker.</span>
+        </li>
+        <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+          <strong class="block text-fd-ink">Upgrading from v4?</strong>
+          <span class="mt-1 block">SDK v3.x stays 100% wire-compatible. Follow <a href="https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md" {...githubAttrs("https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md", "docs")} class="underline">UPGRADING.md</a> in the Worker repo to migrate <code class="text-[13.5px]">apps.json</code> in place.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="channels" aria-labelledby="channels-docs-heading">
+    <div class="fd-container space-y-6">
+      <div>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker v5.0</span>
+        <h2 id="channels-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          Multi-channel integrations
+        </h2>
+        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
+          Save reusable provider connections once in the Dashboard and attach up to 10 channels per app. Each channel filters by report type (<code class="text-[15px]">bug</code>, <code class="text-[15px]">idea</code>, <code class="text-[15px]">other</code>) and records delivery status in the D1 outbox.
+        </p>
+      </div>
+
+      <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          INTEGRATION_CHANNELS.map((ch) => (
+            <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+              <span class="mb-1.5 inline-block rounded-[2px] border border-fd-border bg-fd-inset px-2 py-0.5 font-mono text-[11px] font-semibold text-fd-ink-muted">
+                {ch.protocol}
+              </span>
+              <strong class="block text-[17px] text-fd-ink">{ch.name}</strong>
+              <span class="mt-1 block text-[14.5px] leading-[1.45] text-fd-ink-secondary">{ch.body}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 

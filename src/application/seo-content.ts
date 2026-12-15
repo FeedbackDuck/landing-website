@@ -69,7 +69,7 @@ const softwareApplication: JsonLdNode = {
   "@id": `${SITE_ORIGIN}/#software`,
   name: PRODUCT_NAME,
   description:
-    "Open-source in-app feedback SDK for iOS, Android, Flutter, and React Native. A Cloudflare Worker turns each report into a GitHub issue.",
+    "Open-source in-app feedback SDK for iOS, Android, Flutter, and React Native. A self-hosted Cloudflare Worker stores reports in D1 with a triage Dashboard and fans out to GitHub, Linear, Jira, GitLab, and webhooks.",
   url: `${SITE_ORIGIN}/`,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "iOS, Android",
@@ -171,17 +171,17 @@ const sdkEntries: readonly SeoEntry[] = SDK_PAGES.map((page) => {
 });
 
 const HOME_DESCRIPTION =
-  "Feedback Duck is an open-source in-app feedback SDK for iOS, Android, Flutter, and React Native. It sends bug reports as GitHub issues via a Cloudflare Worker.";
+  "Open-source in-app feedback SDK for iOS, Android, Flutter, and React Native. One Cloudflare Worker hosts a D1 Dashboard and routes to 5 trackers.";
 const DOCS_DESCRIPTION =
-  "Self-host the Feedback Duck Cloudflare Worker, create a GitHub App, set apps.json, and add the in-app feedback SDK for iOS, Android, Flutter, or React Native.";
+  "Self-host the Feedback Duck Cloudflare Worker with D1 and Dashboard, attach GitHub, Linear, Jira, GitLab, or webhooks, and add the mobile SDKs.";
 
 export const SEO_ENTRIES: readonly SeoEntry[] = [
   {
     path: "/",
-    title: "Feedback Duck · In-app feedback SDK for GitHub issues",
+    title: "Feedback Duck · In-app feedback Dashboard & SDKs",
     description: HOME_DESCRIPTION,
     ogImage: "/og/home.png",
-    ogImageAlt: "Feedback Duck: in-app feedback SDK that sends bug reports as GitHub issues",
+    ogImageAlt: "Feedback Duck: self-hosted in-app feedback Dashboard and mobile SDKs",
     ogType: "website",
     breadcrumbs: [],
     jsonLd: [organization, website, softwareApplication],
@@ -230,7 +230,7 @@ export const SEO_ENTRIES: readonly SeoEntry[] = [
     path: "/privacy/",
     title: "Privacy · How Feedback Duck handles your data",
     description:
-      "Feedback Duck keeps no central collector. Your Cloudflare Worker sends bug reports as GitHub issues, and this site uses cookie-free self-hosted Umami analytics.",
+      "Feedback Duck keeps no central collector. Your Cloudflare Worker stores reports in your own D1 and routes to your channels, with cookie-free analytics.",
     ogImage: "/og/privacy.png",
     ogImageAlt: "Feedback Duck privacy: no central collector, full repository ownership",
     ogType: "website",

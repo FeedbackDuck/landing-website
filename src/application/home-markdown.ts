@@ -5,9 +5,11 @@ import { REPO_LINKS, SDK_TAG, WORKER_TAG } from "../infrastructure/site-links.ts
 import { AGENT_PROMPT, AGENT_URLS, siteUrl } from "./agent-content.ts";
 import { LATEST_RELEASE } from "./changelog-content.ts";
 import {
+  DASHBOARD_HIGHLIGHTS,
   FEATURE_GROUPS,
   HERO,
   HOME_DOCS,
+  INTEGRATION_CHANNELS,
   PLATFORM_LINKS,
   PRIVACY_TILES,
   SELF_HOST_CHECKLIST,
@@ -23,6 +25,14 @@ export function buildHomeMarkdown(): string {
   const platforms = PLATFORM_LINKS.map(
     (platform) =>
       `- [${platform.name}](${docsUrl(platform.href)})${platform.note ? ` (${platform.note})` : ""}`,
+  ).join("\n");
+
+  const dashboardHighlights = DASHBOARD_HIGHLIGHTS.map(
+    (item) => `- **${item.title}.** ${item.body}`,
+  ).join("\n");
+
+  const channels = INTEGRATION_CHANNELS.map(
+    (ch) => `- **${ch.name}** (${ch.protocol}): ${ch.body}`,
   ).join("\n");
 
   const features = FEATURE_GROUPS.map(
@@ -66,6 +76,18 @@ Latest: ${HERO.releaseLabel(LATEST_RELEASE)}, ${LATEST_RELEASE.title}. Versions:
 
 ${platforms}
 
+## Built-in triage Dashboard (Worker v5.0)
+
+One Cloudflare Worker hosts both the ingest API and a Preact Dashboard backed by D1.
+
+${dashboardHighlights}
+
+### Multi-channel relay
+
+${channels}
+
+[Channel setup docs](${docsUrl(HOME_DOCS.channels)})
+
 ## Features
 
 ${features}
@@ -90,7 +112,7 @@ The issue links each file by kind and length: Voice note (1:42) or Screen video 
 
 ## Privacy stance
 
-Built to keep user reports inside the repository you control.
+Built to keep user reports inside the Cloudflare account and channels you control.
 
 ${privacy}
 
@@ -98,7 +120,7 @@ ${privacy}
 
 ## Self-host setup in 4 steps
 
-You own the Worker repository, the GitHub App, and every stored issue.
+You own the Cloudflare Worker, D1 database, R2 bucket, and every connected channel.
 
 ${selfHost}
 

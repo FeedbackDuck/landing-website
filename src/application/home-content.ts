@@ -64,7 +64,36 @@ export type FeatureIcon =
   | "video"
   | "upload"
   | "scan-eye"
-  | "ruler";
+  | "ruler"
+  | "database"
+  | "layout-dashboard"
+  | "webhook"
+  | "search"
+  | "send";
+
+export interface DashboardView {
+  readonly id: "inbox" | "channels";
+  readonly label: string;
+  readonly urlPath: string;
+  readonly caption: string;
+  readonly lightPath: string;
+  readonly darkPath: string;
+  readonly alt: string;
+}
+
+export interface DashboardHighlight {
+  readonly title: string;
+  readonly body: string;
+  readonly icon: "search" | "layout-dashboard" | "key-round" | "lock";
+}
+
+export interface IntegrationChannel {
+  readonly id: "github" | "linear" | "jira" | "gitlab" | "webhook";
+  readonly name: string;
+  readonly protocol: string;
+  readonly body: string;
+  readonly icon: "circle-dot" | "send" | "layers" | "route" | "webhook";
+}
 
 export interface Feature {
   readonly title: string;
@@ -119,6 +148,91 @@ export const HERO_SHOTS = {
   },
 } as const;
 
+/** Real v5.0.0 Dashboard SPA captures in Light and Dark themes (src/assets/shots). */
+export const DASHBOARD_VIEWS: readonly DashboardView[] = [
+  {
+    id: "inbox",
+    label: "Inbox & Triage",
+    urlPath: "feedback.example.com/",
+    caption:
+      "Search every report with D1 FTS5, inspect inline R2 screenshots and diagnostics, write private notes, and track per-channel deliveries.",
+    lightPath: "src/assets/shots/dashboard-inbox-light.png",
+    darkPath: "src/assets/shots/dashboard-inbox-dark.png",
+    alt: "Feedback Duck v5.0 Dashboard inbox and report detail panel showing FTS5 search, diagnostics, inline R2 screenshot, and multi-channel deliveries to GitHub, Linear, and Slack webhook",
+  },
+  {
+    id: "channels",
+    label: "Channels & Vault",
+    urlPath: "feedback.example.com/channels",
+    caption:
+      "Store provider tokens once in an AES-256-GCM vault, test connections live, and route each app to up to 10 channels by report type.",
+    lightPath: "src/assets/shots/dashboard-channels-light.png",
+    darkPath: "src/assets/shots/dashboard-channels-dark.png",
+    alt: "Feedback Duck v5.0 Channels view showing AES-256-GCM encrypted connections for GitHub, Linear, Jira Cloud, GitLab, and webhooks with per-app channel routing",
+  },
+] as const;
+
+export const DASHBOARD_HIGHLIGHTS: readonly DashboardHighlight[] = [
+  {
+    title: "D1 FTS5 full-text search",
+    body: "Filter by app, type, status, or platform and search every report title, message, and email in milliseconds.",
+    icon: "search",
+  },
+  {
+    title: "Triage, notes, and export",
+    body: "Update status in bulk, play inline screenshots, audio, and video, add private notes, or export CSV and JSON.",
+    icon: "layout-dashboard",
+  },
+  {
+    title: "AES-256-GCM token vault",
+    body: "Encrypt channel secrets inside D1 with WebCrypto under your ENCRYPTION_KEY. Plaintext tokens never return to the browser.",
+    icon: "key-round",
+  },
+  {
+    title: "Dual auth, zero Worker UI CPU",
+    body: "Sign in with an admin password cookie or Cloudflare Access JWT. Workers Static Assets serve the SPA at zero Worker CPU.",
+    icon: "lock",
+  },
+] as const;
+
+export const INTEGRATION_CHANNELS: readonly IntegrationChannel[] = [
+  {
+    id: "github",
+    name: "GitHub Issues",
+    protocol: "App or PAT",
+    body: "Files labeled issues in private or public repos. Live visibility checks drop email and media on public repos.",
+    icon: "circle-dot",
+  },
+  {
+    id: "linear",
+    name: "Linear",
+    protocol: "GraphQL API",
+    body: "Creates Linear issues in any team with optional labels, priority, device context, and direct R2 media links.",
+    icon: "send",
+  },
+  {
+    id: "jira",
+    name: "Jira Cloud",
+    protocol: "REST v3 + ADF",
+    body: "Builds valid Atlassian Document Format descriptions with diagnostics tables, issue types, and project labels.",
+    icon: "layers",
+  },
+  {
+    id: "gitlab",
+    name: "GitLab Issues",
+    protocol: "GitLab API v4",
+    body: "Posts issues with scoped labels to gitlab.com or your own SSRF-checked self-hosted GitLab instance.",
+    icon: "route",
+  },
+  {
+    id: "webhook",
+    name: "HMAC Webhooks",
+    protocol: "HMAC-SHA256",
+    body: "Sends SSRF-checked HTTPS POSTs signed with X-Feedback-Duck-Signature-256 to Slack, Discord, or custom relays.",
+    icon: "webhook",
+  },
+] as const;
+
 /** Docs routes the home page links to. The docs pages own these paths and anchors. */
 export const HOME_DOCS = {
   overview: "/docs/",
@@ -127,6 +241,8 @@ export const HOME_DOCS = {
   flutter: "/docs/flutter/",
   reactNative: "/docs/react-native/",
   selfHost: "/docs#self-host",
+  dashboard: "/docs#dashboard",
+  channels: "/docs#channels",
   githubApp: "/docs#github-app",
   appsJson: "/docs#apps-json",
   publicRepo: "/docs#public-repo",
@@ -168,14 +284,14 @@ export const PLATFORM_LINKS: readonly PlatformLink[] = [
 ] as const;
 
 export interface HeroFact {
-  readonly icon: "cloud" | "key-round" | "cloud-off";
+  readonly icon: "cloud" | "database" | "route";
   readonly text: string;
 }
 
 /** Hero copy. The callout reads the newest entry of changelog-content.ts. */
 export const HERO = {
-  title: "In-app bug reports, filed as GitHub issues.",
-  lead: "Open-source SDKs for iOS, Android, Flutter, and React Native. Users shake the phone, mark up the screen, talk, or record a short clip. One stateless Worker that you own opens the issue in your repository.",
+  title: "In-app bug reports, triaged in your own inbox.",
+  lead: "Open-source SDKs for iOS, Android, Flutter, and React Native. Users shake the phone, mark up the screen, talk, or record a short clip. One self-hosted Cloudflare Worker stores reports in D1 with a built-in Dashboard and fans out to GitHub, Linear, Jira, GitLab, or webhooks.",
   primary: "Get started",
   secondary: "View on GitHub",
   agentLabel: "Use a coding agent? Install the skill:",
@@ -184,28 +300,28 @@ export const HERO = {
   issueUrl: "github.com/FeedbackDuck/demo/issues/2",
   facts: [
     { icon: "cloud", text: "Your Cloudflare account" },
-    { icon: "key-round", text: "Your GitHub App" },
-    { icon: "cloud-off", text: "No database" },
+    { icon: "database", text: "D1 inbox + Dashboard" },
+    { icon: "route", text: "5 delivery channels" },
   ] as readonly HeroFact[],
   releaseLabel: (release: Pick<Release, "component" | "version">) =>
     `${COMPONENT_LABELS[release.component]} ${release.version}`,
 } as const;
 
-/** Hero flow copy: phone, then the Worker, then the GitHub issue. */
+/** Hero flow copy: phone, then the Worker + D1, then your channels. */
 export const HERO_FLOW = {
   label:
-    "How a report travels: the app puts files in your R2 bucket, then your Worker opens a GitHub issue in your repository",
+    "How a report travels: the app puts files in your R2 bucket, then your Worker stores it in D1 and fans out to your channels",
   phone: { title: "Your app", note: "Feedback Duck SDK" },
   worker: {
     title: "Your Worker",
-    note: "stateless proxy",
-    body: "Checks the report and opens the issue. Stores nothing.",
+    note: "D1 inbox + fan-out",
+    body: "Checks the report, saves it in D1, and fans out to GitHub, Linear, Jira, GitLab, or webhooks.",
   },
-  issue: { title: "GitHub issue", note: "in your repository" },
+  issue: { title: "Your issue tracker", note: "GitHub, Linear, Jira, GitLab" },
   r2: { title: "Your R2 bucket", request: "PUT signed URL", status: "90 days" },
   postLabel: "POST /v2/feedback",
   postStatus: "201",
-  issueLabel: "creates the issue",
+  issueLabel: "fans out",
 } as const;
 
 /**
@@ -279,14 +395,21 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     id: "delivery",
     title: "Delivery",
-    lead: "How a report becomes a GitHub issue.",
+    lead: "How a report lands in your inbox and channels.",
     features: [
       {
-        title: "Labeled GitHub issues",
-        body: "The Worker files one issue per report, with labels for the type and the platform.",
-        icon: "circle-dot",
-        href: HOME_DOCS.contract,
-        linkLabel: "Issue format docs",
+        title: "Built-in triage Dashboard",
+        body: "Search reports with D1 FTS5, inspect media, add internal notes, and export CSV or JSON on the same Worker.",
+        icon: "layout-dashboard",
+        href: HOME_DOCS.dashboard,
+        linkLabel: "Dashboard docs",
+      },
+      {
+        title: "Multi-channel fan-out",
+        body: "Deliver every report to GitHub, Linear, Jira Cloud, GitLab, or HMAC webhooks with outbox retry.",
+        icon: "send",
+        href: HOME_DOCS.channels,
+        linkLabel: "Channels docs",
       },
       {
         title: "Direct uploads to R2",
@@ -304,21 +427,21 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       },
       {
         title: "Many apps, one Worker",
-        body: "An apps.json file maps each app ID to a repository. Switch an app off with one flag.",
+        body: "Manage apps, CORS origins, kill switches, and channel routing rules directly in the Dashboard.",
         icon: "route",
-        href: HOME_DOCS.appsJson,
-        linkLabel: "apps.json docs",
+        href: HOME_DOCS.dashboard,
+        linkLabel: "App routing docs",
       },
       {
         title: "Rate limits",
-        body: "Two limits per install and per app. A limited client gets a 429 with Retry-After.",
+        body: "Per-install, per-app, and Dashboard login rate limits return 429 with Retry-After.",
         icon: "gauge",
         href: HOME_DOCS.contract,
         linkLabel: "API contract",
       },
       {
         title: "Length from the file",
-        body: "The issue shows the voice note and video length. The Worker reads it from the file, not the client.",
+        body: "The report shows voice note and video length read from the file header, never trusted from the client.",
         icon: "ruler",
         href: HOME_DOCS.contract,
         linkLabel: "Media checks",
@@ -328,11 +451,11 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     id: "privacy",
     title: "Privacy",
-    lead: "What stays on the phone and what the Worker drops.",
+    lead: "What stays on the phone and what stays in your account.",
     features: [
       {
         title: "Public-repo mode",
-        body: "The Worker checks repo visibility live. It drops the email and every media file for public repos.",
+        body: "The Worker checks GitHub repo visibility live and drops email and media on public GitHub output.",
         icon: "globe",
         href: HOME_DOCS.publicRepo,
         linkLabel: "Public repo docs",
@@ -345,9 +468,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         linkLabel: "Markup docs",
       },
       {
-        title: "No logs, no database",
-        body: "Worker logs stay off. GitHub holds the report text. The Worker keeps none.",
-        icon: "cloud-off",
+        title: "Zero logs, your own D1",
+        body: "Worker logs stay off. Reports live only in your Cloudflare D1 database, with optional auto-purge.",
+        icon: "database",
         href: HOME_DOCS.privacy,
         linkLabel: "Privacy page",
       },
@@ -367,17 +490,17 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       {
         title: "Self-host one Worker",
-        body: "Deploy to Cloudflare in one click. No SaaS, no database, no account with us.",
+        body: "Deploy API, Dashboard SPA, D1, and R2 to your Cloudflare account. No SaaS and no account with us.",
         icon: "cloud",
         href: HOME_DOCS.selfHost,
         linkLabel: "Self-host docs",
       },
       {
-        title: "Your own GitHub App",
-        body: "One setup command registers a private GitHub App with Issues write and Metadata read.",
+        title: "Encrypted vault and dual auth",
+        body: "Encrypt channel secrets with AES-256-GCM. Protect the Dashboard with a password cookie or Cloudflare Access.",
         icon: "key-round",
-        href: HOME_DOCS.githubApp,
-        linkLabel: "GitHub App docs",
+        href: HOME_DOCS.dashboard,
+        linkLabel: "Auth and vault docs",
       },
       {
         title: "iOS, Android, Flutter, React Native",
@@ -550,12 +673,12 @@ FeedbackDuckHost { AppContent() }`,
 export const PRIVACY_TILES: readonly PrivacyTile[] = [
   {
     title: "Zero Worker logs",
-    body: "Workers observability and Logpush stay disabled. The Worker stores no database and keeps no report text.",
+    body: "Workers observability and Logpush stay disabled. Reports live only in your own Cloudflare D1 database, with optional auto-purge.",
     icon: "cloud-off",
   },
   {
     title: "Public repo guard",
-    body: "The Worker checks the repository private flag live. It drops the email, screenshots, voice notes, and videos on public repos.",
+    body: "The Worker checks the GitHub repository private flag live. It drops the email, screenshots, voice notes, and videos on public GitHub issues.",
     icon: "shield-check",
   },
   {
@@ -564,8 +687,8 @@ export const PRIVACY_TILES: readonly PrivacyTile[] = [
     icon: "timer",
   },
   {
-    title: "Fail-closed config",
-    body: "The SDK requires an HTTPS URL with a host and no whitespace. Bad endpoints log once and disable the SDK.",
+    title: "Encrypted credentials",
+    body: "Channel API keys encrypt with AES-256-GCM inside D1. Bad SDK endpoints fail closed and never send unencrypted data.",
     icon: "lock",
   },
 ] as const;
@@ -597,26 +720,26 @@ export const VOICE_FEATURES: readonly VoiceFeature[] = [
 export const SELF_HOST_CHECKLIST: readonly ChecklistStep[] = [
   {
     step: "1",
-    title: "Deploy the Worker",
-    body: "Use Deploy to Cloudflare to copy FeedbackDuck/worker. It creates the SHOTS R2 bucket and the rate limits.",
-    command: "git clone https://github.com/FeedbackDuck/worker.git",
+    title: "Clone and provision D1 + R2",
+    body: "Clone FeedbackDuck/worker or use Deploy to Cloudflare. Create the D1 database and SHOTS R2 bucket in your Cloudflare account.",
+    command: "bunx wrangler d1 create feedback-duck",
   },
   {
     step: "2",
-    title: "Create your GitHub App",
-    body: "Register a private GitHub App with Issues read/write and Metadata read-only access, then install it on your repos.",
-    command: "bun run setup:github-app",
+    title: "Apply the D1 schema",
+    body: "Run the migration to create reports, FTS5 full-text search, internal notes, encrypted connections, and channel outbox tables.",
+    command: "bun run db:migrate:remote",
   },
   {
     step: "3",
-    title: "Configure apps.json",
-    body: "Copy apps.example.json to apps.json, map each appId to a repository, and force-commit it inside a private fork.",
-    command: "git add -f apps.json",
+    title: "Set vault and Dashboard secrets",
+    body: "Put ENCRYPTION_KEY, DASHBOARD_PASSWORD (or Cloudflare Access), and your R2 API token with wrangler secret put.",
+    command: "bunx wrangler secret put ENCRYPTION_KEY",
   },
   {
     step: "4",
-    title: "Set secrets, R2 token, and domain",
-    body: "Put the GitHub App key and an R2 API token with wrangler secret put. Then set routes, MEDIA_BASE_URL, and R2_ACCOUNT_ID.",
+    title: "Deploy and attach channels",
+    body: "Deploy the Worker and Dashboard SPA, sign in at your domain, add apps, and connect GitHub, Linear, Jira, GitLab, or webhooks.",
     command: "bunx wrangler deploy",
   },
 ] as const;

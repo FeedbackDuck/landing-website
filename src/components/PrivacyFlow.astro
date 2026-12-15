@@ -1,6 +1,6 @@
 ---
 /**
- * Inline data-flow diagram: App -> your Worker -> GitHub issue.
+ * Inline data-flow diagram: App -> your Worker + D1 -> your channels.
  * Pure SVG with theme tokens. No client JavaScript.
  */
 ---
@@ -17,9 +17,9 @@
     role="img"
     aria-labelledby="flow-mobile-title flow-mobile-desc"
   >
-    <title id="flow-mobile-title">Data flow from the app to your Worker to a GitHub issue</title>
+    <title id="flow-mobile-title">Data flow from the app to your Worker and D1 inbox to your channels</title>
     <desc id="flow-mobile-desc">
-      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. The Worker keeps nothing. Private-repo screenshots, voice notes, and screen videos stay in your R2 bucket for 90 days. The report becomes a GitHub issue in your repository.
+      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. Your Worker stores the report in your own D1 database for Dashboard triage and fans out to GitHub, Linear, Jira, GitLab, or webhooks. Private-repo media expires in R2 after 90 days.
     </desc>
 
     <rect x="40" y="8" width="240" height="58" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
@@ -31,23 +31,23 @@
     <text x="172" y="91" font-size="12" fill="var(--fd-ink-muted)">HTTPS POST</text>
 
     <rect x="40" y="110" width="240" height="76" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
-    <text x="160" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your Worker</text>
-    <text x="160" y="155" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">validates and signs a token</text>
-    <text x="160" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fd-bill)">nothing stored</text>
+    <text x="160" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your Worker + D1</text>
+    <text x="160" y="155" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">triage Dashboard + outbox</text>
+    <text x="160" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fd-bill)">your Cloudflare account</text>
 
     <line x1="160" y1="186" x2="160" y2="224" stroke="var(--fd-bill)" stroke-width="2" />
     <path d="M154 218 L160 226 L166 218" fill="none" stroke="var(--fd-bill)" stroke-width="2" />
-    <text x="172" y="211" font-size="12" fill="var(--fd-ink-muted)">GitHub App token</text>
+    <text x="172" y="211" font-size="12" fill="var(--fd-ink-muted)">encrypted vault</text>
 
     <rect x="40" y="230" width="240" height="58" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
-    <text x="160" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">GitHub issue</text>
-    <text x="160" y="273" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">inside your repository</text>
+    <text x="160" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your channels</text>
+    <text x="160" y="273" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">GitHub, Linear, Jira, GitLab, webhooks</text>
 
     <text x="160" y="316" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
       R2 media (shot, voice, video): 90 days
     </text>
     <text x="160" y="336" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
-      No central collector
+      No central collector · Zero Worker logs
     </text>
   </svg>
 
@@ -58,9 +58,9 @@
     role="img"
     aria-labelledby="flow-desktop-title flow-desktop-desc"
   >
-    <title id="flow-desktop-title">Data flow from the app to your Worker to a GitHub issue</title>
+    <title id="flow-desktop-title">Data flow from the app to your Worker and D1 inbox to your channels</title>
     <desc id="flow-desktop-desc">
-      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. The Worker keeps nothing. Private-repo screenshots, voice notes, and screen videos stay in your R2 bucket for 90 days. The report becomes a GitHub issue in your repository.
+      The app puts any files in your R2 bucket through signed URLs, then sends the report to your Worker. Your Worker stores the report in your own D1 database for Dashboard triage and fans out to GitHub, Linear, Jira, GitLab, or webhooks. Private-repo media expires in R2 after 90 days.
     </desc>
 
     <rect x="4" y="34" width="180" height="72" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
@@ -72,23 +72,23 @@
     <text x="221" y="58" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">POST</text>
 
     <rect x="258" y="24" width="200" height="92" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
-    <text x="358" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your Worker</text>
-    <text x="358" y="72" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">validates and signs a token</text>
-    <text x="358" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fd-bill)">nothing stored</text>
+    <text x="358" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your Worker + D1</text>
+    <text x="358" y="72" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">triage Dashboard + outbox</text>
+    <text x="358" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fd-bill)">your Cloudflare account</text>
 
     <line x1="464" y1="70" x2="524" y2="70" stroke="var(--fd-bill)" stroke-width="2" />
     <path d="M518 64 L526 70 L518 76" fill="none" stroke="var(--fd-bill)" stroke-width="2" />
-    <text x="495" y="58" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">issue</text>
+    <text x="495" y="58" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">fan-out</text>
 
     <rect x="532" y="34" width="184" height="72" rx="4" fill="var(--fd-inset)" stroke="var(--fd-border)" />
-    <text x="624" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">GitHub issue</text>
-    <text x="624" y="82" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">inside your repository</text>
+    <text x="624" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fd-ink)">Your channels</text>
+    <text x="624" y="82" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">GitHub, Linear, Jira, GitLab...</text>
 
     <text x="358" y="152" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
       Screenshots, voice notes, and videos: your R2 bucket, 90 days
     </text>
     <text x="358" y="174" text-anchor="middle" font-size="12" fill="var(--fd-ink-muted)">
-      No central collector. No report database.
+      No central collector. Zero Worker logs. Optional D1 auto-purge.
     </text>
   </svg>
 </figure>
