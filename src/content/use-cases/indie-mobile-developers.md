@@ -1,6 +1,6 @@
 ---
 title: "Free Self-Hosted In-App Feedback for Indie Mobile Developers"
-description: "Ship in-app bug reporting across iOS, Android, Flutter, and Expo on Cloudflare Workers Free tier. One Worker serves all your apps into GitHub Issues."
+description: "Ship in-app bug reporting across iOS, Android, Flutter, and Expo on Cloudflare Free tier. One Worker hosts a D1 Dashboard and 5 issue channels."
 audience: "Indie Mobile Developers"
 platforms:
   - "iOS"
@@ -20,7 +20,7 @@ sources:
   - label: "Feedback Duck SDK on GitHub"
     url: "https://github.com/FeedbackDuck/sdk"
     checkedOn: "2026-12-11"
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-15"
 related:
   - "privacy-first-open-source-apps"
 relatedGuides:
@@ -29,17 +29,17 @@ relatedGuides:
 order: 1
 ---
 
-Indie mobile developers often ship two, five, or ten small apps at once. Per-app SaaS bug reporters quickly cost $29 to $200+ per month once you add a second app or pass a 20-report free cap. Feedback Duck lets you deploy one stateless Cloudflare Worker once and route bug reports from every iOS, Android, Flutter, and Expo app you build directly into each app's GitHub repository for $0.
+Indie mobile developers often ship two, five, or ten small apps at once. Per-app SaaS bug reporters quickly cost $29 to $200+ per month once you add a second app or pass a 20-report free cap. Feedback Duck lets you deploy one Cloudflare Worker with a built-in D1 triage Dashboard once and route bug reports from every iOS, Android, Flutter, and Expo app you build into GitHub, Linear, Jira Cloud, GitLab, or webhooks for $0.
 
 ## Why indie devs outgrow SaaS free tiers fast
 
 - **Per-app project caps:** Many hosted feedback tools cap free tiers at 1 app or 1 team seat, forcing an upgrade the day you start a side project or invite a designer.
-- **Extra dashboards to check:** When you already triage code, releases, and PRs inside GitHub, checking a separate bug portal every morning slows you down.
-- **No-database simplicity:** Running a VPS with Postgres and Docker just to receive 15 bug reports a week creates weekend maintenance you do not want.
+- **Integration paywalls:** Syncing reports to GitHub, Linear, or Jira often sits behind $29 to $199/month paid tiers.
+- **Zero-server simplicity:** Running a VPS with Postgres and Docker just to receive 15 bug reports a week creates weekend maintenance you do not want. Feedback Duck runs on serverless Cloudflare Workers + D1 + R2 with zero servers to patch.
 
 ## One Worker for your entire app portfolio
 
-With Feedback Duck, you register one private GitHub App, install it on the repositories or organizations you own, and add one entry per app in `apps.json`:
+With Feedback Duck `v5.0.0`, you add apps and channel routing rules directly in the Dashboard (or import an existing v4 `apps.json` with `bun run migrate:apps-json`):
 
 ```json
 {
@@ -49,13 +49,14 @@ With Feedback Duck, you register one private GitHub App, install it on the repos
 }
 ```
 
-When you launch a new app next month, you add one JSON line, deploy your Worker, and install the SDK. No new server, no new database, and no new SaaS invoice.
+When you launch a new app next month, you add it in the Dashboard in seconds and install the SDK. No new server, no extra VPS, and no new SaaS invoice.
 
 ## Real cost on Cloudflare Free tier
 
-- **Cloudflare Workers Free:** Up to 100,000 requests per day with a 10 ms CPU limit per request. Feedback Duck Worker `v4.0.2` uses presigned R2 `PUT` uploads so media bytes never pass through Worker CPU (lightweight reports stay within Workers Free, while heavy multi-media reports can occasionally exceed 10 ms CPU).
+- **Cloudflare Workers Free + Static Assets:** Up to 100,000 API requests per day, with the Preact Dashboard SPA served on Workers Static Assets at zero Worker CPU. Direct presigned R2 `PUT` uploads keep media bytes off Worker CPU.
+- **Cloudflare D1 Free:** Serverless SQLite storing your inbox, FTS5 full-text search, notes, encrypted channel tokens, and delivery outbox at $0 for indie volume.
 - **Cloudflare R2 Free:** Up to 10 GB of storage per month and zero egress fees. Adding 90-day lifecycle rules on `shots/`, `voice/`, and `video/` keeps storage tiny automatically.
-- **GitHub Issues:** Free on both public and private GitHub repositories, with full label filtering (`bug`, `enhancement`, `feedback`, `from-app`, `platform:ios`, `platform:android`).
+- **Multi-channel delivery:** Fan out to GitHub Issues, Linear, Jira Cloud, GitLab, or HMAC webhooks at $0 with no seat or channel caps.
 
 ## Ship faster with coding agents
 

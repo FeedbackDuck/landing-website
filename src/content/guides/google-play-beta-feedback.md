@@ -20,7 +20,7 @@ sources:
   - label: "Feedback Duck SDK on GitHub"
     url: "https://github.com/FeedbackDuck/sdk"
     checkedOn: "2026-12-11"
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-15"
 related:
   - "testflight-feedback-to-github-issues"
   - "shake-to-report-ios-android"
@@ -83,7 +83,7 @@ Android's `MediaProjection` API forces a scary system "Start recording or castin
 
 ## Checklist before promoting to Google Play production
 
-1. Point your Android `appId` in `apps.json` to your Android or monorepo GitHub repository.
+1. Register your Android `appId` in the Dashboard (or import `apps.json`) and attach your GitHub, Linear, Jira, GitLab, or webhook channels.
 2. Verify whether your repository is public or private (public repos automatically drop email, voice notes, and video).
 3. Update your [Google Play Data safety form](/guides/app-store-privacy-play-data-safety-feedback/) to match the exact fields you enabled (`fields.voice`, `fields.video`, `fields.videoAudio`).
 4. Confirm offline draft queueing works by toggling Airplane Mode, submitting a test report, and reconnecting.

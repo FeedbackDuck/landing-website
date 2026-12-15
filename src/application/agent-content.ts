@@ -779,13 +779,13 @@ Next step: <one action>`,
 
 export const LLMS_TXT = `# Feedback Duck
 
-> Open-source iOS, Android, Flutter, and React Native SDKs plus a stateless, self-hosted Cloudflare Worker. Each in-app user report becomes a GitHub issue. MIT license.
+> Open-source iOS, Android, Flutter, and React Native SDKs plus a self-hosted Cloudflare Worker with a built-in D1 triage Dashboard and 5-channel delivery (GitHub, Linear, Jira Cloud, GitLab, HMAC webhooks). MIT license.
 
-Feedback Duck has no central service. The user deploys the Worker to their own Cloudflare account and creates their own GitHub App. The SDKs support ${SDK_PLATFORMS}. Coding agents can follow the agent skill to add Feedback Duck to an app.
+Feedback Duck has no central service. The user deploys the Worker, D1 database, and R2 bucket to their own Cloudflare account. The SDKs support ${SDK_PLATFORMS}. Coding agents can follow the agent skill to add Feedback Duck to an app.
 
 ## Docs
 
-- [Documentation](${AGENT_URLS.docsMarkdown}): Overview and shared setup. Self-host the Worker, create the GitHub App and the R2 token, configure apps.json, and read contract v2 (Markdown).
+- [Documentation](${AGENT_URLS.docsMarkdown}): Overview and shared setup. Self-host the Worker with D1 and Dashboard, configure channels (GitHub, Linear, Jira Cloud, GitLab, webhooks) and R2 token, and read contract v2 (Markdown).
 ${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdownRouteId))}): ${doc.tagline} Install, configure, voice input, screen video, permissions, and troubleshooting (Markdown).`).join("\n")}
 - [Home](${AGENT_URLS.homeMarkdown}): Product summary, how it works, SDK snippets, and privacy stance (Markdown).
 - [Changelog](${AGENT_URLS.changelogMarkdown}): Every SDK and Worker release with dates, breaking changes, upgrade notes, and the compatibility table (Markdown). Atom feed: ${AGENT_URLS.changelogFeed}
@@ -802,7 +802,7 @@ ${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdo
 
 ## Source repos
 
-- [FeedbackDuck/worker](${REPO_LINKS.worker}): Cloudflare Worker that validates reports and creates GitHub issues.
+- [FeedbackDuck/worker](${REPO_LINKS.worker}): Cloudflare Worker hosting the ingest API, Preact triage Dashboard SPA (D1 + R2), and multi-channel outbox (GitHub, Linear, Jira Cloud, GitLab, HMAC webhooks).
 - [FeedbackDuck/sdk](${REPO_LINKS.sdk}): iOS, Android, Flutter, and React Native SDKs and the shared contract.
 
 ## Optional

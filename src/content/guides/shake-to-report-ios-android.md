@@ -18,7 +18,7 @@ sources:
   - label: "Feedback Duck Worker on GitHub"
     url: "https://github.com/FeedbackDuck/worker"
     checkedOn: "2026-12-11"
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-15"
 related:
   - "mobile-feedback-to-github-issues"
   - "testflight-feedback-to-github-issues"
@@ -65,4 +65,4 @@ Testers love shake-to-report, but everyday users jogging or riding a train can t
 
 ## Next steps
 
-Deploy the [stateless Cloudflare Worker](/docs/) once, then pick your platform guide: [iOS](/docs/ios/), [Android](/docs/android/), [Flutter](/docs/flutter/), or [React Native / Expo](/docs/react-native/).
+Deploy the [self-hosted Cloudflare Worker and D1 Dashboard](/docs/) once, then pick your platform guide: [iOS](/docs/ios/), [Android](/docs/android/), [Flutter](/docs/flutter/), or [React Native / Expo](/docs/react-native/).
