@@ -12,6 +12,7 @@ import voiceShot from "../assets/shots/step-2-markup.png";
 import AgentInstall from "../components/AgentInstall.astro";
 import BrandLogo from "../components/BrandLogo.astro";
 import ChecklistSection from "../components/ChecklistSection.astro";
+import DashboardShowcase from "../components/DashboardShowcase.astro";
 import DeployBand from "../components/DeployBand.astro";
 import Hero from "../components/Hero.astro";
 import LucideIcon from "../components/LucideIcon.astro";
@@ -36,6 +37,7 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
 >
   <Hero />
   <PlatformMarquee />
+  <DashboardShowcase />
 
   <section class="border-b border-fd-hairline py-[68px]" id="features" data-section-view="features" aria-labelledby="features-heading">
     <div class="fd-container">
@@ -191,7 +193,7 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
           Privacy stance
         </h2>
         <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
-          Built to keep user reports inside the repository you control.
+          Built to keep user reports inside the Cloudflare account and channels you control.
         </p>
       </div>
 
@@ -267,7 +269,7 @@ const featureAttrs = (feature: { title: string; href: string }, group: string) =
           <p class="m-0 mb-1 text-[12px] font-bold uppercase tracking-wider text-fd-bill">Use cases</p>
           <h3 class="m-0 mb-1.5 text-[19px] font-bold text-fd-ink group-hover:underline">Indie and privacy-first apps</h3>
           <p class="m-0 text-[15px] text-fd-ink-secondary">
-            Run one free Cloudflare Worker for every app you ship, with zero database and zero tracking.
+            Run one free Cloudflare Worker and D1 inbox for every app you ship, with zero SaaS tracking.
           </p>
         </a>
       </div>

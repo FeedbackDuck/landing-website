@@ -1,0 +1,225 @@
+---
+/**
+ * Worker v5.0.0 Dashboard & Multi-Channel Showcase.
+ * Displays real Light and Dark captures of the built-in Preact Dashboard SPA
+ * (Inbox & Triage Workbench + Channels & AES-256-GCM Vault) plus the 5 Wave 1
+ * channel adapters (GitHub, Linear, Jira Cloud, GitLab, HMAC Webhooks).
+ */
+import { Image } from "astro:assets";
+import {
+  DASHBOARD_HIGHLIGHTS,
+  DASHBOARD_VIEWS,
+  HOME_DOCS,
+  INTEGRATION_CHANNELS,
+} from "../application/home-content";
+import channelsDark from "../assets/shots/dashboard-channels-dark.png";
+import channelsLight from "../assets/shots/dashboard-channels-light.png";
+import inboxDark from "../assets/shots/dashboard-inbox-dark.png";
+import inboxLight from "../assets/shots/dashboard-inbox-light.png";
+import { trackAttrs } from "../infrastructure/analytics";
+import LucideIcon from "./LucideIcon.astro";
+
+const SHOTS = {
+  inbox: { light: inboxLight, dark: inboxDark },
+  channels: { light: channelsLight, dark: channelsDark },
+} as const;
+---
+
+<section
+  class="border-b border-fd-hairline bg-fd-inset py-[68px]"
+  id="dashboard"
+  data-section-view="dashboard"
+  aria-labelledby="dashboard-heading"
+>
+  <div class="fd-container fd-container--wide">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-3xl">
+        <p class="m-0 mb-2 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
+          New in Worker v5.0
+        </p>
+        <h2
+          id="dashboard-heading"
+          class="m-0 mb-2.5 text-[32px] font-bold leading-[1.1] tracking-tight text-fd-ink md:text-[40px]"
+        >
+          Built-in triage Dashboard and multi-channel relay
+        </h2>
+        <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
+          One Cloudflare Worker hosts both the ingest API and a fast Preact Dashboard backed by D1, then fans reports out to the trackers your team already uses.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Dashboard views">
+        {
+          DASHBOARD_VIEWS.map((view, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`dash-tab-${view.id}`}
+              aria-selected={index === 0 ? "true" : "false"}
+              aria-controls={`dash-panel-${view.id}`}
+              data-dash-tab={view.id}
+              class:list={["fd-dash-tab", index === 0 && "is-active"]}
+            >
+              {view.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="fd-dash-showcase" data-dash-root>
+      {
+        DASHBOARD_VIEWS.map((view, index) => {
+          const pair = SHOTS[view.id];
+          return (
+            <div
+              id={`dash-panel-${view.id}`}
+              role="tabpanel"
+              aria-labelledby={`dash-tab-${view.id}`}
+              data-dash-panel={view.id}
+              hidden={index !== 0}
+            >
+              <figure class="m-0">
+                <div class="fd-browser fd-dash-browser">
+                  <div class="fd-browser-bar fd-dash-browser-bar">
+                    <span class="fd-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="fd-browser-url font-mono">{view.urlPath}</span>
+                    <fieldset class="fd-dash-theme-toggle" aria-label="Screenshot theme preview">
+                      <button type="button" class="fd-dash-theme-btn is-active" data-dash-theme="auto">
+                        Auto
+                      </button>
+                      <button type="button" class="fd-dash-theme-btn" data-dash-theme="light">
+                        Light
+                      </button>
+                      <button type="button" class="fd-dash-theme-btn" data-dash-theme="dark">
+                        Dark
+                      </button>
+                    </fieldset>
+                  </div>
+                  <div class="fd-dash-viewport">
+                    <Image
+                      src={pair.light}
+                      alt={`${view.alt} (Light theme)`}
+                      widths={[768, 1200, 1600]}
+                      sizes="(min-width: 1280px) 1184px, 95vw"
+                      quality={90}
+                      class="fd-dash-shot fd-dash-shot--light"
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
+                    <Image
+                      src={pair.dark}
+                      alt={`${view.alt} (Dark theme)`}
+                      widths={[768, 1200, 1600]}
+                      sizes="(min-width: 1280px) 1184px, 95vw"
+                      quality={90}
+                      class="fd-dash-shot fd-dash-shot--dark"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[15px] text-fd-ink-muted">
+                  <span>{view.caption}</span>
+                  <span class="font-mono text-[13px]">Real capture · Light &amp; Dark themes</span>
+                </figcaption>
+              </figure>
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        DASHBOARD_HIGHLIGHTS.map((item) => (
+          <article class="rounded-[3px] border border-t-[3px] border-fd-border border-t-fd-ink bg-fd-surface p-5">
+            <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+              <LucideIcon name={item.icon} class="h-5 w-5" />
+            </span>
+            <h3 class="m-0 mb-1.5 text-[18px] font-bold text-fd-ink">{item.title}</h3>
+            <p class="m-0 text-[15px] leading-[1.45] text-fd-ink-secondary">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 border-t-2 border-fd-rule pt-9" id="channels">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="m-0 mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
+            Multi-channel outbox
+          </p>
+          <h3 class="m-0 mb-1.5 text-[26px] font-extrabold leading-tight text-fd-ink md:text-[30px]">
+            Route reports to 5 channels at once
+          </h3>
+          <p class="m-0 max-w-3xl text-[17px] text-fd-ink-secondary">
+            Attach up to 10 channels per app, filter by report type, and retry failed deliveries from the Dashboard with one click.
+          </p>
+        </div>
+        <a
+          href={HOME_DOCS.channels}
+          {...trackAttrs("docs_cta_click", { section: "dashboard", target: "channels" })}
+          class="fd-btn-outline text-[15px]"
+        >
+          Channel setup docs
+          <LucideIcon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          INTEGRATION_CHANNELS.map((ch) => (
+            <article class="flex flex-col rounded-[3px] border border-fd-border bg-fd-surface p-4">
+              <div class="mb-2.5 flex items-center justify-between gap-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-[3px] border border-fd-border bg-fd-inset text-fd-ink">
+                  <LucideIcon name={ch.icon} class="h-4 w-4" />
+                </span>
+                <span class="whitespace-nowrap rounded-[2px] border border-fd-border bg-fd-inset px-2 py-0.5 font-mono text-[11px] font-semibold text-fd-ink-muted">
+                  {ch.protocol}
+                </span>
+              </div>
+              <h4 class="m-0 mb-1.5 text-[17px] font-bold text-fd-ink">{ch.name}</h4>
+              <p class="m-0 text-[14.5px] leading-[1.45] text-fd-ink-secondary">{ch.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.getElementById("dashboard");
+  if (section) {
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-dash-tab]"));
+    const panels = Array.from(section.querySelectorAll<HTMLElement>("[data-dash-panel]"));
+    const root = section.querySelector<HTMLElement>("[data-dash-root]");
+    const themeBtns = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-dash-theme]"));
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.dashTab;
+        for (const t of tabs) {
+          const active = t.dataset.dashTab === target;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        }
+        for (const p of panels) {
+          p.hidden = p.dataset.dashPanel !== target;
+        }
+      });
+    }
+
+    for (const btn of themeBtns) {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.dashTheme ?? "auto";
+        if (root) {
+          if (mode === "auto") delete root.dataset.previewTheme;
+          else root.dataset.previewTheme = mode;
+        }
+        for (const b of themeBtns) {
+          b.classList.toggle("is-active", b.dataset.dashTheme === mode);
+        }
+      });
+    }
+  }
+</script>
