@@ -19,7 +19,7 @@ export const SDK_TAG = `v${SDK_VERSION}`;
 export const SDK_API_DOCS_URL = `${REPO_LINKS.sdk}/blob/${SDK_TAG}/docs/API.md`;
 
 /** The Worker release the site documents. SDK 3.2.0 needs Worker 4.0.0 or later. */
-export const WORKER_VERSION = "4.0.2";
+export const WORKER_VERSION = "5.0.0";
 export const WORKER_TAG = `v${WORKER_VERSION}`;
 export const WORKER_MIN_FOR_SDK = "4.0.0";
 
