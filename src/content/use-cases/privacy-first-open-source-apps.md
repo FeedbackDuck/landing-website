@@ -20,7 +20,7 @@ sources:
   - label: "Apple App Privacy Details"
     url: "https://developer.apple.com/app-store/app-privacy-details/"
     checkedOn: "2026-12-11"
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-15"
 related:
   - "indie-mobile-developers"
 relatedGuides:
@@ -33,8 +33,8 @@ Open-source and privacy-first mobile apps often avoid commercial feedback SDKs a
 
 ## Architecture built for user trust
 
-- **Zero central collector:** There is no hosted Feedback Duck server. Your app talks only to your own Cloudflare Worker and R2 bucket, and issues open directly in your GitHub repository.
-- **No logs and no database:** The Worker keeps Workers Logs off, writes no payload or IP address to storage, and never writes the rate-limiting `installId` into GitHub issues.
+- **Zero central collector:** There is no hosted Feedback Duck server. Your app talks only to your own Cloudflare Worker, D1 database, and R2 bucket, and issues fan out to your connected channels (GitHub, Linear, Jira Cloud, GitLab, or HMAC webhooks).
+- **Zero Worker logs, encrypted vault:** The Worker keeps Workers Logs off, stores reports only in your own Cloudflare D1 (with optional auto-purge), encrypts channel tokens with AES-256-GCM, and never writes the rate-limiting `installId` into issues.
 - **Minimal diagnostics:** Every report sends only five non-identifying strings (`platform`, `osVersion`, `appVersion`, `build`, `locale`). The SDK never collects hardware IDs, advertising IDs, location, console logs, or network headers.
 - **Auditable MIT source code:** Both [FeedbackDuck/sdk](https://github.com/FeedbackDuck/sdk) and [FeedbackDuck/worker](https://github.com/FeedbackDuck/worker) are public MIT repositories built on Apple frameworks on iOS and AndroidX + Jetpack Compose on Android, with zero third-party analytics dependencies.
 
