@@ -31,6 +31,22 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 
 export const RELEASES: readonly Release[] = [
   {
+    component: "sdk",
+    version: "3.3.2",
+    date: "2026-12-22",
+    title: "Very short Android videos need a few words",
+    summary:
+      "On Android, a screen video shorter than 5 seconds needs a message or a voice note. This stops empty reports from Google Play test robots and from accidental taps.",
+    breaking: false,
+    highlights: [
+      "A screen video of 5 seconds or more can still go alone. The form shows why Preview is off. New string key: feedback.form.video.notice.needs_text (FeedbackDuck/sdk#43).",
+      "On Android, the floating bubble follows the finger in right-to-left languages such as Arabic (FeedbackDuck/sdk#41).",
+      "On Android, the form shows the notice for a recording that is too short or that failed, also when no clip exists (FeedbackDuck/sdk#20).",
+      "On iOS, a new recording no longer deletes a temporary clip that is younger than 60 seconds (FeedbackDuck/sdk#30).",
+      "Flutter and React Native / Expo wrappers ship the 3.3.2 sources.",
+    ],
+  },
+  {
     component: "worker",
     version: "5.0.0",
     date: "2026-12-14",

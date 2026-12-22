@@ -385,7 +385,7 @@ export const VIDEO_ITEMS: readonly VoiceInputItem[] = [
   },
   {
     label: "Stop and keep",
-    text: "Background, a call, screen lock, rotation, or three capture errors in a row stop the recording and keep the clip. A clip under 1 s is dropped with a notice.",
+    text: "Background, a call, screen lock, rotation, or three capture errors in a row stop the recording and keep the clip. A clip under 1 s is dropped with a notice. On Android, a clip under 5 s needs a message or a voice note before it can go, so store test robots send no empty reports.",
   },
   {
     label: "Size guard",
@@ -427,6 +427,10 @@ export const VIDEO_STRING_KEYS: readonly VoiceStringKeyRow[] = [
   {
     key: "feedback.video.error.too_short",
     english: "The video was too short. Record at least 1 second.",
+  },
+  {
+    key: "feedback.form.video.notice.needs_text",
+    english: "This video is very short. To send it, write what happened. (Android)",
   },
 ] as const;
 

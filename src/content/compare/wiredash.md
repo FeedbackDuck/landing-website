@@ -38,7 +38,7 @@ Wiredash is one of the best-known in-app feedback packages in the Flutter ecosys
 
 ## Side-by-side comparison
 
-| Category | Feedback Duck (`v3.3.1` / Worker `v5.0.0`) | Wiredash |
+| Category | Feedback Duck (`v3.3.2` / Worker `v5.0.0`) | Wiredash |
 | --- | --- | --- |
 | Hosting and license | MIT open source, self-hosted Cloudflare Worker + D1 + R2 | Managed SaaS (optional on-premise on Business 199 EUR/mo) |
 | Free tier (checked 2026-12-11) | $0 software license, runs on Cloudflare Free tier | Indie Free: up to 10K monthly active devices (default tier), 1 team member, 7-day analytics history |
