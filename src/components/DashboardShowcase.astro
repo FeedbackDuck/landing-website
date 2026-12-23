@@ -61,6 +61,7 @@ const SHOTS = {
               aria-selected={index === 0 ? "true" : "false"}
               aria-controls={`dash-panel-${view.id}`}
               data-dash-tab={view.id}
+              tabindex={index === 0 ? 0 : -1}
               class:list={["fd-dash-tab", index === 0 && "is-active"]}
             >
               {view.label}
@@ -205,12 +206,23 @@ const SHOTS = {
           const active = t.dataset.dashTab === target;
           t.classList.toggle("is-active", active);
           t.setAttribute("aria-selected", active ? "true" : "false");
+          t.tabIndex = active ? 0 : -1;
         }
         for (const p of panels) {
           p.hidden = p.dataset.dashPanel !== target;
         }
       });
     }
+
+    section.querySelector("[role=tablist]")?.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[(event as KeyboardEvent).key];
+      if (step === undefined) return;
+      event.preventDefault();
+      const now = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+      const next = tabs[(now + step + tabs.length) % tabs.length];
+      next?.focus();
+      next?.click();
+    });
 
     for (const btn of themeBtns) {
       btn.addEventListener("click", () => {

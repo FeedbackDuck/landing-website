@@ -5,9 +5,7 @@ import {
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
   CLOSE_SYNC_COMMANDS,
-  D1_CREATE_CMD,
-  D1_IMPORT_CMD,
-  DASHBOARD_PASSWORD_CMD,
+  D1_SETUP_CMD,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   LEGACY_DOC_HASHES,
@@ -25,7 +23,7 @@ import {
   UPLOAD_KINDS,
   UPLOADS_REQUEST_SAMPLE,
   UPLOADS_RESPONSE_SAMPLE,
-  VAULT_KEY_CMD,
+  VAULT_KEY_NOTE,
   VIDEO_ITEMS,
   VIDEO_STRING_KEYS,
   VIDEO_SUMMARY,
@@ -61,7 +59,7 @@ const navLinks = [
   { href: "#platforms", label: "SDK guides" },
   { href: "#agent", label: "AI agent install" },
   { href: "#self-host", label: "Self-host Worker" },
-  { href: "#dashboard", label: "Dashboard & D1" },
+  { href: "#dashboard", label: "Dashboard" },
   { href: "#channels", label: "Channels" },
   { href: "#routing", label: "Routing rules" },
   { href: "#github-app", label: "GitHub App" },
@@ -322,6 +320,14 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
       </div>
 
       <CodeBlock
+        title="Create the D1 database and set the Dashboard secrets"
+        meta={`Worker ${WORKER_TAG}`}
+        lang="bash"
+        code={D1_SETUP_CMD}
+      />
+      <p class="m-0 text-[16px] text-fd-ink-secondary">{VAULT_KEY_NOTE}</p>
+
+      <CodeBlock
         title="Upload secrets, verify, and deploy"
         meta="scripts/verify.sh"
         lang="bash"
@@ -341,27 +347,12 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
       <div>
         <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker {WORKER_TAG}</span>
         <h2 id="dashboard-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
-          Triage Dashboard and D1 setup
+          Triage Dashboard
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
           Worker {WORKER_TAG} serves a Preact Dashboard SPA on Workers Static Assets at zero Worker CPU and stores reports, FTS5 search indexes, internal notes, and encrypted channel tokens inside your Cloudflare D1 database.
         </p>
       </div>
-
-      <CodeBlock
-        title="Provision D1, migrate, and set Dashboard secrets"
-        meta={`Worker ${WORKER_TAG}`}
-        lang="bash"
-        code={`${D1_CREATE_CMD}
-
-# Optional: import an existing apps.json as apps and GitHub channels
-${D1_IMPORT_CMD}
-
-# Set the vault key and the Dashboard password (or the Cloudflare Access variables)
-${VAULT_KEY_CMD}
-${DASHBOARD_PASSWORD_CMD}
-bunx wrangler deploy`}
-      />
 
       <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 text-[15.5px] text-fd-ink-secondary md:grid-cols-3">
         <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">

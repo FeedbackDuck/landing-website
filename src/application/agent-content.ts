@@ -22,6 +22,8 @@ import {
   CLOSE_SYNC_COMMANDS,
   D1_CREATE_CMD,
   D1_IMPORT_CMD,
+  D1_MIGRATE_CMD,
+  D1_SETUP_CMD,
   DASHBOARD_PASSWORD_CMD,
   DOCS_DESCRIPTION,
   type DocBlock,
@@ -52,6 +54,7 @@ import {
   UPLOADS_REQUEST_SAMPLE,
   UPLOADS_RESPONSE_SAMPLE,
   VAULT_KEY_CMD,
+  VAULT_KEY_NOTE,
   VIDEO_ITEMS,
   VIDEO_STRING_KEYS,
   VIDEO_SUMMARY,
@@ -381,17 +384,23 @@ ${fence(APPS_JSON_SAMPLE, "json")}
 - **Native vs browser origins.** Native mobile apps send no Origin header. List allowed HTTPS origins only for web apps.
 - **Instant kill switch.** Set \`"enabled"\` to \`false\` and redeploy to reject reports with 403 \`app_not_allowed\`.
 
+### Create the D1 database
+
+The Dashboard keeps every report in your D1 database. Do this before you deploy:
+
+${fence(D1_SETUP_CMD, "bash")}
+
+${VAULT_KEY_NOTE}
+
+### Deploy
+
 Upload secrets, verify, and deploy. Use the App ID that the helper printed in step 2:
 
 ${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
 
 Save \`.github-app.pkcs8.pem\` in your password manager, then delete it. Verify your route with \`scripts/smoke.sh\`.
 
-## Dashboard, D1, and routing rules
-
-The Dashboard keeps every report in your D1 database. Create the database, and set the vault key and the Dashboard password before you deploy:
-
-${fence(`${D1_CREATE_CMD}\n\n# Optional: import an existing apps.json as apps and GitHub channels\n${D1_IMPORT_CMD}\n\n${VAULT_KEY_CMD}\n${DASHBOARD_PASSWORD_CMD}`, "bash")}
+## Routing rules and GitHub close sync
 
 ${ROUTING_LEAD}
 
@@ -538,7 +547,7 @@ Search the code for \`import FeedbackDuck\`, \`FeedbackDuck.configure\`, \`.feed
 
 Ask the user: "Do you already have a deployed Feedback Duck Worker? If yes, send the base Worker URL (https://<your-domain>) and the appId for this app."
 
-- **Yes:** check that the appId is in that Worker's \`apps.json\` (ask the user). Ask which Worker version runs there. SDK ${SDK_VERSION} needs Worker ${WORKER_MIN_FOR_SDK} or later with the R2 token. For an older Worker, do steps A5 to A7 on the user's Worker copy first. Then skip the rest of Part A and go to the part for this platform: B (iOS), C (Android), D (Flutter), or E (React Native / Expo).
+- **Yes:** check that the app exists in that Worker (ask the user to look in the Dashboard, or in \`apps.json\` before version 5). Ask which Worker version runs there. SDK ${SDK_VERSION} needs Worker ${WORKER_MIN_FOR_SDK} or later with the R2 token. For an older Worker, first upgrade the user's Worker copy: follow \`UPGRADING.md\` in the Worker repository, and do step A6 if the R2 token is missing. Then skip the rest of Part A and go to the part for this platform: B (iOS), C (Android), D (Flutter), or E (React Native / Expo).
 - **No:** do Part A first.
 
 ## Rules
@@ -625,9 +634,15 @@ The database keeps the reports, the apps, and the routing rules for the Dashboar
 
 ${fence(D1_CREATE_CMD, "bash")}
 
+Put the returned \`database_id\` into \`wrangler.jsonc\` under \`d1_databases[0]\`. The ID is not a secret. Then create the tables:
+
+${fence(D1_MIGRATE_CMD, "bash")}
+
 Import the apps of A4, and set the vault key:
 
 ${fence(`${D1_IMPORT_CMD}\n${VAULT_KEY_CMD}`, "bash")}
+
+Tell the user: ${VAULT_KEY_NOTE}
 
 STOP and ask the user: run this command in their own terminal and type a new Dashboard password at the prompt. Never ask for the password in the chat. Wait for "done".
 
@@ -772,7 +787,7 @@ ${OVERLAY_HOST_PATH_NOTE}
 ## Verify
 
 1. Build the app. Use the project's own build or verify script if it has one.
-2. Run the Worker smoke test (step A8) against the endpoint.
+2. Run the Worker smoke test (step A9) against the endpoint.
 3. Run a debug build. Call \`FeedbackDuck.present()\` on iOS, Flutter, and React Native, \`FeedbackDuck.present(context)\` on Android, or tap the floating bubble. Send a test report.
 4. Confirm that the GitHub issue appears. Use \`gh issue list --repo <owner>/<repo> --limit 3\`, or ask the user to check.
 
