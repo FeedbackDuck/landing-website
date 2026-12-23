@@ -72,7 +72,7 @@ export type FeatureIcon =
   | "send";
 
 export interface DashboardView {
-  readonly id: "inbox" | "channels";
+  readonly id: "inbox" | "report" | "routing";
   readonly label: string;
   readonly urlPath: string;
   readonly caption: string;
@@ -148,39 +148,49 @@ export const HERO_SHOTS = {
   },
 } as const;
 
-/** Real v5.0.0 Dashboard SPA captures in Light and Dark themes (src/assets/shots). */
+/** Real v6.0.0 Dashboard captures with demo data, in Light and Dark themes (src/assets/shots). */
 export const DASHBOARD_VIEWS: readonly DashboardView[] = [
   {
     id: "inbox",
-    label: "Inbox & Triage",
-    urlPath: "feedback.example.com/",
+    label: "Reports",
+    urlPath: "feedback.example.com/reports",
     caption:
-      "Search every report with D1 FTS5, inspect inline R2 screenshots and diagnostics, write private notes, and track per-channel deliveries.",
+      "See every report from every app in one list. Search with filters such as is:open type:bug, and save a search as a view.",
     lightPath: "src/assets/shots/dashboard-inbox-light.png",
     darkPath: "src/assets/shots/dashboard-inbox-dark.png",
-    alt: "Feedback Duck v5.0 Dashboard inbox and report detail panel showing FTS5 search, diagnostics, inline R2 screenshot, and multi-channel deliveries to GitHub, Linear, and Slack webhook",
+    alt: "Feedback Duck Dashboard report list with products and apps in the sidebar, a search field, and the GitHub issue or approval state of each report",
   },
   {
-    id: "channels",
-    label: "Channels & Vault",
-    urlPath: "feedback.example.com/channels",
+    id: "report",
+    label: "Report page",
+    urlPath: "feedback.example.com/reports/11",
     caption:
-      "Store provider tokens once in an AES-256-GCM vault, test connections live, and route each app to up to 10 channels by report type.",
-    lightPath: "src/assets/shots/dashboard-channels-light.png",
-    darkPath: "src/assets/shots/dashboard-channels-dark.png",
-    alt: "Feedback Duck v5.0 Channels view showing AES-256-GCM encrypted connections for GitHub, Linear, Jira Cloud, GitLab, and webhooks with per-app channel routing",
+      "Read the message, open the screenshot, and see which rule sent the report. Link similar reports to one original.",
+    lightPath: "src/assets/shots/dashboard-report-light.png",
+    darkPath: "src/assets/shots/dashboard-report-dark.png",
+    alt: "Feedback Duck Dashboard report page with a message, a marked screenshot, the send history, device details, and similar reports",
+  },
+  {
+    id: "routing",
+    label: "Routing rules",
+    urlPath: "feedback.example.com/apps/trailmap-ios/routing",
+    caption:
+      "Rules run from top to bottom and the first match decides. Share a rule with every app of a product, and see how many recent reports it matches.",
+    lightPath: "src/assets/shots/dashboard-routing-light.png",
+    darkPath: "src/assets/shots/dashboard-routing-dark.png",
+    alt: "Feedback Duck Dashboard routing rules that mark empty reports as spam, send bugs to GitHub, and hold ideas for approval",
   },
 ] as const;
 
 export const DASHBOARD_HIGHLIGHTS: readonly DashboardHighlight[] = [
   {
-    title: "D1 FTS5 full-text search",
-    body: "Filter by app, type, status, or platform and search every report title, message, and email in milliseconds.",
+    title: "Products and saved views",
+    body: "Group the iOS and Android apps of one product. Search the text of every report, filter it, and save the search as a view.",
     icon: "search",
   },
   {
-    title: "Triage, notes, and export",
-    body: "Update status in bulk, play inline screenshots, audio, and video, add private notes, or export CSV and JSON.",
+    title: "Routing and approval",
+    body: "Send, hold for approval, keep in the inbox, or mark as spam. Approve held reports one by one or many at a time.",
     icon: "layout-dashboard",
   },
   {

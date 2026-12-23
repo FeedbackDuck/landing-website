@@ -70,6 +70,18 @@ bunx wrangler secret put R2_ACCESS_KEY_ID
 bunx wrangler secret put R2_SECRET_ACCESS_KEY
 ./scripts/verify.sh && bunx wrangler deploy`;
 
+/** D1 setup for the Dashboard. Shared by /docs/, /docs.md, and SKILL.md. */
+export const D1_CREATE_CMD = `bunx wrangler d1 create feedback-duck
+# Paste the returned database_id into wrangler.jsonc under d1_databases[0]
+bun run db:migrate:remote`;
+
+/** The importer writes to the local database without --remote. */
+export const D1_IMPORT_CMD = "bun run migrate:apps-json --remote";
+
+export const VAULT_KEY_CMD = "openssl rand -base64 32 | bunx wrangler secret put ENCRYPTION_KEY";
+
+export const DASHBOARD_PASSWORD_CMD = "bunx wrangler secret put DASHBOARD_PASSWORD";
+
 /** Dashboard steps for the R2 API token. The Worker signs upload URLs with it. */
 export const R2_TOKEN_STEPS = [
   "Open R2, then Manage API Tokens, in the Cloudflare dashboard.",
@@ -1743,3 +1755,36 @@ export const SDK_NEXT_STEPS = [
     href: "/docs/#apps-json",
   },
 ] as const;
+
+/** Routing rules and close sync (Worker 6.0.0 and later). Shared by /docs/ and /docs.md. */
+export const ROUTING_LEAD =
+  "Without rules, each report goes to every channel of its app that accepts its type. Add rules in the Routing tab of a product or an app to decide what goes out.";
+
+export const ROUTING_TOPICS: readonly { readonly title: string; readonly body: string }[] = [
+  {
+    title: "Conditions",
+    body: "Match the type, platform, message, email, media, video length, or app version. A rule can have up to 10 conditions, and all of them must match.",
+  },
+  {
+    title: "Actions",
+    body: "Send to all or some channels, hold for approval, keep in the inbox, or mark as spam. Held reports wait in Triage until you approve them.",
+  },
+  {
+    title: "Order",
+    body: "Product rules run before app rules. The first rule that matches decides. If no rule matches, the default action of the app applies.",
+  },
+  {
+    title: "Close sync",
+    body: "Closed as completed sets the report to Resolved. Closed as not planned or as a duplicate sets it to Archived. A reopened issue opens the report again.",
+  },
+];
+
+export const CLOSE_SYNC_COMMANDS = `# 1. Make a secret, save it in the Worker, and keep a copy
+openssl rand -hex 32
+bunx wrangler secret put GITHUB_WEBHOOK_SECRET
+
+# 2. In your GitHub App settings:
+#    - make the webhook active
+#    - set the URL to https://<your-domain>/v2/github/webhook
+#    - paste the same secret
+#    - subscribe to the "Issues" event`;

@@ -38,7 +38,7 @@ Sentry is the industry standard for crash reporting and error monitoring, and it
 
 ## Side-by-side comparison
 
-| Category | Feedback Duck (`v3.3.2` / Worker `v5.0.0`) | Sentry User Feedback |
+| Category | Feedback Duck (`v3.3.2` / Worker `v6.0.0`) | Sentry User Feedback |
 | --- | --- | --- |
 | Core job | In-app user feedback with D1 triage Dashboard + 5-channel fan-out | Error monitoring, tracing, replays, plus user feedback widget |
 | Self-hosting footprint | One Cloudflare Worker + serverless D1 + optional R2 bucket | Multi-container stack (Postgres, Redis, ClickHouse, Kafka, Relay) |

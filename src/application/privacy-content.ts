@@ -22,7 +22,7 @@ export const PRIVACY_RULES: readonly PrivacyRule[] = [
     summary: "Reports stay inside your own Cloudflare account with optional auto-purge.",
     details: [
       "wrangler.jsonc keeps workers_dev off, preview_urls off, observability.enabled set to false, and Logpush disabled.",
-      "Worker v5.0 stores validated reports, triage notes, and delivery status inside your own Cloudflare D1 database, with optional retention_days auto-purge.",
+      "The Worker stores validated reports, triage notes, and delivery status inside your own Cloudflare D1 database, with optional retention_days auto-purge.",
       "Channel API tokens and webhook secrets are encrypted in D1 with AES-256-GCM under your ENCRYPTION_KEY Worker secret and never returned in plaintext.",
       "Screenshots, voice notes, and videos never pass through the Worker. The app sends them straight to R2 with a write-once signed URL that lives for 15 minutes.",
     ],

@@ -4,6 +4,10 @@ import {
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
+  CLOSE_SYNC_COMMANDS,
+  D1_CREATE_CMD,
+  D1_IMPORT_CMD,
+  DASHBOARD_PASSWORD_CMD,
   GITHUB_APP_CMD,
   GITHUB_APP_PERMISSIONS,
   LEGACY_DOC_HASHES,
@@ -14,11 +18,14 @@ import {
   R2_LIFECYCLE_CMD,
   R2_TOKEN_NOTE,
   R2_TOKEN_STEPS,
+  ROUTING_LEAD,
+  ROUTING_TOPICS,
   SDK_CONFIG_FIELDS,
   UPLOAD_FLOW,
   UPLOAD_KINDS,
   UPLOADS_REQUEST_SAMPLE,
   UPLOADS_RESPONSE_SAMPLE,
+  VAULT_KEY_CMD,
   VIDEO_ITEMS,
   VIDEO_STRING_KEYS,
   VIDEO_SUMMARY,
@@ -56,6 +63,7 @@ const navLinks = [
   { href: "#self-host", label: "Self-host Worker" },
   { href: "#dashboard", label: "Dashboard & D1" },
   { href: "#channels", label: "Channels" },
+  { href: "#routing", label: "Routing rules" },
   { href: "#github-app", label: "GitHub App" },
   { href: "#apps-json", label: "apps.json" },
   { href: "#config", label: "SDK config" },
@@ -331,7 +339,7 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
   <section class="border-b border-fd-hairline py-12" id="dashboard" aria-labelledby="dashboard-docs-heading">
     <div class="fd-container space-y-6">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker v5.0</span>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker {WORKER_TAG}</span>
         <h2 id="dashboard-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
           Triage Dashboard and D1 setup
         </h2>
@@ -342,18 +350,16 @@ const PAGE_SOURCE = editUrl("src/pages/docs.astro");
 
       <CodeBlock
         title="Provision D1, migrate, and set Dashboard secrets"
-        meta="Worker v5.0"
+        meta={`Worker ${WORKER_TAG}`}
         lang="bash"
-        code={`bunx wrangler d1 create feedback-duck
-# Paste the returned database_id into wrangler.jsonc under d1_databases[0]
-bun run db:migrate:remote
+        code={`${D1_CREATE_CMD}
 
-# Optional: import existing v4 apps.json into D1 apps + GitHub channels
-bun run migrate:apps-json
+# Optional: import an existing apps.json as apps and GitHub channels
+${D1_IMPORT_CMD}
 
-# Set 32-byte base64 ENCRYPTION_KEY and Dashboard password (or Cloudflare Access vars)
-openssl rand -base64 32 | bunx wrangler secret put ENCRYPTION_KEY
-bunx wrangler secret put DASHBOARD_PASSWORD
+# Set the vault key and the Dashboard password (or the Cloudflare Access variables)
+${VAULT_KEY_CMD}
+${DASHBOARD_PASSWORD_CMD}
 bunx wrangler deploy`}
       />
 
@@ -367,8 +373,8 @@ bunx wrangler deploy`}
           <span class="mt-1 block">Channel tokens encrypt with WebCrypto under <code class="text-[13.5px]">ENCRYPTION_KEY</code> before writing to D1. Plaintext secrets never leave the Worker.</span>
         </li>
         <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
-          <strong class="block text-fd-ink">Upgrading from v4?</strong>
-          <span class="mt-1 block">SDK v3.x stays 100% wire-compatible. Follow <a href="https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md" {...githubAttrs("https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md", "docs")} class="underline">UPGRADING.md</a> in the Worker repo to migrate <code class="text-[13.5px]">apps.json</code> in place.</span>
+          <strong class="block text-fd-ink">Upgrading?</strong>
+          <span class="mt-1 block">Your SDK v3.x apps need no change. Follow <a href="https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md" {...githubAttrs("https://github.com/FeedbackDuck/worker/blob/main/UPGRADING.md", "docs")} class="underline">UPGRADING.md</a> in the Worker repo. Apply the D1 migration before you deploy.</span>
         </li>
       </ul>
     </div>
@@ -377,12 +383,12 @@ bunx wrangler deploy`}
   <section class="border-b border-fd-hairline py-12" id="channels" aria-labelledby="channels-docs-heading">
     <div class="fd-container space-y-6">
       <div>
-        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker v5.0</span>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker {WORKER_TAG}</span>
         <h2 id="channels-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
           Multi-channel integrations
         </h2>
         <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">
-          Save reusable provider connections once in the Dashboard and attach up to 10 channels per app. Each channel filters by report type (<code class="text-[15px]">bug</code>, <code class="text-[15px]">idea</code>, <code class="text-[15px]">other</code>) and records delivery status in the D1 outbox.
+          Save reusable provider connections once in the Dashboard and attach up to 10 channels per app. Routing rules decide which reports go out, and the Deliveries page shows the result of each send.
         </p>
       </div>
 
@@ -399,6 +405,36 @@ bunx wrangler deploy`}
           ))
         }
       </ul>
+    </div>
+  </section>
+
+  <section class="border-b border-fd-hairline py-12" id="routing" aria-labelledby="routing-docs-heading">
+    <div class="fd-container space-y-6">
+      <div>
+        <span class="mb-1 block font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">Worker {WORKER_TAG}</span>
+        <h2 id="routing-docs-heading" class="m-0 mb-2 text-[28px] font-bold text-fd-ink md:text-[34px]">
+          Routing rules and GitHub close sync
+        </h2>
+        <p class="m-0 max-w-3xl text-[18px] text-fd-ink-secondary">{ROUTING_LEAD}</p>
+      </div>
+
+      <ul class="m-0 mb-6 grid list-none grid-cols-1 gap-4 p-0 text-[15.5px] text-fd-ink-secondary md:grid-cols-2">
+        {
+          ROUTING_TOPICS.map((topic) => (
+            <li class="rounded-[4px] border border-fd-border bg-fd-surface p-4">
+              <strong class="block text-fd-ink">{topic.title}</strong>
+              <span class="mt-1 block">{topic.body}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <CodeBlock
+        title="Optional: turn on GitHub close sync"
+        meta={`Worker ${WORKER_TAG}`}
+        lang="bash"
+        code={CLOSE_SYNC_COMMANDS}
+      />
     </div>
   </section>
 

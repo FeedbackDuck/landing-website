@@ -39,7 +39,7 @@ Indie mobile developers often ship two, five, or ten small apps at once. Per-app
 
 ## One Worker for your entire app portfolio
 
-With Feedback Duck `v5.0.0`, you add apps and channel routing rules directly in the Dashboard (or import an existing v4 `apps.json` with `bun run migrate:apps-json`):
+With Feedback Duck Worker `v6.0.0`, you add apps and channel routing rules directly in the Dashboard (or import an existing v4 `apps.json` with `bun run migrate:apps-json`):
 
 ```json
 {

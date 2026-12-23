@@ -19,6 +19,10 @@ import {
   API_REQUEST_SAMPLE,
   API_STATUS_ROWS,
   APPS_JSON_SAMPLE,
+  CLOSE_SYNC_COMMANDS,
+  D1_CREATE_CMD,
+  D1_IMPORT_CMD,
+  DASHBOARD_PASSWORD_CMD,
   DOCS_DESCRIPTION,
   type DocBlock,
   type DocCode,
@@ -39,12 +43,15 @@ import {
   REACT_NATIVE_CONFIG_SNIPPET,
   REACT_NATIVE_INSTALL_CMD,
   REACT_NATIVE_PLUGIN_SNIPPET,
+  ROUTING_LEAD,
+  ROUTING_TOPICS,
   SDK_CONFIG_FIELDS,
   SDK_NEXT_STEPS,
   UPLOAD_FLOW,
   UPLOAD_KINDS,
   UPLOADS_REQUEST_SAMPLE,
   UPLOADS_RESPONSE_SAMPLE,
+  VAULT_KEY_CMD,
   VIDEO_ITEMS,
   VIDEO_STRING_KEYS,
   VIDEO_SUMMARY,
@@ -380,6 +387,20 @@ ${fence(WORKER_SECRETS_DEPLOY_CMD, "bash")}
 
 Save \`.github-app.pkcs8.pem\` in your password manager, then delete it. Verify your route with \`scripts/smoke.sh\`.
 
+## Dashboard, D1, and routing rules
+
+The Dashboard keeps every report in your D1 database. Create the database, and set the vault key and the Dashboard password before you deploy:
+
+${fence(`${D1_CREATE_CMD}\n\n# Optional: import an existing apps.json as apps and GitHub channels\n${D1_IMPORT_CMD}\n\n${VAULT_KEY_CMD}\n${DASHBOARD_PASSWORD_CMD}`, "bash")}
+
+${ROUTING_LEAD}
+
+${ROUTING_TOPICS.map((topic) => `- **${topic.title}.** ${topic.body}`).join("\n")}
+
+Optional: turn on GitHub close sync.
+
+${fence(CLOSE_SYNC_COMMANDS, "bash")}
+
 ## SDK config options
 
 All four SDKs share one config. The names are the same on every platform. The platform guides show the exact syntax.
@@ -598,7 +619,21 @@ ${fence(R2_SECRET_CMD, "bash")}
 
 Wait for "done". ${R2_TOKEN_NOTE}
 
-### A7. Set secrets, verify, and deploy
+### A7. Create the D1 database
+
+The database keeps the reports, the apps, and the routing rules for the Dashboard.
+
+${fence(D1_CREATE_CMD, "bash")}
+
+Import the apps of A4, and set the vault key:
+
+${fence(`${D1_IMPORT_CMD}\n${VAULT_KEY_CMD}`, "bash")}
+
+STOP and ask the user: run this command in their own terminal and type a new Dashboard password at the prompt. Never ask for the password in the chat. Wait for "done".
+
+${fence(DASHBOARD_PASSWORD_CMD, "bash")}
+
+### A8. Set secrets, verify, and deploy
 
 STOP and ask the user: save the key file \`.github-app.pkcs8.pem\` in a password manager. Do not read the file yourself. Wait for "done".
 
@@ -608,13 +643,13 @@ ${fence(AGENT_SECRETS_DEPLOY_CMD, "bash")}
 
 STOP and ask the user: confirm that the key is in the password manager. Then delete the key file with \`rm .github-app.pkcs8.pem\`.
 
-### A8. Smoke test
+### A9. Smoke test
 
 ${fence(SMOKE_CMD, "bash")}
 
 Expect \`status: 201\` and \`smoke passed\`. A new issue appears in the target repository.
 
-### A9. Commit the Worker config
+### A10. Commit the Worker config
 
 Commit \`wrangler.jsonc\` and \`apps.json\` (with \`git add -f apps.json\`) to the private fork and push. Never commit the \`.pem\` file.
 

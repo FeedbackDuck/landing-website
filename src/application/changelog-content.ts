@@ -31,6 +31,24 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 
 export const RELEASES: readonly Release[] = [
   {
+    component: "worker",
+    version: "6.0.0",
+    date: "2026-12-23",
+    title: "New Dashboard, products, and routing rules",
+    summary:
+      "The Dashboard has a new GitHub-like layout. Group your apps by product, decide with rules where each report goes, and keep reports in step with their GitHub issues.",
+    breaking: true,
+    highlights: [
+      "New Dashboard: a sidebar with products and apps, a report list, and one page for each report. Every page and search has its own address, and you can save a search as a view.",
+      "Routing rules: send a report, hold it for approval, keep it in the inbox, or mark it as spam. The first rule that matches decides, and each rule shows how many recent reports it matches.",
+      "Deliveries page: see every send in one list and retry failed sends together. Due retries no longer need a Cron Trigger.",
+      "Linked duplicates: the report page shows similar reports. A link closes the repeat and adds a comment to the GitHub issue of the original.",
+      "Optional GitHub close sync: a signed webhook closes or reopens the report when its GitHub issue changes.",
+    ],
+    upgrade:
+      "Save a D1 Time Travel bookmark, run bun run db:migrate:remote, and then deploy. SDK 3.x apps need no change. DELETE /api/apps/:id now asks you to confirm when the app has reports.",
+  },
+  {
     component: "sdk",
     version: "3.3.2",
     date: "2026-12-22",

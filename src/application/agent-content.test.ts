@@ -115,7 +115,7 @@ describe("agent content", () => {
       assert.ok(SKILL_MD.includes(line), `SKILL_MD is missing ${line}`);
     }
     const userStep = SKILL_MD.slice(SKILL_MD.indexOf("### A6."), SKILL_MD.indexOf("### A7."));
-    const agentStep = SKILL_MD.slice(SKILL_MD.indexOf("### A7."), SKILL_MD.indexOf("### A8."));
+    const agentStep = SKILL_MD.slice(SKILL_MD.indexOf("### A8."), SKILL_MD.indexOf("### A9."));
     assert.match(userStep, /STOP and ask the user/);
     assert.match(userStep, /secret put R2_ACCESS_KEY_ID/);
     assert.match(userStep, /secret put R2_SECRET_ACCESS_KEY/);

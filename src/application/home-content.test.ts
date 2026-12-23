@@ -149,7 +149,7 @@ describe("home content", () => {
   });
 
   it("includes Light and Dark Dashboard screenshots and 5 integration channels", () => {
-    assert.equal(DASHBOARD_VIEWS.length, 2);
+    assert.equal(DASHBOARD_VIEWS.length, 3);
     for (const view of DASHBOARD_VIEWS) {
       assert.ok(existsSync(view.lightPath), `${view.lightPath} exists`);
       assert.ok(existsSync(view.darkPath), `${view.darkPath} exists`);
