@@ -1,8 +1,8 @@
 ---
 /**
- * Worker v5.0.0 Dashboard & Multi-Channel Showcase.
+ * Worker Dashboard & Multi-Channel Showcase.
  * Displays real Light and Dark captures of the built-in Preact Dashboard SPA
- * (Inbox & Triage Workbench + Channels & AES-256-GCM Vault) plus the 5 Wave 1
+ * (report list, report page, and routing rules) plus the 5 Wave 1
  * channel adapters (GitHub, Linear, Jira Cloud, GitLab, HMAC Webhooks).
  */
 import { Image } from "astro:assets";
@@ -12,16 +12,19 @@ import {
   HOME_DOCS,
   INTEGRATION_CHANNELS,
 } from "../application/home-content";
-import channelsDark from "../assets/shots/dashboard-channels-dark.png";
-import channelsLight from "../assets/shots/dashboard-channels-light.png";
 import inboxDark from "../assets/shots/dashboard-inbox-dark.png";
 import inboxLight from "../assets/shots/dashboard-inbox-light.png";
+import reportDark from "../assets/shots/dashboard-report-dark.png";
+import reportLight from "../assets/shots/dashboard-report-light.png";
+import routingDark from "../assets/shots/dashboard-routing-dark.png";
+import routingLight from "../assets/shots/dashboard-routing-light.png";
 import { trackAttrs } from "../infrastructure/analytics";
 import LucideIcon from "./LucideIcon.astro";
 
 const SHOTS = {
   inbox: { light: inboxLight, dark: inboxDark },
-  channels: { light: channelsLight, dark: channelsDark },
+  report: { light: reportLight, dark: reportDark },
+  routing: { light: routingLight, dark: routingDark },
 } as const;
 ---
 
@@ -35,7 +38,7 @@ const SHOTS = {
     <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-3xl">
         <p class="m-0 mb-2 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
-          New in Worker v5.0
+          New in Worker v6.0
         </p>
         <h2
           id="dashboard-heading"
@@ -58,6 +61,7 @@ const SHOTS = {
               aria-selected={index === 0 ? "true" : "false"}
               aria-controls={`dash-panel-${view.id}`}
               data-dash-tab={view.id}
+              tabindex={index === 0 ? 0 : -1}
               class:list={["fd-dash-tab", index === 0 && "is-active"]}
             >
               {view.label}
@@ -119,7 +123,7 @@ const SHOTS = {
                 </div>
                 <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[15px] text-fd-ink-muted">
                   <span>{view.caption}</span>
-                  <span class="font-mono text-[13px]">Real capture · Light &amp; Dark themes</span>
+                  <span class="font-mono text-[13px]">Demo data · Light &amp; Dark themes</span>
                 </figcaption>
               </figure>
             </div>
@@ -152,7 +156,7 @@ const SHOTS = {
             Route reports to 5 channels at once
           </h3>
           <p class="m-0 max-w-3xl text-[17px] text-fd-ink-secondary">
-            Attach up to 10 channels per app, filter by report type, and retry failed deliveries from the Dashboard with one click.
+            Attach up to 10 channels per app, choose with rules which reports each one gets, and retry failed deliveries from one page.
           </p>
         </div>
         <a
@@ -202,12 +206,23 @@ const SHOTS = {
           const active = t.dataset.dashTab === target;
           t.classList.toggle("is-active", active);
           t.setAttribute("aria-selected", active ? "true" : "false");
+          t.tabIndex = active ? 0 : -1;
         }
         for (const p of panels) {
           p.hidden = p.dataset.dashPanel !== target;
         }
       });
     }
+
+    section.querySelector("[role=tablist]")?.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[(event as KeyboardEvent).key];
+      if (step === undefined) return;
+      event.preventDefault();
+      const now = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+      const next = tabs[(now + step + tabs.length) % tabs.length];
+      next?.focus();
+      next?.click();
+    });
 
     for (const btn of themeBtns) {
       btn.addEventListener("click", () => {

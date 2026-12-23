@@ -2047,7 +2047,7 @@ html:has(.fd-lightbox[open]) {
   font-weight: 700;
 }
 
-/* Dashboard v5.0 showcase */
+/* Dashboard showcase */
 .fd-dash-tab {
   padding: 9px 16px;
   border: 1px solid var(--fd-border);

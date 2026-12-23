@@ -38,7 +38,7 @@ Shake (`shakebugs.com`) is one of the closest dedicated shake-to-report mobile S
 
 ## Side-by-side comparison
 
-| Category | Feedback Duck (`v3.3.2` / Worker `v5.0.0`) | Shake (`shakebugs.com`) |
+| Category | Feedback Duck (`v3.3.2` / Worker `v6.0.0`) | Shake (`shakebugs.com`) |
 | --- | --- | --- |
 | Hosting and license | MIT open source, self-hosted Cloudflare Worker + D1 + R2 | Proprietary managed SaaS |
 | Free tier (checked 2026-12-11) | Unlimited apps and reports within your Cloudflare limits | $0 forever, 1 app, 3 seats, 20 bug reports/month, 10,000 installs, 1-month retention |

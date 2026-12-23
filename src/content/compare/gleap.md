@@ -38,7 +38,7 @@ Gleap (`gleap.ai`) combines in-app bug reporting with an AI customer support inb
 
 ## Side-by-side comparison
 
-| Category | Feedback Duck (`v3.3.2` / Worker `v5.0.0`) | Gleap (`gleap.ai`) |
+| Category | Feedback Duck (`v3.3.2` / Worker `v6.0.0`) | Gleap (`gleap.ai`) |
 | --- | --- | --- |
 | Hosting and license | MIT open source, self-hosted Cloudflare Worker + D1 + R2 | Proprietary managed SaaS |
 | Free tier (checked 2026-12-11) | $0 software license, runs on Cloudflare Free tier | None (7-day trial, credit card required) |

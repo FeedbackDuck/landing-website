@@ -44,7 +44,7 @@ Instabug rebranded to Luciq and moved from self-serve bug reporting plans to a s
 
 ## Side-by-side comparison
 
-| Category | Feedback Duck (`v3.3.2` / Worker `v5.0.0`) | Luciq (formerly Instabug) |
+| Category | Feedback Duck (`v3.3.2` / Worker `v6.0.0`) | Luciq (formerly Instabug) |
 | --- | --- | --- |
 | License and hosting | MIT open source, self-hosted Cloudflare Worker + D1 + R2 | Proprietary managed SaaS |
 | Public pricing (checked 2026-12-11) | Free software, runs on Cloudflare Workers Free tier, D1, and R2 | No public tiers, custom enterprise quote based on DAU and seats |

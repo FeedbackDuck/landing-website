@@ -110,12 +110,37 @@ describe("agent content", () => {
     );
   });
 
+  it("creates the D1 database before the deploy, in SKILL.md and in the docs", () => {
+    for (const [name, text] of [
+      ["SKILL_MD", SKILL_MD],
+      ["DOCS_MD", DOCS_MD],
+    ] as const) {
+      const steps = [
+        "d1 create feedback-duck",
+        "database_id",
+        "db:migrate:remote",
+        "migrate:apps-json --remote",
+        "secret put ENCRYPTION_KEY",
+        "secret put DASHBOARD_PASSWORD",
+        "./scripts/verify.sh && bunx wrangler deploy",
+      ].map((step) => text.indexOf(step));
+      assert.ok(!steps.includes(-1), `${name} has every step: ${steps}`);
+      assert.deepEqual(
+        steps,
+        [...steps].sort((a, b) => a - b),
+        `${name} order`,
+      );
+    }
+    assert.match(SKILL_MD, /smoke test \(step A9\)/);
+    assert.match(SKILL_MD, /### A9\. Smoke test/);
+  });
+
   it("SKILL.md splits the secrets: the agent runs the GitHub lines, the user types the R2 token", () => {
     for (const line of WORKER_SECRETS_DEPLOY_CMD.split("\n")) {
       assert.ok(SKILL_MD.includes(line), `SKILL_MD is missing ${line}`);
     }
     const userStep = SKILL_MD.slice(SKILL_MD.indexOf("### A6."), SKILL_MD.indexOf("### A7."));
-    const agentStep = SKILL_MD.slice(SKILL_MD.indexOf("### A7."), SKILL_MD.indexOf("### A8."));
+    const agentStep = SKILL_MD.slice(SKILL_MD.indexOf("### A8."), SKILL_MD.indexOf("### A9."));
     assert.match(userStep, /STOP and ask the user/);
     assert.match(userStep, /secret put R2_ACCESS_KEY_ID/);
     assert.match(userStep, /secret put R2_SECRET_ACCESS_KEY/);

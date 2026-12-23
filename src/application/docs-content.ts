@@ -70,6 +70,33 @@ bunx wrangler secret put R2_ACCESS_KEY_ID
 bunx wrangler secret put R2_SECRET_ACCESS_KEY
 ./scripts/verify.sh && bunx wrangler deploy`;
 
+/** D1 setup for the Dashboard. Shared by /docs/, /docs.md, and SKILL.md. */
+export const D1_CREATE_CMD = "bunx wrangler d1 create feedback-duck";
+
+export const D1_MIGRATE_CMD = "bun run db:migrate:remote";
+
+/** The importer writes to the local database without --remote. */
+export const D1_IMPORT_CMD = "bun run migrate:apps-json --remote";
+
+export const VAULT_KEY_CMD = "openssl rand -base64 32 | bunx wrangler secret put ENCRYPTION_KEY";
+
+export const VAULT_KEY_NOTE =
+  "The command does not show the key, and Cloudflare never shows it again. If you want a backup, run openssl rand -base64 32 alone in your own terminal, save the result in your password manager, and paste it at the wrangler prompt. If you lose the key, enter the channel tokens again.";
+
+export const DASHBOARD_PASSWORD_CMD = "bunx wrangler secret put DASHBOARD_PASSWORD";
+
+/** The full D1 block for people. SKILL.md splits it into single steps. */
+export const D1_SETUP_CMD = `${D1_CREATE_CMD}
+# Paste the returned database_id into wrangler.jsonc under d1_databases[0]
+${D1_MIGRATE_CMD}
+
+# Import apps.json as apps and GitHub channels
+${D1_IMPORT_CMD}
+
+# Set the vault key and the Dashboard password (or the Cloudflare Access variables)
+${VAULT_KEY_CMD}
+${DASHBOARD_PASSWORD_CMD}`;
+
 /** Dashboard steps for the R2 API token. The Worker signs upload URLs with it. */
 export const R2_TOKEN_STEPS = [
   "Open R2, then Manage API Tokens, in the Cloudflare dashboard.",
@@ -1743,3 +1770,37 @@ export const SDK_NEXT_STEPS = [
     href: "/docs/#apps-json",
   },
 ] as const;
+
+/** Routing rules and close sync (Worker 6.0.0 and later). Shared by /docs/ and /docs.md. */
+export const ROUTING_LEAD =
+  "Without rules, each report goes to every channel of its app that accepts its type. Add rules in the Routing tab of an app, or in the Shared rules tab of a product, to decide what goes out.";
+
+export const ROUTING_TOPICS: readonly { readonly title: string; readonly body: string }[] = [
+  {
+    title: "Conditions",
+    body: "Match the type, platform, message, email, media, video length, or app version. A rule can have up to 10 conditions, and all of them must match.",
+  },
+  {
+    title: "Actions",
+    body: "Send to all or some channels, hold for approval, keep in the inbox, or mark as spam. Held reports wait in Triage until you approve them.",
+  },
+  {
+    title: "Order",
+    body: "Product rules run before app rules. The first rule that matches decides. If no rule matches, the default action of the app applies.",
+  },
+  {
+    title: "Close sync",
+    body: "Closed as completed sets the report to Resolved. Closed as not planned or as a duplicate sets it to Archived. A reopened issue opens the report again.",
+  },
+];
+
+export const CLOSE_SYNC_COMMANDS = `# Run this in your own terminal. Do not paste the secret into a chat.
+# 1. Make a secret, save it in the Worker, and keep a copy
+openssl rand -hex 32
+bunx wrangler secret put GITHUB_WEBHOOK_SECRET
+
+# 2. In your GitHub App settings:
+#    - make the webhook active
+#    - set the URL to https://<your-domain>/v2/github/webhook
+#    - paste the same secret
+#    - subscribe to the "Issues" event`;
