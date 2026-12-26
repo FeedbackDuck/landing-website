@@ -76,9 +76,9 @@ Latest: ${HERO.releaseLabel(LATEST_RELEASE)}, ${LATEST_RELEASE.title}. Versions:
 
 ${platforms}
 
-## Built-in triage Dashboard (Worker v6.0)
+## Built-in triage Dashboard (Worker ${WORKER_TAG})
 
-One Cloudflare Worker hosts both the ingest API and a Preact Dashboard backed by D1.
+One Cloudflare Worker hosts both the ingest API and a React and shadcn-admin Dashboard backed by D1.
 
 ${dashboardHighlights}
 

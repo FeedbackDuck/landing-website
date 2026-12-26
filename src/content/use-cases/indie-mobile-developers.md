@@ -39,7 +39,7 @@ Indie mobile developers often ship two, five, or ten small apps at once. Per-app
 
 ## One Worker for your entire app portfolio
 
-With Feedback Duck Worker `v6.0.0`, you add apps and channel routing rules directly in the Dashboard (or import an existing v4 `apps.json` with `bun run migrate:apps-json`):
+With Feedback Duck Worker `v6.1.0`, you add apps and channel routing rules directly in the Dashboard (or import an existing v4 `apps.json` with `bun run migrate:apps-json`):
 
 ```json
 {
@@ -53,7 +53,7 @@ When you launch a new app next month, you add it in the Dashboard in seconds and
 
 ## Real cost on Cloudflare Free tier
 
-- **Cloudflare Workers Free + Static Assets:** Up to 100,000 API requests per day, with the Preact Dashboard SPA served on Workers Static Assets at zero Worker CPU. Direct presigned R2 `PUT` uploads keep media bytes off Worker CPU.
+- **Cloudflare Workers Free + Static Assets:** Up to 100,000 API requests per day, with the React and shadcn-admin Dashboard SPA served on Workers Static Assets at zero Worker CPU. Direct presigned R2 `PUT` uploads keep media bytes off Worker CPU.
 - **Cloudflare D1 Free:** Serverless SQLite storing your inbox, FTS5 full-text search, notes, encrypted channel tokens, and delivery outbox at $0 for indie volume.
 - **Cloudflare R2 Free:** Up to 10 GB of storage per month and zero egress fees. Adding 90-day lifecycle rules on `shots/`, `voice/`, and `video/` keeps storage tiny automatically.
 - **Multi-channel delivery:** Fan out to GitHub Issues, Linear, Jira Cloud, GitLab, or HMAC webhooks at $0 with no seat or channel caps.

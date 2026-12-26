@@ -1,7 +1,7 @@
 ---
 /**
  * Worker Dashboard & Multi-Channel Showcase.
- * Displays real Light and Dark captures of the built-in Preact Dashboard SPA
+ * Displays real Light and Dark captures of the built-in React Dashboard SPA
  * (report list, report page, and routing rules) plus the 5 Wave 1
  * channel adapters (GitHub, Linear, Jira Cloud, GitLab, HMAC Webhooks).
  */
@@ -19,6 +19,7 @@ import reportLight from "../assets/shots/dashboard-report-light.png";
 import routingDark from "../assets/shots/dashboard-routing-dark.png";
 import routingLight from "../assets/shots/dashboard-routing-light.png";
 import { trackAttrs } from "../infrastructure/analytics";
+import { WORKER_TAG } from "../infrastructure/site-links";
 import LucideIcon from "./LucideIcon.astro";
 
 const SHOTS = {
@@ -38,7 +39,7 @@ const SHOTS = {
     <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-3xl">
         <p class="m-0 mb-2 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-fd-bill">
-          New in Worker v6.0
+          Worker {WORKER_TAG}
         </p>
         <h2
           id="dashboard-heading"
@@ -47,7 +48,7 @@ const SHOTS = {
           Built-in triage Dashboard and multi-channel relay
         </h2>
         <p class="m-0 text-[19px] text-fd-ink-secondary md:text-[20px]">
-          One Cloudflare Worker hosts both the ingest API and a fast Preact Dashboard backed by D1, then fans reports out to the trackers your team already uses.
+          One Cloudflare Worker hosts both the ingest API and a fast React and shadcn-admin Dashboard backed by D1, then fans reports out to the trackers your team already uses.
         </p>
       </div>
 
