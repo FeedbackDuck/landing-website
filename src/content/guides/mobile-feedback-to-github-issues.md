@@ -42,7 +42,7 @@ Most mobile teams already track bugs in GitHub Issues (or Linear, Jira, and GitL
 
 ## How the Worker architecture works
 
-Feedback Duck Worker (`v6.0.0`) hosts both the ingest API and a Preact triage Dashboard on Workers Static Assets (zero Worker CPU for UI) while keeping media bytes off Worker CPU:
+Feedback Duck Worker (`v6.1.0`) hosts both the ingest API and a React and shadcn-admin triage Dashboard on Workers Static Assets (zero Worker CPU for UI) while keeping media bytes off Worker CPU:
 
 1. **Direct media upload (`POST /v2/uploads`):** When a report includes a screenshot, voice note, or screen video, the SDK asks your Worker for write-once presigned R2 `PUT` URLs signed for the exact content type, size, app, and report ID. The app uploads media bytes straight to your Cloudflare R2 bucket, so the Worker never buffers large files.
 2. **Compact JSON report (`POST /v2/feedback`):** The app sends a small JSON payload with the message, report type (`bug`, `idea`, or `other`), minimal diagnostics, optional email, and uploaded media IDs.

@@ -852,7 +852,7 @@ ${PLATFORM_DOCS.map((doc) => `- [${doc.name} SDK](${siteUrl(routePath(doc.markdo
 
 ## Source repos
 
-- [FeedbackDuck/worker](${REPO_LINKS.worker}): Cloudflare Worker hosting the ingest API, Preact triage Dashboard SPA (D1 + R2), and multi-channel outbox (GitHub, Linear, Jira Cloud, GitLab, HMAC webhooks).
+- [FeedbackDuck/worker](${REPO_LINKS.worker}): Cloudflare Worker hosting the ingest API, React triage Dashboard SPA (D1 + R2), and multi-channel outbox (GitHub, Linear, Jira Cloud, GitLab, HMAC webhooks).
 - [FeedbackDuck/sdk](${REPO_LINKS.sdk}): iOS, Android, Flutter, and React Native SDKs and the shared contract.
 
 ## Optional

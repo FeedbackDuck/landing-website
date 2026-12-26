@@ -32,6 +32,24 @@ export const COMPONENT_REPOS: Readonly<Record<Component, string>> = {
 export const RELEASES: readonly Release[] = [
   {
     component: "worker",
+    version: "6.1.0",
+    date: "2026-12-26",
+    title: "React and shadcn-admin Dashboard",
+    summary:
+      "The Dashboard moved to React 19, TanStack Router and Query, shadcn/ui, and Tailwind v4. Every screen stays, and English and Arabic now work in both text directions.",
+    breaking: false,
+    highlights: [
+      "New Dashboard shell: React 19, TanStack Router and Query, TanStack Table, shadcn/ui, Tailwind v4, and Vite. The approved console colors stay in Light and Dark themes.",
+      "English and Arabic UI text with right-to-left layout. The theme drawer switches the language and the text direction.",
+      "Self-hosted Inter and Manrope fonts, a strict Content Security Policy, and security headers on the private Dashboard shell.",
+      "Cookie-authenticated API changes from another site return 403 cross_origin_forbidden. The Worker API, D1 schema, auth modes, and SDK 3.x contract do not change.",
+      "The Worker repository installs Dashboard packages through a root Bun workspace. Vite builds the Dashboard into dist/dashboard.",
+    ],
+    upgrade:
+      "No D1 migration and no SDK change. Run bun install at the Worker repository root before you build or deploy.",
+  },
+  {
+    component: "worker",
     version: "6.0.0",
     date: "2026-12-23",
     title: "New Dashboard, products, and routing rules",

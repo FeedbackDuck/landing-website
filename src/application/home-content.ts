@@ -148,7 +148,7 @@ export const HERO_SHOTS = {
   },
 } as const;
 
-/** Real v6.0.0 Dashboard captures with demo data, in Light and Dark themes (src/assets/shots). */
+/** Real Dashboard captures with demo data, in Light and Dark themes (src/assets/shots). */
 export const DASHBOARD_VIEWS: readonly DashboardView[] = [
   {
     id: "inbox",
